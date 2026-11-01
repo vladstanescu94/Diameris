@@ -10,6 +10,8 @@ public struct FinancialStanding: Equatable, Sendable {
     public let runwayMonths: Double?
     public let emergencyFund: EmergencyFundOutlook
     public let emergencyBalance: Decimal?
+    /// The emergency fund's balance toward its target (0–1); nil without a target.
+    public let emergencyProgress: Double?
 
     public init(
         income: Decimal,
@@ -34,6 +36,7 @@ public struct FinancialStanding: Equatable, Sendable {
             : nil
         emergencyFund = EmergencyFundOutlook(plan: plan, accounts: accounts)
         emergencyBalance = accounts.emergencyAccount?.currentBalance
+        emergencyProgress = accounts.emergencyAccount?.emergencyProgress(monthlyIncome: income)
     }
 
     static let cushionTypes: Set<AccountType> = [.emergency, .savings]

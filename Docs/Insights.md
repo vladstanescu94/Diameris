@@ -13,7 +13,7 @@ decimal for months of runway, and month-level dates.
 
 | Piece | Where | What |
 |---|---|---|
-| `FinancialStanding` | Domain `UseCases/FinancialStanding.swift` | Runway + emergency outlook |
+| `FinancialStanding` | Domain `UseCases/FinancialStanding.swift` | Runway + emergency outlook + progress bar value (`emergencyProgress`, from `AccountEntry.emergencyProgress`) |
 | `EmergencyFundOutlook` | Domain `UseCases/EmergencyFundOutlook.swift` | Months until the emergency fund reaches its target; `MonthlyHistory.nextUnplannedMonth(after:)` |
 | `WhatIfScenario` / `WhatIfBaseline` / `WhatIfOutcome` | Domain `UseCases/WhatIf.swift` | Sandbox maths |
 | `HistoryTrend` | Domain `UseCases/HistoryTrend.swift` | Recorded months as a series, averages |
@@ -26,8 +26,9 @@ decimal for months of runway, and month-level dates.
 (so `DataObserver` saves refresh it) and builds `InsightsInput` from `@Query` results:
 `Account.toEntry()`, **all** `Expense.toEntry()` (Domain skips switched-off ones),
 `SavingsAllocation.toEntry()` (default `SavingsAllocationEntry()` if missing),
-`UserProfile.remainingMoneyDestination`, `Income.monthlyAmount`, and
-`MonthlyHistory(monthlyRecords.map { $0.toEntry() })`. Without a `UserProfile` the view model is
+`UserProfile.remainingMoneyDestination`, `Income.monthlyAmount` (the same monthly income the
+Dashboard and Expenses get, `MainTabView.monthlyIncome`), and
+the `MonthlyHistory` that `refreshAllData()` builds once and shares with the Dashboard. Without a `UserProfile` the view model is
 cleared and the tab shows "No insights yet".
 
 All maths is Domain and reuses existing rules: `TransferCalculator` for every plan,

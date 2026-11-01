@@ -2,10 +2,7 @@ import Foundation
 import Domain
 
 /// The Dashboard's monthly summary: the plan the user saved for this month, or the live plan
-/// from today's data when the month hasn't been planned yet.
-///
-/// A saved plan wins because the live plan is computed from balances that already include the
-/// month's transfers (an emergency fund the transfer just filled would show 0 savings).
+/// from today's data when the month hasn't been planned yet (Domain's `MonthlyHistory.plan`).
 public struct MonthSummary: Equatable, Sendable {
     public enum Status: Equatable, Sendable {
         case planned(month: Date, plannedAt: Date, transfersExecuted: Bool)
@@ -24,18 +21,7 @@ public struct MonthSummary: Equatable, Sendable {
 extension DashboardViewModel {
     /// - Parameter livePlan: `transferPlan`, when the caller already computed it.
     public func monthSummary(livePlan: TransferPlan? = nil, now: Date = .now, calendar: Calendar = .current) -> MonthSummary {
-        if let record = monthlyHistory.record(for: now, calendar: calendar) {
-            return MonthSummary(
-                income: record.income,
-                expenses: record.totalExpenses,
-                savings: record.totalSavings,
-                remainingMoney: record.remainingMoney,
-                remainingDestination: record.remainingDestination ?? remainingMoneyDestination,
-                shortfall: record.shortfall,
-                status: .planned(month: record.month, plannedAt: record.plannedAt, transfersExecuted: record.transfersExecuted)
-            )
-        }
-        let plan = livePlan ?? transferPlan
+        let plan = monthlyHistory.plan(for: now, livePlan: livePlan ?? transferPlan, calendar: calendar)
         return MonthSummary(
             income: plan.income,
             expenses: plan.totalExpenses,
@@ -43,7 +29,9 @@ extension DashboardViewModel {
             remainingMoney: plan.remainingMoney,
             remainingDestination: plan.remainingDestination,
             shortfall: plan.shortfall,
-            status: .notPlanned
+            status: plan.record.map {
+                .planned(month: $0.month, plannedAt: $0.plannedAt, transfersExecuted: $0.transfersExecuted)
+            } ?? .notPlanned
         )
     }
 }

@@ -68,6 +68,49 @@ struct MonthlyPlanRecordTests {
         #expect(history.latest(before: try date("2026-09-15"), calendar: calendar) == nil)
     }
 
+    @Test func `History finds the record of the month before a date`() throws {
+        let calendar = Calendar.bucharest
+        let september = try record(month: "2026-09-01", income: 8000)
+        let history = MonthlyHistory([september])
+
+        #expect(history.record(forMonthBefore: try date("2026-10-31"), calendar: calendar) == september)
+        #expect(history.record(forMonthBefore: .testNow, calendar: calendar) == nil, "September is two months before")
+    }
+
+    // MARK: - Recorded vs live plan
+
+    @Test func `A month's recorded plan wins over the live plan`() throws {
+        let primary = AccountEntry(name: "ING", accountType: .primary, isPrimary: true)
+        let livePlan = Fixture.plan(income: 5_000, allocation: Fixture.prioritized(0), accounts: [primary], destination: .personal)
+        var november = try record(month: "2026-11-01", income: 9000)
+        november.totalExpenses = 9500
+        let history = MonthlyHistory([november])
+
+        let recorded = history.plan(for: .testNow, livePlan: livePlan, calendar: .bucharest)
+        #expect(recorded.record == november)
+        #expect(recorded.income == 9000)
+        #expect(recorded.remainingMoney == 9000)
+        #expect(recorded.remainingDestination == .primary, "The plan's destination, not today's setting")
+        #expect(recorded.shortfall == 500)
+
+        let live = history.plan(for: try date("2026-12-03"), livePlan: livePlan, calendar: .bucharest)
+        #expect(live == MonthPlanFigures(livePlan: livePlan))
+        #expect(live.isRecorded == false)
+        #expect(live.remainingMoney == 5_000)
+        #expect(live.remainingDestination == .personal)
+    }
+
+    @Test func `A record saved before destinations were stored takes the live plan's destination`() throws {
+        let primary = AccountEntry(name: "ING", accountType: .primary, isPrimary: true)
+        let livePlan = Fixture.plan(income: 5_000, accounts: [primary], destination: .personal)
+        var november = try record(month: "2026-11-01", income: 9000)
+        november.remainingDestination = nil
+
+        let plan = MonthlyHistory([november]).plan(for: .testNow, livePlan: livePlan, calendar: .bucharest)
+
+        #expect(plan.remainingDestination == .personal)
+    }
+
     @Test func `A month starts at local midnight on its first day`() throws {
         let start = MonthlyHistory.monthStart(of: .testNow, calendar: .bucharest)
 

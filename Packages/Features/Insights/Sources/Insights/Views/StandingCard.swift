@@ -25,6 +25,7 @@ struct StandingCard: View {
             EmergencyFundSummary(
                 outlook: standing.emergencyFund,
                 balance: standing.emergencyBalance ?? 0,
+                progress: standing.emergencyProgress ?? 0,
                 nextContributionMonth: nextContributionMonth,
                 currency: currency
             )
@@ -73,6 +74,8 @@ private struct RunwaySummary: View {
 private struct EmergencyFundSummary: View {
     let outlook: EmergencyFundOutlook
     let balance: Decimal
+    /// 0–1, from Domain's `AccountEntry.emergencyProgress`.
+    let progress: Double
     let nextContributionMonth: Date
     let currency: Currency
 
@@ -88,7 +91,7 @@ private struct EmergencyFundSummary: View {
             }
 
             if let target {
-                ProgressView(value: progress(towards: target))
+                ProgressView(value: progress)
                     .tint(DiamerisColors.accentSecondary)
                     .accessibilityHidden(true)
                 Text("\(InsightsFormat.amount(balance, currency)) of \(InsightsFormat.amount(target, currency))", bundle: .module, comment: "Emergency fund balance of its target, e.g. 12,000 RON of 30,000 RON")
@@ -110,12 +113,6 @@ private struct EmergencyFundSummary: View {
         case let .notFunded(_, target): target
         case .noEmergencyAccount, .noTarget: nil
         }
-    }
-
-    private func progress(towards target: Decimal) -> Double {
-        guard target > 0 else { return 0 }
-        let ratio = NSDecimalNumber(decimal: balance / target).doubleValue
-        return min(1, max(0, ratio))
     }
 
     private var message: String {

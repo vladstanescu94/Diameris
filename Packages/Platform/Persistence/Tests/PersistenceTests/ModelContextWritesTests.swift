@@ -117,6 +117,24 @@ struct ModelContextWritesTests {
         }
     }
 
+    @Test func aWriteThatFailsMidwayLeavesNothingForALaterSave() throws {
+        try context.saveOnboarding(Self.onboardingResult())
+        struct SimulatedFailure: Error {}
+
+        #expect(throws: SimulatedFailure.self) {
+            try context.allOrNothing {
+                try context.deleteAllModels()
+                throw SimulatedFailure()
+            }
+        }
+        #expect(context.hasChanges == false)
+
+        try context.insertCustomCategory(id: UUID(), name: "Pets", icon: "pawprint", colorHex: "#FF0000")
+        #expect(try all(UserProfile.self).map(\.name) == ["Ana"])
+        #expect(try all(Expense.self).count == 2)
+        #expect(try all(Account.self).count == 2)
+    }
+
     // MARK: - Expenses
 
     @Test func updateExpenseChangesOnlyTheMatchingExpense() throws {

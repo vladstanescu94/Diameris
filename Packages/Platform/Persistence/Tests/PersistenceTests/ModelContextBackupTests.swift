@@ -210,7 +210,7 @@ struct ModelContextBackupTests {
 
         struct SimulatedSaveFailure: Error {}
         #expect(throws: SimulatedSaveFailure.self) {
-            try context.restore(from: replacement) { throw SimulatedSaveFailure() }
+            try context.restore(from: replacement, afterDeleting: {}) { throw SimulatedSaveFailure() }
         }
 
         let after = try context.makeBackup(exportedAt: before.exportedAt)
@@ -222,6 +222,28 @@ struct ModelContextBackupTests {
         #expect(after.savingsAllocation == before.savingsAllocation)
         #expect(after.monthlyRecords == before.monthlyRecords)
         #expect(context.hasChanges == false)
+    }
+
+    @Test func `A restore that fails while deleting leaves nothing for a later save to write`() throws {
+        try seedEverything()
+        let before = try context.makeBackup()
+
+        struct SimulatedDeleteFailure: Error {}
+        #expect(throws: SimulatedDeleteFailure.self) {
+            try context.restore(from: before, afterDeleting: { throw SimulatedDeleteFailure() }, beforeCommit: {})
+        }
+        #expect(context.hasChanges == false)
+
+        try context.insertCustomCategory(id: UUID(), name: "Gifts", icon: "gift.fill", colorHex: "#FF2D55")
+
+        let after = try context.makeBackup(exportedAt: before.exportedAt)
+        #expect(after.profile == before.profile)
+        #expect(after.accounts == before.accounts)
+        #expect(after.expenses == before.expenses)
+        #expect(after.incomes == before.incomes)
+        #expect(after.savingsAllocation == before.savingsAllocation)
+        #expect(after.monthlyRecords == before.monthlyRecords)
+        #expect(after.customCategories.count == before.customCategories.count + 1)
     }
 
     @Test func `An invalid backup is refused before anything is deleted`() throws {

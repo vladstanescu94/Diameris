@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A copy of your current data couldn't be saved first, so the backup wasn't imported. Your existing data was not changed." : {
+      "comment" : "Alert message when the safety copy made before an import can't be saved, so the import is cancelled",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nu s-a putut salva mai întâi o copie a datelor actuale, așa că copia de rezervă nu a fost importată. Datele existente nu au fost modificate."
+          }
+        }
+      }
+    },
     "Account Name" : {
       "extractionState" : "stale",
       "localizations" : {

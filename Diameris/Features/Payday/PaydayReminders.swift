@@ -27,6 +27,9 @@ final class PaydayReminders: NSObject {
     nonisolated static let identifierPrefix = "payday-reminder-"
 
     @ObservationIgnored private let center: UNUserNotificationCenter
+    /// The latest reschedule. Each one waits for the one before it, so a slow run can't remove
+    /// or add requests in the middle of a newer one.
+    @ObservationIgnored private var scheduling: Task<Void, Never>?
 
     init(center: UNUserNotificationCenter = .current()) {
         self.center = center
@@ -75,7 +78,21 @@ final class PaydayReminders: NSObject {
         }
     }
 
+    /// Overlapping calls run one after another and the older one stops early, so the pending
+    /// reminders always end up matching the latest call.
     func reschedule(for payday: PaydaySettings, history: MonthlyHistory, now: Date = .now) async {
+        let previous = scheduling
+        previous?.cancel()
+        let task = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            await replaceReminders(for: payday, history: history, now: now)
+        }
+        scheduling = task
+        await task.value
+    }
+
+    private func replaceReminders(for payday: PaydaySettings, history: MonthlyHistory, now: Date) async {
         let pending = await center.pendingNotificationRequests()
             .map(\.identifier)
             .filter { $0.hasPrefix(Self.identifierPrefix) }
@@ -90,6 +107,8 @@ final class PaydayReminders: NSObject {
             history.record(for: month, calendar: calendar) != nil
         }
         for date in dates {
+            // A newer reschedule is waiting and will replace these anyway.
+            guard !Task.isCancelled else { return }
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             // One id per payday: adding it again replaces the request instead of duplicating it.
             let day = [components.year, components.month, components.day].map { String($0 ?? 0) }.joined(separator: "-")

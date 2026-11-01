@@ -113,6 +113,7 @@ struct SettingsForm: View {
                 SettingsDataSection()
             }
             .scrollIndicators(.hidden)
+            .settingsDataPresentations()
             .navigationTitle("Settings".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

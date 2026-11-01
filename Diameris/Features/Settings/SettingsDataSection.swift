@@ -6,72 +6,20 @@ import DesignSystem
 import Persistence
 import Utilities
 
-/// Export, import and automatic backups. A successful import dismisses Settings, because the
-/// form's unsaved copy of the old profile would otherwise overwrite the restored one on Save.
+/// Export, import and automatic backups. The form must apply `settingsDataPresentations()`,
+/// which hosts this section's file pickers and alerts.
 struct SettingsDataSection: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
     @Environment(AutoBackup.self) private var autoBackup
-    @Environment(PaydayReminders.self) private var paydayReminders
-
-    @State private var exportFile: BackupFile?
-    @State private var isExporting = false
-
-    @State private var importPurpose = ImportPurpose.backupFile
-    @State private var isImporting = false
-
-    @State private var pendingRestore: DiamerisBackup?
-    @State private var isConfirmingRestore = false
-
-    @State private var message: DataMessage?
-    @State private var isShowingMessage = false
+    @Environment(SettingsDataState.self) private var state
 
     var body: some View {
         Section {
-            exportButton
-                .fileExporter(
-                    isPresented: $isExporting,
-                    item: exportFile,
-                    contentTypes: [.json],
-                    defaultFilename: exportFile?.fileName
-                ) { result in
-                    if case .failure(let error) = result {
-                        Logger.persistence.error("Exporting a backup failed: \(error)")
-                        show(.exportFailed)
-                    }
-                }
-                .fileImporter(
-                    isPresented: $isImporting,
-                    allowedContentTypes: importPurpose.contentTypes
-                ) { result in
-                    handleImport(result)
-                }
-                .confirmationDialog(
-                    String(localized: "Replace All Data?", comment: "Title of the confirmation before importing a backup"),
-                    isPresented: $isConfirmingRestore,
-                    titleVisibility: .visible,
-                    presenting: pendingRestore
-                ) { backup in
-                    Button(String(localized: "Replace All Data", comment: "Destructive button that imports a backup"), role: .destructive) {
-                        restore(backup)
-                    }
-                    Button(String(localized: "Cancel"), role: .cancel) {}
-                } message: { backup in
-                    Text(restoreSummary(for: backup))
-                }
-                .alert(
-                    message?.title ?? "",
-                    isPresented: $isShowingMessage,
-                    presenting: message
-                ) { _ in
-                    Button("OK".localized, role: .cancel) {}
-                } message: { message in
-                    Text(message.body)
-                }
-
+            Button(action: prepareExport) {
+                Label(String(localized: "Export Backup", comment: "Settings button that saves a backup file"), systemImage: "square.and.arrow.up")
+            }
             Button {
-                importPurpose = .backupFile
-                isImporting = true
+                state.pickFile(for: .backupFile)
             } label: {
                 Label(String(localized: "Import Backup…", comment: "Settings button that restores a backup file"), systemImage: "square.and.arrow.down")
             }
@@ -118,15 +66,9 @@ struct SettingsDataSection: View {
 
     // MARK: - Rows
 
-    private var exportButton: some View {
-        Button(action: prepareExport) {
-            Label(String(localized: "Export Backup", comment: "Settings button that saves a backup file"), systemImage: "square.and.arrow.up")
-        }
-    }
-
     private var backUpNowButton: some View {
         Button {
-            Task { await backUpNow() }
+            Task { await state.backUpNow(autoBackup: autoBackup, context: modelContext) }
         } label: {
             HStack {
                 Label(String(localized: "Back Up Now", comment: "Button that writes a backup to the folder immediately"), systemImage: "arrow.clockwise.icloud")
@@ -141,8 +83,7 @@ struct SettingsDataSection: View {
 
     private func chooseFolderButton(title: String) -> some View {
         Button {
-            importPurpose = .folder
-            isImporting = true
+            state.pickFile(for: .folder)
         } label: {
             Label(title, systemImage: "folder.badge.gearshape")
         }
@@ -157,27 +98,133 @@ struct SettingsDataSection: View {
         }
     }
 
-    // MARK: - Export
-
     private func prepareExport() {
         do {
             let backup = try modelContext.makeBackup(appVersion: Bundle.main.versionDescription)
-            exportFile = BackupFile(
+            state.export(BackupFile(
                 data: try backup.encodedJSON(),
                 fileName: BackupSchedule.datedFileName(for: backup.exportedAt)
-            )
-            isExporting = true
+            ))
         } catch {
             Logger.persistence.error("Preparing a backup for export failed: \(error)")
-            show(.exportFailed)
+            state.show(.exportFailed)
         }
+    }
+}
+
+extension View {
+    /// Hosts `SettingsDataSection`'s pickers, confirmation and alerts. Apply it to the Form, not
+    /// the section: Form builds rows and sections lazily, so a presentation attached to one
+    /// scrolled off screen (likely at large text sizes) never appears.
+    func settingsDataPresentations() -> some View {
+        modifier(SettingsDataPresentations())
+    }
+}
+
+// MARK: - Presentations
+
+/// What the Data rows asked to present, shared with the presentations hosted on the Form.
+@Observable
+private final class SettingsDataState {
+    var exportFile: BackupFile?
+    var isExporting = false
+
+    var importPurpose = ImportPurpose.backupFile
+    var isImporting = false
+
+    var pendingRestore: DiamerisBackup?
+    var isConfirmingRestore = false
+
+    var message: DataMessage?
+    var isShowingMessage = false
+
+    func export(_ file: BackupFile) {
+        exportFile = file
+        isExporting = true
+    }
+
+    func pickFile(for purpose: ImportPurpose) {
+        importPurpose = purpose
+        isImporting = true
+    }
+
+    func show(_ message: DataMessage) {
+        self.message = message
+        isShowingMessage = true
+    }
+
+    func backUpNow(autoBackup: AutoBackup, context: ModelContext) async {
+        do {
+            try await autoBackup.backUpNow(from: context)
+            HapticManager.success()
+        } catch {
+            Logger.persistence.error("Backing up failed: \(error)")
+            HapticManager.error()
+            show(.folderUnavailable)
+        }
+    }
+}
+
+/// A successful import dismisses Settings, because the form's unsaved copy of the old profile
+/// would otherwise overwrite the restored one on Save.
+private struct SettingsDataPresentations: ViewModifier {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AutoBackup.self) private var autoBackup
+    @Environment(PaydayReminders.self) private var paydayReminders
+
+    @State private var state = SettingsDataState()
+
+    func body(content: Content) -> some View {
+        @Bindable var state = state
+        content
+            .environment(state)
+            .fileExporter(
+                isPresented: $state.isExporting,
+                item: state.exportFile,
+                contentTypes: [.json],
+                defaultFilename: state.exportFile?.fileName
+            ) { result in
+                if case .failure(let error) = result {
+                    Logger.persistence.error("Exporting a backup failed: \(error)")
+                    state.show(.exportFailed)
+                }
+            }
+            .fileImporter(
+                isPresented: $state.isImporting,
+                allowedContentTypes: state.importPurpose.contentTypes
+            ) { result in
+                handleImport(result)
+            }
+            .confirmationDialog(
+                String(localized: "Replace All Data?", comment: "Title of the confirmation before importing a backup"),
+                isPresented: $state.isConfirmingRestore,
+                titleVisibility: .visible,
+                presenting: state.pendingRestore
+            ) { backup in
+                Button(String(localized: "Replace All Data", comment: "Destructive button that imports a backup"), role: .destructive) {
+                    restore(backup)
+                }
+                Button(String(localized: "Cancel"), role: .cancel) {}
+            } message: { backup in
+                Text(restoreSummary(for: backup))
+            }
+            .alert(
+                state.message?.title ?? "",
+                isPresented: $state.isShowingMessage,
+                presenting: state.message
+            ) { _ in
+                Button("OK".localized, role: .cancel) {}
+            } message: { message in
+                Text(message.body)
+            }
     }
 
     // MARK: - Import
 
     private func handleImport(_ result: Result<URL, any Error>) {
         guard case .success(let url) = result else { return }
-        switch importPurpose {
+        switch state.importPurpose {
         case .folder:
             useBackupFolder(url)
         case .backupFile:
@@ -191,20 +238,24 @@ struct SettingsDataSection: View {
             if accessing { url.stopAccessingSecurityScopedResource() }
         }
         do {
-            pendingRestore = try DiamerisBackup.decodeJSON(Data(contentsOf: url))
-            isConfirmingRestore = true
+            state.pendingRestore = try DiamerisBackup.decodeJSON(Data(contentsOf: url))
+            state.isConfirmingRestore = true
         } catch let error as BackupError {
-            show(DataMessage(error))
+            state.show(DataMessage(error))
         } catch is DecodingError {
-            show(.notABackup)
+            state.show(.notABackup)
         } catch {
             Logger.persistence.error("Reading a backup file failed: \(error)")
-            show(.unreadable)
+            state.show(.unreadable)
         }
     }
 
     private func restore(_ backup: DiamerisBackup) {
-        saveCopyBeforeImport()
+        guard saveCopyBeforeImport() else {
+            HapticManager.error()
+            state.show(.safetyCopyFailed)
+            return
+        }
         do {
             // DataObserver sees this save and reloads every tab.
             try modelContext.restore(from: backup)
@@ -214,21 +265,24 @@ struct SettingsDataSection: View {
         } catch {
             Logger.persistence.error("Restoring a backup failed: \(error)")
             HapticManager.error()
-            show(.restoreFailed)
+            state.show(.restoreFailed)
         }
     }
 
     /// The data being replaced, kept beside the launch snapshots in case the import was a mistake.
-    private func saveCopyBeforeImport() {
+    /// Returns false when the copy couldn't be saved; the import must not go ahead without it.
+    private func saveCopyBeforeImport() -> Bool {
         do {
             let current = try modelContext.makeBackup(appVersion: Bundle.main.versionDescription)
-            guard current.profile != nil else { return }
+            guard current.profile != nil else { return true }
             let directory = StoreLoader.backupsDirectory
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let name = "Before-Import-\(StoreSnapshots.timestamp(for: current.exportedAt)).json"
             try current.encodedJSON().write(to: directory.appending(path: name), options: .atomic)
+            return true
         } catch {
             Logger.persistence.error("Saving a copy before import failed: \(error)")
+            return false
         }
     }
 
@@ -249,26 +303,10 @@ struct SettingsDataSection: View {
             try autoBackup.useFolder(at: url)
         } catch {
             Logger.persistence.error("Saving the backup folder failed: \(error)")
-            show(.folderUnavailable)
+            state.show(.folderUnavailable)
             return
         }
-        Task { await backUpNow() }
-    }
-
-    private func backUpNow() async {
-        do {
-            try await autoBackup.backUpNow(from: modelContext)
-            HapticManager.success()
-        } catch {
-            Logger.persistence.error("Backing up failed: \(error)")
-            HapticManager.error()
-            show(.folderUnavailable)
-        }
-    }
-
-    private func show(_ message: DataMessage) {
-        self.message = message
-        isShowingMessage = true
+        Task { await state.backUpNow(autoBackup: autoBackup, context: modelContext) }
     }
 }
 
@@ -317,6 +355,13 @@ private struct DataMessage {
     static let restoreFailed = DataMessage(
         title: String(localized: "Couldn't Import", comment: "Alert title when restoring a backup fails"),
         body: String(localized: "The backup couldn't be imported. Your existing data was not changed.", comment: "Alert message when restoring a backup fails")
+    )
+    static let safetyCopyFailed = DataMessage(
+        title: String(localized: "Couldn't Import", comment: "Alert title when restoring a backup fails"),
+        body: String(
+            localized: "A copy of your current data couldn't be saved first, so the backup wasn't imported. Your existing data was not changed.",
+            comment: "Alert message when the safety copy made before an import can't be saved, so the import is cancelled"
+        )
     )
     static let folderUnavailable = DataMessage(
         title: String(localized: "Couldn't Back Up", comment: "Alert title when writing to the backup folder fails"),

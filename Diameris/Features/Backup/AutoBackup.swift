@@ -87,8 +87,8 @@ final class AutoBackup {
         isBackingUp = true
         defer { isBackingUp = false }
         // Leaving the app suspends it within seconds; this keeps it running until the write ends.
-        let backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Diameris backup", expirationHandler: nil)
-        defer { UIApplication.shared.endBackgroundTask(backgroundTask) }
+        let backgroundTask = BackgroundTask(name: "Diameris backup")
+        defer { backgroundTask.end() }
 
         let written: Written
         do {
@@ -125,6 +125,27 @@ final class AutoBackup {
             folderName: resolved.folder.displayName,
             refreshedBookmark: resolved.isStale ? try? resolved.folder.bookmarkData() : nil
         )
+    }
+}
+
+/// Ends the background task exactly once: when the work finishes, or when iOS runs out of time
+/// (an unended task gets the app killed). After expiry the write is simply suspended with the
+/// app; files are written atomically, so it can't leave a half-written backup, and it finishes
+/// when the app runs again.
+private final class BackgroundTask {
+    private var identifier = UIBackgroundTaskIdentifier.invalid
+
+    init(name: String) {
+        identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            Logger.persistence.error("Background time ran out before the backup finished")
+            self?.end()
+        }
+    }
+
+    func end() {
+        guard identifier != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(identifier)
+        identifier = .invalid
     }
 }
 

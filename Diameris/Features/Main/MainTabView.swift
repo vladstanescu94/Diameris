@@ -11,6 +11,7 @@ import Insights
 
 struct MainTabView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(PaydayReminders.self) private var paydayReminders
     @Query private var userProfiles: [UserProfile]
     @Query private var incomes: [Income]
     @Query(sort: \Account.sortOrder) private var accounts: [Account]
@@ -75,6 +76,11 @@ struct MainTabView: View {
         .onDisappear {
             dataObserver.stopObserving()
         }
+        .onChange(of: paydayReminders.openNewMonthRequested, initial: true) { _, requested in
+            guard requested else { return }
+            paydayReminders.openNewMonthRequested = false
+            openNewMonthFromPaydayReminder()
+        }
     }
 
     // MARK: - Tab Bar Accessory
@@ -93,6 +99,13 @@ struct MainTabView: View {
             .contentShape(.rect)
         }
         .disabled(!dashboardViewModel.hasCompletedOnboarding)
+    }
+
+    /// Opening the app from a payday reminder goes straight to New Month.
+    private func openNewMonthFromPaydayReminder() {
+        refreshAllData()
+        guard dashboardViewModel.hasCompletedOnboarding, !showSettings else { return }
+        dashboardViewModel.openNewMonthFlow()
     }
 
     private var devToolsTappedHandler: (() -> Void)? {
@@ -248,6 +261,8 @@ struct MainTabView: View {
             // DataObserver refreshes the dashboard after the save.
             try modelContext.applyNewMonth(data.record, savingsBoostEnabled: data.savingsBoostEnabled)
             HapticManager.success()
+            // The month is planned now, so its payday reminder (if still ahead) is dropped.
+            Task { [paydayReminders, modelContext] in await paydayReminders.reschedule(from: modelContext) }
             return true
         } catch {
             Logger.persistence.error("Saving new month failed: \(error)")
@@ -276,4 +291,5 @@ private extension ExpenseInput {
 
 #Preview {
     MainTabView()
+        .environment(PaydayReminders())
 }

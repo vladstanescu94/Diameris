@@ -18,7 +18,9 @@ public extension ModelContext {
                     name: $0.name,
                     currencyCode: $0.currencyCode,
                     remainingMoneyDestination: $0.remainingMoneyDestinationRaw,
-                    createdAt: $0.createdAt
+                    createdAt: $0.createdAt,
+                    paydayWorkingDay: $0.paydayWorkingDay,
+                    paydayReminderEnabled: $0.paydayReminderEnabled
                 )
             },
             incomes: try fetch(FetchDescriptor<Income>())
@@ -45,7 +47,7 @@ public extension ModelContext {
                     DiamerisBackup.Expense(
                         id: $0.id, name: $0.name, amount: $0.amount, frequency: $0.frequencyRaw, icon: $0.icon,
                         isEnabled: $0.isEnabled, linkedAccountId: $0.linkedAccountId, categoryId: $0.categoryId,
-                        notes: $0.notes, sortOrder: $0.sortOrder, createdAt: $0.createdAt
+                        notes: $0.notes, sortOrder: $0.sortOrder, createdAt: $0.createdAt, dueMonth: $0.dueMonth
                     )
                 },
             customCategories: try fetch(FetchDescriptor<CustomCategory>())
@@ -66,7 +68,8 @@ public extension ModelContext {
                         id: record.id, month: record.month, incomeAmount: record.incomeAmount,
                         totalExpenses: record.totalExpenses, totalSavings: record.totalSavings,
                         remainingMoney: record.remainingMoney, transfersExecuted: record.transfersExecuted,
-                        createdAt: record.createdAt,
+                        createdAt: record.createdAt, updatedAt: record.updatedAt,
+                        remainingDestination: record.remainingDestinationRaw,
                         accountSnapshots: record.accountSnapshots.map {
                             DiamerisBackup.AccountSnapshot(
                                 accountId: $0.accountId, accountName: $0.accountName, accountType: $0.accountType,
@@ -95,6 +98,7 @@ public extension ModelContext {
             let model = UserProfile(name: profile.name, currencyCode: profile.currencyCode)
             model.remainingMoneyDestinationRaw = profile.remainingMoneyDestination
             model.createdAt = profile.createdAt ?? backup.exportedAt
+            model.payday = PaydaySettings(workingDay: profile.paydayWorkingDay, reminderEnabled: profile.paydayReminderEnabled)
             insert(model)
         }
         for income in backup.incomes {
@@ -131,7 +135,8 @@ public extension ModelContext {
                 categoryId: expense.categoryId,
                 notes: expense.notes,
                 isEnabled: expense.isEnabled,
-                sortOrder: expense.sortOrder
+                sortOrder: expense.sortOrder,
+                dueMonth: expense.dueMonth
             )
             model.frequencyRaw = expense.frequency
             model.createdAt = expense.createdAt ?? backup.exportedAt
@@ -178,6 +183,9 @@ public extension ModelContext {
             )
             model.id = record.id
             model.createdAt = record.createdAt ?? backup.exportedAt
+            model.updatedAt = record.updatedAt
+            // Copied as-is so a destination from a newer build isn't dropped.
+            model.remainingDestinationRaw = record.remainingDestination
             insert(model)
         }
 

@@ -17,6 +17,7 @@ import Utilities
 struct DiamerisApp: App {
     @State private var storeLoader = StoreLoader()
     @State private var autoBackup = AutoBackup()
+    @State private var paydayReminders = PaydayReminders()
 
     var body: some Scene {
         WindowGroup {
@@ -25,6 +26,7 @@ struct DiamerisApp: App {
                 RootView()
                     .modelContainer(container)
                     .environment(autoBackup)
+                    .environment(paydayReminders)
             case .failed(let errorDescription):
                 StoreRecoveryView(
                     errorDescription: errorDescription,
@@ -41,6 +43,7 @@ private struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AutoBackup.self) private var autoBackup
+    @Environment(PaydayReminders.self) private var paydayReminders
     @State private var showMainTab = false
     @State private var saveFailed = false
 
@@ -72,8 +75,16 @@ private struct RootView: View {
         }
         .saveFailedAlert(isPresented: $saveFailed)
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .background, onboardingCompleted else { return }
-            Task { await autoBackup.backUpIfDue(from: modelContext) }
+            guard onboardingCompleted else { return }
+            switch phase {
+            case .background:
+                Task { await autoBackup.backUpIfDue(from: modelContext) }
+            case .active:
+                // Keeps a year of reminders queued, and picks up a payday changed by an import.
+                Task { await paydayReminders.reschedule(from: modelContext) }
+            default:
+                break
+            }
         }
     }
 

@@ -137,7 +137,8 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses, Insights ──► Dom
 - **Startup repair:** `ModelContext.repairDanglingExpenseLinks()` runs once per launch, before
   any view loads data. It relinks orphaned expense links only when the answer is unambiguous,
   and is a no-op on later runs.
-- **Onboarding data safety:** `saveOnboarding` replaces all stored data. Two safeguards protect
+- **Onboarding data safety:** `saveOnboarding` replaces the profile, income, expenses, accounts,
+  allocation and categories; monthly history and the payday settings are kept. Two safeguards protect
   existing data. At launch, `restoreOnboardingFlag` sets the flag back to true when a
   `UserProfile` is stored, so a lost or accidentally reset flag is undone by relaunching. In
   DEBUG, "Reset Onboarding Flag" sits behind a destructive confirmation dialog.
@@ -147,6 +148,10 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses, Insights ──► Dom
 - **Dashboard input:** `StoredDashboardData` maps the stored models into the Dashboard's
   `DashboardDataProvider`, which `DashboardViewModel.loadData(from:)` consumes. Monthly records
   arrive as a Domain `MonthlyHistory`.
+- **Local notifications** live in the app target only: `PaydayReminders` (UserNotifications) is
+  created in `DiamerisApp`, is the notification-center delegate and sits in the environment. The
+  date math it schedules from is Domain's `PaydaySchedule`. See
+  [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md).
 - **`PersistenceSchema.models`** is the single list of `@Model` types. The app container, the
   tests and `deleteAllData()` all use it. Schema changes must be additive: new stored
   properties need a default, and entities and properties are never renamed or removed. The

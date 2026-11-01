@@ -70,12 +70,24 @@ extension DiamerisBackup {
         public var currencyCode: String
         public var remainingMoneyDestination: String
         public var createdAt: Date?
+        /// Payday as the Nth working day of the month (1–10); nil when not set.
+        public var paydayWorkingDay: Int?
+        public var paydayReminderEnabled: Bool
 
-        public init(name: String, currencyCode: String, remainingMoneyDestination: String, createdAt: Date? = nil) {
+        public init(
+            name: String,
+            currencyCode: String,
+            remainingMoneyDestination: String,
+            createdAt: Date? = nil,
+            paydayWorkingDay: Int? = nil,
+            paydayReminderEnabled: Bool = false
+        ) {
             self.name = name
             self.currencyCode = currencyCode
             self.remainingMoneyDestination = remainingMoneyDestination
             self.createdAt = createdAt
+            self.paydayWorkingDay = paydayWorkingDay
+            self.paydayReminderEnabled = paydayReminderEnabled
         }
 
         public init(from decoder: any Decoder) throws {
@@ -87,6 +99,8 @@ extension DiamerisBackup {
                 default: RemainingMoneyDestination.primarySavings.rawValue
             )
             createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
+            paydayWorkingDay = try container.decodeIfPresent(Int.self, forKey: .paydayWorkingDay)
+            paydayReminderEnabled = try container.decode(Bool.self, forKey: .paydayReminderEnabled, default: false)
         }
     }
 
@@ -186,6 +200,8 @@ extension DiamerisBackup {
         public var notes: String?
         public var sortOrder: Int
         public var createdAt: Date?
+        /// 1–12 for annual expenses; nil when unknown.
+        public var dueMonth: Int?
 
         public init(
             id: UUID,
@@ -198,7 +214,8 @@ extension DiamerisBackup {
             categoryId: UUID? = nil,
             notes: String? = nil,
             sortOrder: Int = 0,
-            createdAt: Date? = nil
+            createdAt: Date? = nil,
+            dueMonth: Int? = nil
         ) {
             self.id = id
             self.name = name
@@ -211,6 +228,7 @@ extension DiamerisBackup {
             self.notes = notes
             self.sortOrder = sortOrder
             self.createdAt = createdAt
+            self.dueMonth = dueMonth
         }
 
         public init(from decoder: any Decoder) throws {
@@ -226,6 +244,7 @@ extension DiamerisBackup {
             notes = try container.decodeIfPresent(String.self, forKey: .notes)
             sortOrder = try container.decode(Int.self, forKey: .sortOrder, default: 0)
             createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
+            dueMonth = try container.decodeIfPresent(Int.self, forKey: .dueMonth)
         }
     }
 
@@ -347,6 +366,10 @@ extension DiamerisBackup {
         public var remainingMoney: Decimal
         public var transfersExecuted: Bool
         public var createdAt: Date?
+        /// Set when a re-run of the month replaced the plan.
+        public var updatedAt: Date?
+        /// `RemainingMoneyDestination.rawValue`; nil for records saved before it was stored.
+        public var remainingDestination: String?
         public var accountSnapshots: [AccountSnapshot]
 
         public init(
@@ -358,6 +381,8 @@ extension DiamerisBackup {
             remainingMoney: Decimal,
             transfersExecuted: Bool = false,
             createdAt: Date? = nil,
+            updatedAt: Date? = nil,
+            remainingDestination: String? = nil,
             accountSnapshots: [AccountSnapshot] = []
         ) {
             self.id = id
@@ -368,6 +393,8 @@ extension DiamerisBackup {
             self.remainingMoney = remainingMoney
             self.transfersExecuted = transfersExecuted
             self.createdAt = createdAt
+            self.updatedAt = updatedAt
+            self.remainingDestination = remainingDestination
             self.accountSnapshots = accountSnapshots
         }
 
@@ -381,6 +408,8 @@ extension DiamerisBackup {
             remainingMoney = try container.decode(Decimal.self, forKey: .remainingMoney, default: 0)
             transfersExecuted = try container.decode(Bool.self, forKey: .transfersExecuted, default: false)
             createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
+            updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt)
+            remainingDestination = try container.decodeIfPresent(String.self, forKey: .remainingDestination)
             accountSnapshots = try container.decode([AccountSnapshot].self, forKey: .accountSnapshots, default: [])
         }
     }

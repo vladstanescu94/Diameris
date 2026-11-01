@@ -106,7 +106,9 @@ JSON keys are never renamed; new snapshot fields must be optional. A snapshot bl
 decode reads as `[]` and is logged (`Logger.monthlyRecords`, category `MonthlyRecords`) instead of
 being silently dropped.
 
-Deleting data: `deleteAllData()` and re-running onboarding (`saveOnboarding`) delete all records.
+Deleting data: `deleteAllData()` deletes all records. Re-running onboarding (`saveOnboarding`, e.g. after
+the DEBUG "Reset Onboarding Flag") keeps them: it replaces only the profile, income, expenses,
+accounts, allocation and categories.
 
 ---
 

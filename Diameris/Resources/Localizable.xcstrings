@@ -375,6 +375,17 @@
         }
       }
     },
+    "Diameris estimates payday as a working day of the month and uses it to estimate how much you can spend each day." : {
+      "comment" : "Payday footer when no payday is set",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Diameris estimează ziua de salariu ca o zi lucrătoare a lunii și o folosește pentru a estima cât poți cheltui în fiecare zi."
+          }
+        }
+      }
+    },
     "Edit Account" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -450,6 +461,28 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Copie de rezervă goală"
+          }
+        }
+      }
+    },
+    "Estimate My Payday" : {
+      "comment" : "Settings toggle that turns the estimated payday on",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Estimarea zilei de salariu"
+          }
+        }
+      }
+    },
+    "Estimated Payday" : {
+      "comment" : "Title of the payday reminder notification",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu estimată"
           }
         }
       }
@@ -667,6 +700,17 @@
         }
       }
     },
+    "Next estimated payday: %@. Weekends and Romanian public holidays are skipped, and pay can still come a day early or late." : {
+      "comment" : "Payday footer; the argument is a short date like Fri, 6 Nov",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Următoarea zi de salariu estimată: %@. Weekendurile și sărbătorile legale din România sunt sărite, iar salariul poate veni totuși cu o zi mai devreme sau mai târziu."
+          }
+        }
+      }
+    },
     "Not a Diameris Backup" : {
       "comment" : "Alert title when the chosen file isn't a backup",
       "localizations" : {
@@ -678,6 +722,28 @@
         }
       }
     },
+    "Notifications Are Off" : {
+      "comment" : "Alert title when notification permission is denied",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notificările sunt dezactivate"
+          }
+        }
+      }
+    },
+    "Notifications for Diameris are turned off in the Settings app, so no reminder will appear." : {
+      "comment" : "Payday footer when the reminder is on but notifications are not allowed",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notificările pentru Diameris sunt dezactivate în aplicația Configurări, așa că nu va apărea niciun memento."
+          }
+        }
+      }
+    },
     "Once a day, when you leave the app, Diameris saves a backup to this folder and keeps the last 12. Choose a folder in iCloud Drive to keep a copy off this device." : {
       "comment" : "Footer explaining automatic backups",
       "localizations" : {
@@ -685,6 +751,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "O dată pe zi, când ieși din aplicație, Diameris salvează o copie de rezervă în acest dosar și le păstrează pe ultimele 12. Alege un dosar din iCloud Drive pentru a păstra o copie și în afara acestui dispozitiv."
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Button that opens the app's notification settings",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deschide Configurări"
           }
         }
       }
@@ -702,6 +779,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altele"
+          }
+        }
+      }
+    },
+    "Payday" : {
+      "comment" : "Settings section header: the day of the month the salary arrives",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu"
+          }
+        }
+      }
+    },
+    "Payday is probably today. Plan this month's transfers when it lands." : {
+      "comment" : "Body of the payday reminder notification; the payday is only an estimate",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu este probabil astăzi. Planifică transferurile lunii când intră banii."
+          }
+        }
+      }
+    },
+    "Payday: 10th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 10-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 1st working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: prima zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 2nd working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 2-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 3rd working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 3-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 4th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 4-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 5th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 5-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 6th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 6-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 7th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 7-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 8th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 8-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 9th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 9-a zi lucrătoare a lunii"
           }
         }
       }
@@ -849,6 +1058,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bani rămași"
+          }
+        }
+      }
+    },
+    "Remind Me on Payday" : {
+      "comment" : "Settings toggle for the payday notification",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Reamintire în ziua de salariu"
           }
         }
       }
@@ -1217,6 +1437,17 @@
         }
       }
     },
+    "To get a reminder on payday, allow notifications for Diameris in the Settings app." : {
+      "comment" : "Alert message when notification permission is denied",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pentru a primi un memento în ziua de salariu, permite notificările pentru Diameris în aplicația Configurări."
+          }
+        }
+      }
+    },
     "Total Monthly" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1303,6 +1534,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unde merg banii rămași după alocarea economiilor."
+          }
+        }
+      }
+    },
+    "You'll get a reminder at %@ on the estimated payday, unless the month is already planned." : {
+      "comment" : "Payday footer when the reminder is on; the argument is a time of day",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vei primi un memento la %@ în ziua de salariu estimată, dacă luna nu este deja planificată."
           }
         }
       }

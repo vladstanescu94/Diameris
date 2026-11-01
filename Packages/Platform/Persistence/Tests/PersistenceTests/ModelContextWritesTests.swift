@@ -80,6 +80,27 @@ struct ModelContextWritesTests {
         #expect(try all(CustomCategory.self).isEmpty)
     }
 
+    @Test func rerunningOnboardingKeepsMonthlyHistoryAndPayday() throws {
+        try context.saveOnboarding(Self.onboardingResult(name: "First"))
+        let record = MonthlyRecord(month: .now, incomeAmount: 5000, totalExpenses: 2100, totalSavings: 900, remainingMoney: 2000)
+        context.insert(record)
+        try #require(try all(UserProfile.self).first).payday = PaydaySettings(workingDay: 6, reminderEnabled: true)
+        try context.save()
+
+        try context.saveOnboarding(Self.onboardingResult(name: "Second"))
+
+        #expect(try all(MonthlyRecord.self).map(\.id) == [record.id])
+        #expect(try all(MonthlyRecord.self).first?.incomeAmount == 5000)
+        let profile = try #require(try all(UserProfile.self).first)
+        #expect(profile.name == "Second")
+        #expect(profile.payday == PaydaySettings(workingDay: 6, reminderEnabled: true))
+    }
+
+    @Test func aFirstOnboardingHasNoPayday() throws {
+        try context.saveOnboarding(Self.onboardingResult())
+        #expect(try all(UserProfile.self).first?.payday == PaydaySettings())
+    }
+
     @Test func deleteAllDataEmptiesEveryModel() throws {
         try context.saveOnboarding(Self.onboardingResult())
         try context.insertCustomCategory(id: UUID(), name: "Pets", icon: "pawprint", colorHex: "#FF0000")
@@ -210,6 +231,42 @@ struct ModelContextWritesTests {
         #expect(stored.splitSavingsInputMode == allocation.splitSavingsInputMode)
         #expect(stored.splitSavingsAmount == allocation.splitSavingsAmount)
         #expect(stored.splitSavingsPercentage == allocation.splitSavingsPercentage)
+    }
+
+    @Test func saveSettingsStoresThePayday() throws {
+        try context.saveOnboarding(Self.onboardingResult())
+
+        try context.saveSettings(
+            name: "Ana", currencyCode: "RON", remainingMoneyDestination: .primary,
+            savingsAllocation: SavingsAllocationEntry(), payday: PaydaySettings(workingDay: 7, reminderEnabled: true)
+        )
+
+        let profile = try #require(try all(UserProfile.self).first)
+        #expect(profile.paydayWorkingDay == 7)
+        #expect(profile.paydayReminderEnabled)
+    }
+
+    @Test func saveSettingsWithoutAPaydayKeepsTheStoredOne() throws {
+        try context.saveOnboarding(Self.onboardingResult())
+        try #require(try all(UserProfile.self).first).payday = PaydaySettings(workingDay: 4)
+        try context.save()
+
+        try context.saveSettings(
+            name: "Ana", currencyCode: "RON", remainingMoneyDestination: .primary,
+            savingsAllocation: SavingsAllocationEntry()
+        )
+
+        #expect(try all(UserProfile.self).first?.paydayWorkingDay == 4)
+    }
+
+    @Test(arguments: [0, 11, -1])
+    func anInvalidPaydayIsStoredAsNotSet(day: Int) throws {
+        try context.saveOnboarding(Self.onboardingResult())
+        let profile = try #require(try all(UserProfile.self).first)
+
+        profile.payday = PaydaySettings(workingDay: day)
+
+        #expect(profile.paydayWorkingDay == nil)
     }
 
     @Test func saveSettingsCreatesTheAllocationWhenMissing() throws {

@@ -10,38 +10,32 @@ struct ReconcileAccountsStep: View {
     let onContinue: () -> Void
 
     var body: some View {
-        VStack(spacing: Spacing.lg) {
-            VStack(spacing: Spacing.sm) {
-                Image(systemName: "arrow.triangle.2.circlepath")
-                    .iconLg()
-                    .foregroundStyle(DiamerisColors.accentSecondary)
-                    .accessibilityHidden(true)
+        ScrollView {
+            VStack(spacing: Spacing.lg) {
+                ReconcileHeader(isRerun: flow.start.isRerun)
 
-                Text("Update your account balances".localized)
-                    .font(.title3)
-                    .bold()
-                    .accessibilityAddTraits(.isHeader)
+                if flow.reconcilableAccounts.isEmpty {
+                    Text("Only your primary account is set up, so there's nothing to update here.".localized)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
 
-                Text("Enter the current balance of each account.".localized)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                ForEach(flow.reconcilableAccounts) { account in
+                    ReconcileAccountCard(
+                        account: account,
+                        balance: $flow[balanceFor: account.id],
+                        isRerun: flow.start.isRerun,
+                        currency: currency
+                    )
+                }
             }
             .padding(.horizontal, Spacing.lg)
-
-            ScrollView {
-                VStack(spacing: Spacing.md) {
-                    ForEach(flow.reconcilableAccounts) { account in
-                        ReconcileAccountCard(
-                            account: account,
-                            balance: $flow[balanceFor: account.id],
-                            currency: currency
-                        )
-                    }
-                }
-                .padding(.horizontal, Spacing.lg)
-            }
-            .scrollIndicators(.hidden)
-
+            .padding(.vertical, Spacing.md)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom) {
             Button(action: onContinue) {
                 Text("Continue".localized)
                     .frame(maxWidth: .infinity)
@@ -50,11 +44,35 @@ struct ReconcileAccountsStep: View {
             .buttonStyle(.glassProminent)
             .tint(DiamerisColors.accentPrimaryFill)
             .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.sm)
         }
-        .padding(.vertical, Spacing.md)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            KeyboardHelper.dismiss()
+    }
+}
+
+// MARK: - Header
+
+private struct ReconcileHeader: View {
+    let isRerun: Bool
+
+    var body: some View {
+        VStack(spacing: Spacing.sm) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .iconLg()
+                .foregroundStyle(DiamerisColors.accentSecondary)
+                .accessibilityHidden(true)
+
+            Text("Update your account balances".localized)
+                .font(.title3)
+                .bold()
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+
+            Text(isRerun
+                 ? "These are the balances before this month's transfers. Change any that were wrong.".localized
+                 : "Enter the current balance of each account.".localized)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
         }
     }
 }
@@ -64,6 +82,7 @@ struct ReconcileAccountsStep: View {
 private struct ReconcileAccountCard: View {
     let account: DashboardAccount
     @Binding var balance: Decimal
+    let isRerun: Bool
     let currency: Currency
 
     var body: some View {
@@ -87,11 +106,19 @@ private struct ReconcileAccountCard: View {
                 accessibilityLabel: account.name
             )
 
-            Text(String(localized: "was \(AmountFormatter.formatForDisplay(account.currentBalance, currency: currency.rawValue)) last month", bundle: .module))
+            Text(balanceOnRecordCaption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
         .glassCard()
+    }
+
+    /// On a re-run the balance on record already includes this month's transfers.
+    private var balanceOnRecordCaption: String {
+        let balance = AmountFormatter.formatForDisplay(account.currentBalance, currency: currency.rawValue)
+        return isRerun
+            ? String(localized: "\(balance) after the saved plan", bundle: .module, comment: "Balance on record after this month's planned transfers")
+            : String(localized: "was \(balance) last month", bundle: .module)
     }
 
     private var accountLabel: some View {

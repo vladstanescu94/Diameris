@@ -4,10 +4,10 @@ import Domain
 
 /// State for the three-step New Month flow (salary → reconcile → transfer plan).
 ///
-/// Seeded from the dashboard at creation so the first step's amount field has its
-/// value before any `onAppear` runs. The transfer plan is always derived from the
-/// current inputs, so the plan shown in step 3 and the one handed back on completion
-/// are the same by construction.
+/// Seeded from the dashboard at creation so every step has its values before any `onAppear`
+/// runs. A second run in the same month starts from the balances the saved plan started from
+/// (`NewMonthStart`), so its transfers aren't counted twice. The transfer plan is always derived
+/// from the current inputs, so the plan shown in step 3 and the one handed back are the same.
 @MainActor
 @Observable
 final class NewMonthFlowModel {
@@ -19,13 +19,13 @@ final class NewMonthFlowModel {
 
     private(set) var step: Step = .salaryEntry
 
-    /// Income on record when the flow started, shown as a hint in step 1.
-    let lastMonthIncome: Decimal
+    let start: NewMonthStart
 
-    /// Salary entered in step 1. Defaults to last month's income.
-    var income: Decimal
+    /// Salary entered in step 1. Starts empty so the focused field takes the new amount; the
+    /// suggestion fills it in one tap.
+    var income: Decimal = 0
 
-    /// Balances entered in step 2, keyed by account ID. Seeded with current balances.
+    /// Balances entered in step 2, keyed by account ID.
     var balances: [UUID: Decimal]
 
     /// Only when boost was on at the start, so a forgotten boost gets noticed each month.
@@ -33,18 +33,38 @@ final class NewMonthFlowModel {
 
     var savingsBoostEnabled: Bool
 
-    @ObservationIgnored private let dashboard: DashboardViewModel
+    /// Checklist items (account ids) the user ticked in step 3.
+    var completedTransfers: Set<UUID> = []
 
-    init(dashboard: DashboardViewModel) {
+    @ObservationIgnored private let dashboard: DashboardViewModel
+    @ObservationIgnored private let clock: () -> Date
+
+    init(
+        dashboard: DashboardViewModel,
+        now: Date = .now,
+        calendar: Calendar = .current,
+        clock: @escaping () -> Date = { .now }
+    ) {
         self.dashboard = dashboard
-        self.lastMonthIncome = dashboard.monthlyIncome
-        self.income = dashboard.monthlyIncome
+        self.clock = clock
+        let start = NewMonthStart(
+            accounts: dashboard.makeAccountEntries(),
+            incomeOnRecord: dashboard.monthlyIncome,
+            history: dashboard.monthlyHistory,
+            now: now,
+            calendar: calendar
+        )
+        self.start = start
+        self.balances = start.balances
         self.offersSavingsBoost = dashboard.savingsAllocation.isBoostActive
         self.savingsBoostEnabled = dashboard.savingsAllocation.isBoostActive
-        self.balances = Dictionary(
-            dashboard.accounts.map { ($0.id, $0.currentBalance) },
-            uniquingKeysWith: { first, _ in first }
-        )
+    }
+
+    var incomeSuggestion: NewMonthStart.IncomeSuggestion? { start.incomeSuggestion }
+
+    func useSuggestedIncome() {
+        guard let incomeSuggestion else { return }
+        income = incomeSuggestion.amount
     }
 
     /// Every non-primary account: money may have been spent from any of them (rent out of
@@ -54,14 +74,10 @@ final class NewMonthFlowModel {
         dashboard.accounts.filter { !$0.isPrimary }
     }
 
-    /// Reconciled balance for an account; falls back to its balance on record.
+    /// Reconciled balance for an account; falls back to where the flow started.
     /// Exposed as a subscript so views can bind to it with `$flow[balanceFor: id]`.
     subscript(balanceFor accountID: UUID) -> Decimal {
-        get {
-            balances[accountID]
-                ?? dashboard.accounts.first { $0.id == accountID }?.currentBalance
-                ?? 0
-        }
+        get { balances[accountID] ?? start.balances[accountID] ?? 0 }
         set { balances[accountID] = newValue }
     }
 
@@ -71,6 +87,11 @@ final class NewMonthFlowModel {
             reconciledBalances: balances,
             boostEnabled: offersSavingsBoost ? savingsBoostEnabled : nil
         )
+    }
+
+    /// The plan as transfers to make, one per receiving account.
+    var checklist: TransferChecklist {
+        TransferChecklist(plan: plan, accounts: dashboard.makeAccountEntries(reconciledBalances: balances))
     }
 
     var savingsAllocation: SavingsAllocationEntry {
@@ -100,13 +121,39 @@ final class NewMonthFlowModel {
         step = previous
     }
 
-    /// Data handed back to the app when the user confirms the transfers.
-    var completionData: NewMonthCompletionData {
-        NewMonthCompletionData(
+    // MARK: - Checklist
+
+    func toggleTransfer(_ id: UUID) {
+        if completedTransfers.contains(id) {
+            completedTransfers.remove(id)
+        } else {
+            completedTransfers.insert(id)
+        }
+    }
+
+    /// Ignores ticks left on items a later edit removed from the plan.
+    func allTransfersTicked(in checklist: TransferChecklist) -> Bool {
+        checklist.items.allSatisfy { completedTransfers.contains($0.id) }
+    }
+
+    // MARK: - Completion
+
+    /// Data handed back to the app when the user confirms the plan.
+    func completionData(transfersExecuted: Bool) -> NewMonthCompletionData {
+        let plan = plan
+        return NewMonthCompletionData(
             income: income,
             transferPlan: plan,
             reconciledBalances: balances,
-            savingsBoostEnabled: offersSavingsBoost ? savingsBoostEnabled : nil
+            savingsBoostEnabled: offersSavingsBoost ? savingsBoostEnabled : nil,
+            record: MonthlyPlanRecord.planned(
+                month: start.month,
+                plan: plan,
+                accounts: dashboard.makeAccountEntries(),
+                reconciledBalances: balances,
+                transfersExecuted: transfersExecuted,
+                plannedAt: clock()
+            )
         )
     }
 }

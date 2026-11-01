@@ -150,45 +150,6 @@ struct ModelContextWritesTests {
         #expect(categories == ["Vet": nil, "Rent": ExpenseCategory.housing.id])
     }
 
-    // MARK: - New Month
-
-    /// The same pipeline MainTabView runs: Domain computes balances from the stored accounts,
-    /// Persistence applies them. The Joint account is never reconciled but receives Food.
-    @Test func newMonthUpdatesIncomeAndBalancesIncludingUnreconciledJoint() throws {
-        try context.saveOnboarding(Self.onboardingResult())
-        let entries = try all(Account.self).map { $0.toEntry() }
-        let expenses = try all(Expense.self).map { $0.toEntry() }
-
-        let plan = TransferCalculator.calculate(
-            income: 5200,
-            expenses: expenses,
-            allocation: SavingsAllocationEntry(),
-            accounts: entries,
-            remainingDestination: .primarySavings
-        )
-        let balances = BalanceReconciler.updatedBalances(
-            plan: plan,
-            accounts: entries,
-            reconciledBalances: [Self.primary.id: 900]
-        )
-
-        try context.applyNewMonth(income: 5200, balances: balances)
-
-        #expect(try all(Income.self).map(\.amount) == [5200])
-        let stored = Dictionary(uniqueKeysWithValues: try all(Account.self).map { ($0.id, $0.currentBalance) })
-        #expect(stored[Self.joint.id] == 750, "Joint keeps its 150 and receives the 600 Food transfer")
-        #expect(stored[Self.primary.id] == balances[Self.primary.id])
-    }
-
-    @Test func newMonthLeavesAccountsWithoutANewBalanceUntouched() throws {
-        try context.saveOnboarding(Self.onboardingResult())
-
-        try context.applyNewMonth(income: 5000, balances: [Self.primary.id: 42, UUID(): 999])
-
-        let stored = Dictionary(uniqueKeysWithValues: try all(Account.self).map { ($0.id, $0.currentBalance) })
-        #expect(stored == [Self.primary.id: 42, Self.joint.id: 150])
-    }
-
     // MARK: - Settings
 
     @Test func saveSettingsRoundTripsProfileAndAllocation() throws {
@@ -344,20 +305,6 @@ struct ModelContextWritesTests {
 
         try context.setSavingsBoostEnabled(true)
 
-        #expect(try all(SavingsAllocation.self).first?.boostEnabled == false)
-    }
-
-    @Test func newMonthSavesTheBoostChoiceOnlyWhenGiven() throws {
-        try onboardWithEveryRole()
-        try context.saveSettings(
-            name: "Ana", currencyCode: "RON", remainingMoneyDestination: .primarySavings,
-            savingsAllocation: SavingsAllocationEntry(percentage: 0.1, boostEnabled: true, boostMultiplier: 3)
-        )
-
-        try context.applyNewMonth(income: 8500, balances: [:])
-        #expect(try all(SavingsAllocation.self).first?.boostEnabled == true)
-
-        try context.applyNewMonth(income: 8500, balances: [:], savingsBoostEnabled: false)
         #expect(try all(SavingsAllocation.self).first?.boostEnabled == false)
     }
 

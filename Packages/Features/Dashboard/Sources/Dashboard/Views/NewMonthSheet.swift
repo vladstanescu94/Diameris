@@ -5,12 +5,16 @@ import Domain
 
 public struct NewMonthSheet: View {
     let currency: Currency
-    let onComplete: (NewMonthCompletionData) -> Void
+    /// Saves the month; returns false when the save failed, which keeps the sheet open.
+    let onComplete: (NewMonthCompletionData) -> Bool
 
     @Environment(\.dismiss) private var dismiss
     @State private var flow: NewMonthFlowModel
+    @State private var isConfirmingPendingTransfers = false
+    @State private var showSaveFailed = false
+    @State private var isSaving = false
 
-    public init(viewModel: DashboardViewModel, onComplete: @escaping (NewMonthCompletionData) -> Void) {
+    public init(viewModel: DashboardViewModel, onComplete: @escaping (NewMonthCompletionData) -> Bool) {
         self.currency = viewModel.currency
         self.onComplete = onComplete
         self._flow = State(initialValue: NewMonthFlowModel(dashboard: viewModel))
@@ -35,6 +39,22 @@ public struct NewMonthSheet: View {
         }
         .presentationDetents([.large])
         .interactiveDismissDisabled(!flow.isFirstStep)
+        .confirmationDialog(
+            "Some transfers aren't ticked".localized,
+            isPresented: $isConfirmingPendingTransfers,
+            titleVisibility: .visible
+        ) {
+            Button("I made them all".localized) { save(transfersExecuted: true) }
+            Button("Save, I'll make them later".localized) { save(transfersExecuted: false) }
+            Button("Cancel".localized, role: .cancel) {}
+        } message: {
+            Text("Did you make every transfer in your banking app?".localized)
+        }
+        .alert("Couldn't Save".localized, isPresented: $showSaveFailed) {
+            Button("OK".localized, role: .cancel) {}
+        } message: {
+            Text("Your month couldn't be saved. Your entries are still here, so please try again.".localized)
+        }
     }
 
     private var stepTitle: String {
@@ -54,9 +74,11 @@ private extension NewMonthSheet {
         case .salaryEntry:
             SalaryEntryStep(
                 income: $flow.income,
-                lastMonthIncome: flow.lastMonthIncome,
+                suggestion: flow.incomeSuggestion,
+                existingPlan: flow.start.existingPlan,
                 currency: currency,
                 canContinue: flow.canContinue,
+                onUseSuggestion: flow.useSuggestedIncome,
                 onContinue: advance
             )
 
@@ -70,10 +92,14 @@ private extension NewMonthSheet {
         case .transferPlan:
             TransferPlanStep(
                 transferPlan: flow.plan,
+                checklist: flow.checklist,
+                completedTransfers: flow.completedTransfers,
                 savingsBoost: flow.offersSavingsBoost ? $flow.savingsBoostEnabled : nil,
                 savingsAllocation: flow.savingsAllocation,
                 currency: currency,
-                onComplete: completeFlow
+                isSaving: isSaving,
+                onToggleTransfer: toggleTransfer,
+                onConfirm: confirm
             )
         }
     }
@@ -94,8 +120,29 @@ private extension NewMonthSheet {
         }
     }
 
-    func completeFlow() {
-        onComplete(flow.completionData)
-        dismiss()
+    func toggleTransfer(_ id: UUID) {
+        withAnimation(SpringPreset.snappy) {
+            flow.toggleTransfer(id)
+        }
+    }
+
+    func confirm() {
+        if flow.allTransfersTicked(in: flow.checklist) {
+            save(transfersExecuted: true)
+        } else {
+            isConfirmingPendingTransfers = true
+        }
+    }
+
+    func save(transfersExecuted: Bool) {
+        guard !isSaving else { return }
+        isSaving = true
+        // Stays true after a successful save so a second tap during the dismiss does nothing.
+        if onComplete(flow.completionData(transfersExecuted: transfersExecuted)) {
+            dismiss()
+        } else {
+            isSaving = false
+            showSaveFailed = true
+        }
     }
 }

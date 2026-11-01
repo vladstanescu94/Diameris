@@ -76,21 +76,12 @@ public enum BalanceReconciler {
         var unallocated: Decimal = 0
         var keptInPrimary: Decimal = 0
         if plan.remainingMoney > 0 {
-            switch plan.remainingDestination {
-            case .primarySavings:
-                if let savingsAccount = accounts.savingsDestination {
-                    balances[savingsAccount.id, default: 0] += plan.remainingMoney
-                } else {
-                    unallocated = plan.remainingMoney
-                }
-            case .personal:
-                if let personalAccount = accounts.first(where: { $0.accountType == .personal }) {
-                    balances[personalAccount.id, default: 0] += plan.remainingMoney
-                } else {
-                    unallocated = plan.remainingMoney
-                }
-            case .primary:
+            if let destinationAccount = accounts.remainingMoneyAccount(for: plan.remainingDestination) {
+                balances[destinationAccount.id, default: 0] += plan.remainingMoney
+            } else if plan.remainingDestination == .primary {
                 keptInPrimary = plan.remainingMoney
+            } else {
+                unallocated = plan.remainingMoney
             }
         }
 

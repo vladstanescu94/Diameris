@@ -104,23 +104,7 @@ public extension ModelContext {
         try commit()
     }
 
-    // MARK: New Month
-
-    /// Accounts not in `balances` keep their balance; ids with no stored account are ignored.
-    func applyNewMonth(income: Decimal, balances: [UUID: Decimal], savingsBoostEnabled: Bool? = nil) throws {
-        if let storedIncome = try first(Income.self) {
-            storedIncome.amount = income
-        }
-        for account in try fetch(FetchDescriptor<Account>()) {
-            if let balance = balances[account.id] {
-                account.currentBalance = balance
-            }
-        }
-        if let savingsBoostEnabled {
-            try applySavingsBoost(savingsBoostEnabled)
-        }
-        try commit()
-    }
+    // New Month: ModelContext+NewMonth.swift
 
     // MARK: Savings Boost
 
@@ -194,7 +178,7 @@ public extension ModelContext {
 // MARK: - Helpers
 
 extension ModelContext {
-    fileprivate func applySavingsBoost(_ enabled: Bool) throws {
+    func applySavingsBoost(_ enabled: Bool) throws {
         guard let allocation = try first(SavingsAllocation.self) else { return }
         var entry = allocation.toEntry()
         entry.boostEnabled = enabled

@@ -16,6 +16,7 @@ struct MainTabView: View {
     @Query private var expenses: [Expense]
     @Query private var savingsAllocations: [SavingsAllocation]
     @Query private var customCategories: [CustomCategory]
+    @Query(sort: \MonthlyRecord.month, order: .reverse) private var monthlyRecords: [MonthlyRecord]
 
     @State private var dashboardViewModel = DashboardViewModel()
     @State private var expensesViewModel = ExpensesViewModel()
@@ -124,7 +125,8 @@ struct MainTabView: View {
             monthlyIncome: incomes.first?.amount ?? 0,
             accounts: accounts,
             expenses: expenses,
-            allocation: savingsAllocations.first
+            allocation: savingsAllocations.first,
+            monthlyRecords: monthlyRecords
         ))
         // A stored profile means onboarding finished, even if the name or income is empty.
         dashboardViewModel.hasCompletedOnboarding = true
@@ -217,18 +219,17 @@ struct MainTabView: View {
 
     // MARK: - New Month Flow Completion
 
-    private func handleNewMonthCompletion(_ data: NewMonthCompletionData) {
+    /// Returns false when the save failed, so the sheet stays open with the user's entries.
+    private func handleNewMonthCompletion(_ data: NewMonthCompletionData) -> Bool {
         do {
             // DataObserver refreshes the dashboard after the save.
-            try modelContext.applyNewMonth(
-                income: data.income,
-                balances: dashboardViewModel.computeUpdatedBalances(from: data),
-                savingsBoostEnabled: data.savingsBoostEnabled
-            )
+            try modelContext.applyNewMonth(data.record, savingsBoostEnabled: data.savingsBoostEnabled)
             HapticManager.success()
+            return true
         } catch {
             Logger.persistence.error("Saving new month failed: \(error)")
             HapticManager.error()
+            return false
         }
     }
 }

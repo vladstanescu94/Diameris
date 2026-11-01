@@ -116,7 +116,7 @@ repository protocols and no `DependencyContainer` yet, because no feature reads 
 storage directly.
 
 ```
-Diameris (app) ──► Onboarding, Dashboard, Expenses ──► Domain, DesignSystem, SharedUI, Utilities
+Diameris (app) ──► Onboarding, Dashboard, Expenses, Insights ──► Domain, DesignSystem, SharedUI, Utilities
       │
       └──────────► Persistence ──► Domain
 ```
@@ -141,6 +141,9 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses ──► Domain, Desig
   existing data. At launch, `restoreOnboardingFlag` sets the flag back to true when a
   `UserProfile` is stored, so a lost or accidentally reset flag is undone by relaunching. In
   DEBUG, "Reset Onboarding Flag" sits behind a destructive confirmation dialog.
+- **Insights input:** `MainTabView.loadInsightsData()` maps the stored models into a plain
+  `InsightsInput` (accounts, all expenses, allocation, destination, `MonthlyHistory`) for
+  `InsightsViewModel.load(_:)`. Insights never writes; see [Insights.md](./Insights.md).
 - **Dashboard input:** `StoredDashboardData` maps the stored models into the Dashboard's
   `DashboardDataProvider`, which `DashboardViewModel.loadData(from:)` consumes. Monthly records
   arrive as a Domain `MonthlyHistory`.
@@ -263,6 +266,7 @@ FeaturePackage/
 | Onboarding | ✅ | ✅ |
 | Dashboard | ✅ | ✅ |
 | Expenses | ✅ | ✅ |
+| Insights | — (`String(localized:bundle: .module)` / `Text(_:bundle:)`) | ✅ |
 | Main App | ✅ (bundle: .main) | ✅ |
 
 Every package with a catalog declares `defaultLocalization: "en"` in `Package.swift`. That turns on

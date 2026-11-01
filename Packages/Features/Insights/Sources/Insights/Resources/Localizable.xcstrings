@@ -1,0 +1,878 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ a month" : {
+      "comment" : "What-if expense row: monthly amount",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@ pe lună"
+          }
+        }
+      }
+    },
+    "%@ months" : {
+      "comment" : "Insights headline: how many months of expenses savings cover; the argument is a number like 4.2",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@ luni"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "comment" : "Emergency fund balance of its target, e.g. 12,000 RON of 30,000 RON",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@ din %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "comment" : "What-if salary value; arguments: signed percentage like +10%, resulting salary",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@, was %@" : {
+      "comment" : "VoiceOver value for a what-if result; arguments: new value, old value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, was %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@, înainte: %2$@"
+          }
+        }
+      }
+    },
+    "%@: saved %@, %@ left over, income %@" : {
+      "comment" : "Insights chart selection; arguments: month and year, saved amount, left-over amount, income",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: saved %2$@, %3$@ left over, income %4$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@: economisit %2$@, rămas %3$@, venit %4$@"
+          }
+        }
+      }
+    },
+    "A new bill, paid from Primary every month." : {
+      "comment" : "What-if extra expense explanation",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "O factură nouă, plătită în fiecare lună din Principal."
+          }
+        }
+      }
+    },
+    "A share of what's left after expenses. The emergency fund fills first, then savings." : {
+      "comment" : "What-if savings rate explanation",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "O parte din ce rămâne după cheltuieli. Mai întâi se umple fondul de urgență, apoi economiile."
+          }
+        }
+      }
+    },
+    "Add your expenses to see how many months your savings would cover." : {
+      "comment" : "Insights runway when there are no expenses",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Adaugă cheltuielile ca să vezi câte luni ți-ar acoperi economiile."
+          }
+        }
+      }
+    },
+    "Already full" : {
+      "comment" : "What-if emergency ETA: target reached",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deja complet"
+          }
+        }
+      }
+    },
+    "Amount" : {
+      "comment" : "Insights chart axis",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sumă"
+          }
+        }
+      }
+    },
+    "Annual expenses you add in Expenses show up here with their due month." : {
+      "comment" : "Insights: no annual expenses, explanation",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Cheltuielile anuale pe care le adaugi în Cheltuieli apar aici, cu luna în care se plătesc."
+          }
+        }
+      }
+    },
+    "Before → after" : {
+      "comment" : "What-if results section header",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Înainte → după"
+          }
+        }
+      }
+    },
+    "Builds up in %@" : {
+      "comment" : "Insights bill row: the account the bill's money moves to; the argument is an account name",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Se adună în %@"
+          }
+        }
+      }
+    },
+    "Due in %@, %@" : {
+      "comment" : "Insights bill row; arguments: a month name as used mid-sentence (e.g. March), then a relative time like 'in 4 months'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Due in %1$@, %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Se plătește în %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Due this month" : {
+      "comment" : "Insights bill row: annual expense due in the current month",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Se plătește luna aceasta"
+          }
+        }
+      }
+    },
+    "Emergency fund" : {
+      "comment" : "Insights: emergency fund subsection title",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fond de urgență"
+          }
+        }
+      }
+    },
+    "Emergency fund full" : {
+      "comment" : "What-if result row: when the emergency fund reaches its target",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fond de urgență complet"
+          }
+        }
+      }
+    },
+    "Expenses would be %@ a month more than your income." : {
+      "comment" : "What-if warning; the argument is the monthly shortfall",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Cheltuielile ar depăși venitul cu %@ pe lună."
+          }
+        }
+      }
+    },
+    "Extra monthly expense" : {
+      "comment" : "What-if section header: a new monthly expense to try",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Cheltuială lunară suplimentară"
+          }
+        }
+      }
+    },
+    "Finish setting up Diameris to see where you stand." : {
+      "comment" : "Insights empty state description before onboarding",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Finalizează configurarea Diameris ca să vezi cum stai financiar."
+          }
+        }
+      }
+    },
+    "Full around %@ (%@), adding %@ a month." : {
+      "comment" : "Insights: emergency fund ETA; arguments: a month and year like March 2027, a relative time like 'in 4 months', a monthly amount",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Full around %1$@ (%2$@), adding %3$@ a month."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Va fi complet în jurul lunii %1$@ (%2$@), cu %3$@ pe lună."
+          }
+        }
+      }
+    },
+    "History" : {
+      "comment" : "Insights card title: past months",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Istoric"
+          }
+        }
+      }
+    },
+    "History builds up each New Month" : {
+      "comment" : "Insights history empty state title",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Istoricul se completează la fiecare Lună nouă"
+          }
+        }
+      }
+    },
+    "Income" : {
+      "comment" : "Insights chart series: monthly income",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Venit"
+          }
+        }
+      }
+    },
+    "Income %@ · saved %@" : {
+      "comment" : "Insights history row; arguments: income amount, saved amount",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Income %1$@ · saved %2$@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Venit %1$@ · economisit %2$@"
+          }
+        }
+      }
+    },
+    "Income, savings and money left over by month" : {
+      "comment" : "VoiceOver chart title",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Venit, economii și bani rămași pe luni"
+          }
+        }
+      }
+    },
+    "Insights" : {
+      "comment" : "Insights tab title",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Analize"
+          }
+        }
+      }
+    },
+    "It has reached its target." : {
+      "comment" : "Insights: emergency fund has reached its target",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Și-a atins ținta."
+          }
+        }
+      }
+    },
+    "Left over" : {
+      "comment" : "Insights chart series: money left after expenses and savings",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Rămas"
+          }
+        }
+      }
+    },
+    "Left over each month" : {
+      "comment" : "What-if result row: money left after expenses and savings",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Rămas în fiecare lună"
+          }
+        }
+      }
+    },
+    "Money for bills paid from Primary isn't building up anywhere: New Month resets Primary each month. Link them to a savings account in Expenses so it adds up until they're due." : {
+      "comment" : "Insights nudge when annual bills have no linked account",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Banii pentru facturile plătite din contul Principal nu se strâng nicăieri: „Lună nouă” resetează contul Principal în fiecare lună. Leagă-le de un cont de economii în Cheltuieli, ca banii să se adune până la scadență."
+          }
+        }
+      }
+    },
+    "Month" : {
+      "comment" : "Insights chart axis",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Lună"
+          }
+        }
+      }
+    },
+    "Monthly savings" : {
+      "comment" : "What-if result row",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Economii lunare"
+          }
+        }
+      }
+    },
+    "No annual bills" : {
+      "comment" : "Insights: no annual expenses, title",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nicio factură anuală"
+          }
+        }
+      }
+    },
+    "No due month set" : {
+      "comment" : "Insights bill row: annual expense without a due month",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fără lună de scadență"
+          }
+        }
+      }
+    },
+    "No emergency fund" : {
+      "comment" : "What-if emergency ETA: the user has no emergency account",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fără fond de urgență"
+          }
+        }
+      }
+    },
+    "No insights yet" : {
+      "comment" : "Insights empty state title before onboarding",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Încă nu există analize"
+          }
+        }
+      }
+    },
+    "No target" : {
+      "comment" : "What-if emergency ETA: the emergency account has no target",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fără țintă"
+          }
+        }
+      }
+    },
+    "Not filling" : {
+      "comment" : "What-if emergency ETA: the plan adds nothing to it",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nu se umple"
+          }
+        }
+      }
+    },
+    "Nothing here is saved. The sandbox starts from today's balances and settings." : {
+      "comment" : "What-if results footer",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nimic de aici nu se salvează. Simularea pornește de la soldurile și setările de azi."
+          }
+        }
+      }
+    },
+    "Nothing is set aside in emergency or savings accounts yet, so there's no cushion for your expenses." : {
+      "comment" : "Insights runway when emergency and savings balances are zero",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Încă nu ai pus nimic deoparte în conturile de urgență sau de economii, așa că nu ai o rezervă pentru cheltuieli."
+          }
+        }
+      }
+    },
+    "Open sandbox" : {
+      "comment" : "Insights button that opens the what-if sandbox",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deschide simularea"
+          }
+        }
+      }
+    },
+    "Paid from Primary" : {
+      "comment" : "Insights bill row: the bill has no linked account, so its money stays in the primary account",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Se plătește din Principal"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "comment" : "What-if: undo every change in the sandbox",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Resetează"
+          }
+        }
+      }
+    },
+    "Run New Month at the start of every month. From the second month you'll see how your savings change." : {
+      "comment" : "Insights history empty state explanation",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Folosește „Lună nouă” la începutul fiecărei luni. Începând cu a doua lună, vei vedea cum evoluează economiile tale."
+          }
+        }
+      }
+    },
+    "Salary" : {
+      "comment" : "What-if section header",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Salariu"
+          }
+        }
+      }
+    },
+    "Salary change" : {
+      "comment" : "What-if control: change salary by a percentage",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Modificare salariu"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "comment" : "Insights chart series: money allocated to savings",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Economisit"
+          }
+        }
+      }
+    },
+    "Saved in %lld months" : {
+      "comment" : "What-if result row: savings over the next N months; the argument is 12",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "Saved in %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "Saved in %lld months"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "Saved in %lld months"
+                }
+              }
+            }
+          }
+        },
+        "ro" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "Economisit în %lld luni"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "Economisit în %lld lună"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "Economisit în %lld de luni"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "Economisit în %lld luni"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Savings" : {
+      "comment" : "What-if section header",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Economii"
+          }
+        }
+      }
+    },
+    "Savings rate" : {
+      "comment" : "What-if control label",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Rată economii"
+          }
+        }
+      }
+    },
+    "Series" : {
+      "comment" : "Insights chart: name of the dimension that tells saved, left over and income apart",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Serie"
+          }
+        }
+      }
+    },
+    "Set aside %@ a month" : {
+      "comment" : "Insights bill row: suggested monthly saving; the argument is an amount",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pune deoparte %@ pe lună"
+          }
+        }
+      }
+    },
+    "Switch off expenses" : {
+      "comment" : "What-if section header: expenses that can be left out",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dezactivează cheltuieli"
+          }
+        }
+      }
+    },
+    "Touch the chart to see a month." : {
+      "comment" : "Insights chart hint",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Atinge graficul pentru a vedea o lună."
+          }
+        }
+      }
+    },
+    "Transfers done" : {
+      "comment" : "Insights history: every transfer of the month was made",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Transferuri efectuate"
+          }
+        }
+      }
+    },
+    "Transfers pending" : {
+      "comment" : "Insights history: the month was saved with transfers still to make",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Transferuri în așteptare"
+          }
+        }
+      }
+    },
+    "Try a different savings rate" : {
+      "comment" : "What-if toggle: override the savings settings with a percentage",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Încearcă o altă rată de economii"
+          }
+        }
+      }
+    },
+    "Try a raise, a new bill or a different savings rate and see how your month and your emergency fund change. Nothing is saved." : {
+      "comment" : "Insights what-if card description",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Încearcă o mărire de salariu, o factură nouă sau o altă rată de economii și vezi cum se schimbă luna ta și fondul de urgență. Nu se salvează nimic."
+          }
+        }
+      }
+    },
+    "Upcoming bills" : {
+      "comment" : "Insights card title: annual expenses coming up",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Facturi care urmează"
+          }
+        }
+      }
+    },
+    "What if…" : {
+      "comment" : "Insights card title: the what-if sandbox",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ce-ar fi dacă…"
+          }
+        }
+      }
+    },
+    "Where you stand" : {
+      "comment" : "Insights card title: runway and emergency fund",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Situația ta"
+          }
+        }
+      }
+    },
+    "You could cover %@ months of expenses with the %@ in your emergency fund and savings." : {
+      "comment" : "Insights runway sentence; arguments: number of months like 4.2, then an amount like 21,000 RON",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You could cover %1$@ months of expenses with the %2$@ in your emergency fund and savings."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ai putea acoperi %1$@ luni de cheltuieli cu %2$@ din fondul de urgență și din economii."
+          }
+        }
+      }
+    },
+    "You don't have an emergency fund account yet. Add one in Settings to build a safety net." : {
+      "comment" : "Insights: no emergency account",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Încă nu ai un cont pentru fondul de urgență. Adaugă unul în Setări ca să-ți construiești o plasă de siguranță."
+          }
+        }
+      }
+    },
+    "You save %@ a month on average, %@ of your income." : {
+      "comment" : "Insights history summary; arguments: an amount, then a percentage",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You save %1$@ a month on average, %2$@ of your income."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Economisești în medie %1$@ pe lună, adică %2$@ din venit."
+          }
+        }
+      }
+    },
+    "You save %@ a month on average." : {
+      "comment" : "Insights history summary without income; the argument is an amount",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Economisești în medie %@ pe lună."
+          }
+        }
+      }
+    },
+    "Your emergency fund has no target yet. Set one in Settings to see when it will be full." : {
+      "comment" : "Insights: emergency account without a target multiplier",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fondul tău de urgență nu are încă o țintă. Setează una în Setări ca să vezi când se va umple."
+          }
+        }
+      }
+    },
+    "Your next New Month fills it: %@ to go." : {
+      "comment" : "Insights: emergency fund fills with the next monthly plan; the argument is the amount still missing",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Se completează la următoarea Lună nouă: mai lipsesc %@."
+          }
+        }
+      }
+    },
+    "Your plan doesn't add anything to it right now, with %@ still to go." : {
+      "comment" : "Insights: emergency fund receives nothing from the plan; the argument is the amount missing",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Momentan, planul tău nu pune nimic deoparte pentru el, deși mai lipsesc %@."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}

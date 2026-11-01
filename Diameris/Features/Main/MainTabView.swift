@@ -7,6 +7,7 @@ import Domain
 import Persistence
 import Utilities
 import Expenses
+import Insights
 
 struct MainTabView: View {
     @Environment(\.modelContext) private var modelContext
@@ -20,6 +21,7 @@ struct MainTabView: View {
 
     @State private var dashboardViewModel = DashboardViewModel()
     @State private var expensesViewModel = ExpensesViewModel()
+    @State private var insightsViewModel = InsightsViewModel()
     @State private var dataObserver = DataObserver()
     @State private var showSettings = false
 
@@ -45,7 +47,7 @@ struct MainTabView: View {
             }
 
             Tab("Insights".localized, systemImage: "lightbulb.max") {
-                InsightsPlaceholder()
+                InsightsView(viewModel: insightsViewModel)
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
@@ -113,6 +115,7 @@ struct MainTabView: View {
     private func refreshAllData() {
         loadDashboardData()
         loadExpensesData()
+        loadInsightsData()
     }
 
     private func loadDashboardData() {
@@ -165,6 +168,24 @@ struct MainTabView: View {
                 isPrimary: account.isPrimary
             )
         }
+    }
+
+    // MARK: - Insights Data Management
+
+    private func loadInsightsData() {
+        guard let profile = userProfile else {
+            insightsViewModel.clear()
+            return
+        }
+        insightsViewModel.load(InsightsInput(
+            currency: Currency(rawValue: profile.currencyCode) ?? .ron,
+            monthlyIncome: incomes.first?.monthlyAmount ?? 0,
+            accounts: accounts.map { $0.toEntry() },
+            expenses: expenses.map { $0.toEntry() },
+            allocation: savingsAllocations.first?.toEntry() ?? SavingsAllocationEntry(),
+            remainingDestination: profile.remainingMoneyDestination,
+            history: MonthlyHistory(monthlyRecords.map { $0.toEntry() })
+        ))
     }
 
     /// The view model updates optimistically, so a failed write reloads from the store to drop
@@ -250,30 +271,6 @@ private extension ExpenseInput {
             notes: notes,
             dueMonth: dueMonth
         )
-    }
-}
-
-// MARK: - Placeholder Views
-
-private struct InsightsPlaceholder: View {
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: Spacing.lg) {
-                Image(systemName: "lightbulb.max")
-                    .iconXxl()
-                    .foregroundStyle(DiamerisColors.accentPrimary)
-
-                Text("Insights".localized)
-                    .font(.title)
-                    .fontWeight(.bold)
-
-                Text("Coming soon".localized)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle("Insights".localized)
-        }
     }
 }
 

@@ -103,6 +103,8 @@ struct SettingsForm: View {
                 } footer: {
                     Text("Where leftover money goes after savings allocation.".localized)
                 }
+
+                SettingsDataSection()
             }
             .scrollIndicators(.hidden)
             .navigationTitle("Settings".localized)

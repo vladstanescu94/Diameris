@@ -91,6 +91,21 @@ extension AppSettings {
 | Export Data | Action | Export budget data |
 | Reset Data | Action | Delete all data and restart |
 
+**As built (2026-11-01):** the last two sections of Settings are **Data** and **Automatic Backup**
+(`Diameris/Features/Settings/SettingsDataSection.swift`). Details, file format and recovery steps
+are in [Backup-and-Recovery.md](../Backup-and-Recovery.md).
+
+| Row | Behaviour |
+|-----|-----------|
+| Export Backup | Saves `Diameris-Backup-YYYY-MM-DD.json` through the system file exporter |
+| Import Backup… | Picks a JSON file. If it's valid, confirms "Replace All Data?" and shows the backup's date and counts. Imports in one save, keeps a `Before-Import-….json` copy of the replaced data, and closes Settings. If the file is invalid, an alert explains why and nothing changes |
+| Choose Backup Folder… | Picks a folder (ideally in iCloud Drive) and backs up right away |
+| Folder / Last Backup | The chosen folder's name and a relative date ("2 hours ago", "Never") |
+| Back Up Now | Writes `latest` and today's dated copy |
+| Change Folder… / Turn Off Automatic Backup | Picks another folder, or forgets the folder (files already written stay) |
+
+Reset Data is still dev-only (Developer Tools).
+
 ### 5. About
 
 | Setting | Type | Description |
@@ -335,6 +350,9 @@ When settings change, recalculate affected values:
 
 ### Export Format
 
+Original sketch below; the format as built is `DiamerisBackup`, see
+[Backup-and-Recovery.md](../Backup-and-Recovery.md#file-format).
+
 MVP export as JSON:
 
 ```swift
@@ -385,7 +403,7 @@ are saved from the account sheet. Income can't be edited here yet (follow-up).
 | Appearance/theme | System default sufficient | Phase 2 |
 | Notifications | Requires notification system | Phase 2 |
 | iCloud sync | Complexity | Phase 2+ |
-| Data import | Export first | Phase 2 |
+| ~~Data import~~ | Built 2026-11-01 (JSON import) | — |
 | Biometric lock | Security feature | Phase 2 |
 | Widgets configuration | No widgets MVP | Phase 2 |
 

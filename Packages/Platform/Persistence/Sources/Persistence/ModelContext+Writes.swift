@@ -214,7 +214,11 @@ extension ModelContext {
         }
     }
 
+    /// Deletes one by one: `delete(model:)` is a batch delete that `rollback()` doesn't undo, so
+    /// a failed save after it would leave the store empty.
     func deleteAll<T: PersistentModel>(_ model: T.Type) throws {
-        try delete(model: model)
+        for object in try fetch(FetchDescriptor<T>()) {
+            delete(object)
+        }
     }
 }

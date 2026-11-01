@@ -5,7 +5,8 @@ import Utilities
 
 /// Reads the stored settings and hands a snapshot to `SettingsForm`, which edits a local copy.
 /// Profile and savings edits are written on Save (Cancel discards them); account edits are
-/// saved by their own sheet.
+/// saved by their own sheet. Export, import and automatic backups are in `SettingsDataSection`,
+/// which needs an `AutoBackup` in the environment.
 struct SettingsSheet: View {
     @Query private var userProfiles: [UserProfile]
     @Query private var savingsAllocations: [SavingsAllocation]
@@ -40,4 +41,5 @@ struct SettingsSheet: View {
 #Preview {
     SettingsSheet()
         .modelContainer(for: PersistenceSchema.models, inMemory: true)
+        .environment(AutoBackup(defaults: UserDefaults(suiteName: "SettingsSheetPreview") ?? .standard))
 }

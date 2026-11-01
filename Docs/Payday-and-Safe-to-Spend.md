@@ -134,7 +134,9 @@ as the `UNUserNotificationCenter` delegate at launch, and put in the environment
   (ids `payday-reminder-YYYY-M-D`, so re-adding one replaces it). **Months already planned are
   skipped** (the salary arrived). Every reschedule first removes all pending `payday-reminder-`
   requests, then adds new ones only if the reminder is on, a payday is set and notifications are
-  authorised.
+  authorised. Overlapping reschedules (e.g. Settings › Save while the app becomes active) run one
+  after another: each waits for the previous one, which is cancelled and stops adding, so the
+  pending reminders always match the latest call.
 - **When:** each time the app becomes active (after onboarding), after Settings › Save, after a
   backup import, and after New Month is saved (so this month's reminder is dropped once planned).
 - **Content:** "Estimated Payday" / "Payday is probably today. Plan this month's transfers when it

@@ -22,7 +22,7 @@ public enum PersistenceSchema {
 }
 
 // MARK: - Write Operations
-// Each operation saves once; on failure the context is rolled back and the error rethrown.
+// Each operation saves once; on any failure the context is rolled back and the error rethrown.
 
 public extension ModelContext {
 
@@ -32,33 +32,34 @@ public extension ModelContext {
     /// onboarding result, so a re-run never leaves two profiles or duplicate accounts behind.
     /// Monthly history is kept, and so is the payday, which onboarding doesn't ask for.
     func saveOnboarding(_ result: OnboardingResult) throws {
-        let payday = try first(UserProfile.self)?.payday ?? PaydaySettings()
-        for model in PersistenceSchema.models where ObjectIdentifier(model) != ObjectIdentifier(MonthlyRecord.self) {
-            try deleteAll(model)
-        }
+        try allOrNothing {
+            let payday = try first(UserProfile.self)?.payday ?? PaydaySettings()
+            for model in PersistenceSchema.models where ObjectIdentifier(model) != ObjectIdentifier(MonthlyRecord.self) {
+                try deleteAll(model)
+            }
 
-        let profile = UserProfile(
-            name: result.name,
-            currencyCode: result.currencyCode,
-            remainingMoneyDestination: result.remainingMoneyDestination
-        )
-        profile.payday = payday
-        insert(profile)
-        insert(Income(name: result.incomeName, amount: result.monthlyIncome, frequency: .monthly))
-        for (index, entry) in result.expenses.enumerated() {
-            insert(Expense(from: entry, sortOrder: index))
+            let profile = UserProfile(
+                name: result.name,
+                currencyCode: result.currencyCode,
+                remainingMoneyDestination: result.remainingMoneyDestination
+            )
+            profile.payday = payday
+            insert(profile)
+            insert(Income(name: result.incomeName, amount: result.monthlyIncome, frequency: .monthly))
+            for (index, entry) in result.expenses.enumerated() {
+                insert(Expense(from: entry, sortOrder: index))
+            }
+            for (index, entry) in result.accounts.enumerated() {
+                insert(Account(from: entry, sortOrder: index))
+            }
+            insert(SavingsAllocation(from: result.savingsAllocation))
         }
-        for (index, entry) in result.accounts.enumerated() {
-            insert(Account(from: entry, sortOrder: index))
-        }
-        insert(SavingsAllocation(from: result.savingsAllocation))
-
-        try commit()
     }
 
     func deleteAllData() throws {
-        try deleteAllModels()
-        try commit()
+        try allOrNothing {
+            try deleteAllModels()
+        }
     }
 
     // MARK: Expenses
@@ -104,11 +105,12 @@ public extension ModelContext {
     /// Also uncategorizes the category's expenses, so none keeps pointing at a deleted id.
     func deleteCustomCategory(id: UUID) throws {
         guard let category = try first(CustomCategory.self, where: #Predicate { $0.id == id }) else { return }
-        delete(category)
-        for expense in try fetch(FetchDescriptor<Expense>()) where expense.categoryId == id {
-            expense.categoryId = nil
+        try allOrNothing {
+            delete(category)
+            for expense in try fetch(FetchDescriptor<Expense>()) where expense.categoryId == id {
+                expense.categoryId = nil
+            }
         }
-        try commit()
     }
 
     // New Month: ModelContext+NewMonth.swift
@@ -132,24 +134,25 @@ public extension ModelContext {
         savingsAllocation entry: SavingsAllocationEntry,
         payday: PaydaySettings? = nil
     ) throws {
-        let accounts = try fetch(FetchDescriptor<Account>()).map { $0.toEntry() }
+        try allOrNothing {
+            let accounts = try fetch(FetchDescriptor<Account>()).map { $0.toEntry() }
 
-        if let profile = try first(UserProfile.self) {
-            profile.name = name
-            profile.currencyCode = currencyCode
-            profile.remainingMoneyDestination = accounts.resolvedRemainingDestination(remainingMoneyDestination)
-            if let payday {
-                profile.payday = payday
+            if let profile = try first(UserProfile.self) {
+                profile.name = name
+                profile.currencyCode = currencyCode
+                profile.remainingMoneyDestination = accounts.resolvedRemainingDestination(remainingMoneyDestination)
+                if let payday {
+                    profile.payday = payday
+                }
+            }
+
+            let safeEntry = entry.withSafeBoost
+            if let allocation = try first(SavingsAllocation.self) {
+                allocation.update(from: safeEntry)
+            } else {
+                insert(SavingsAllocation(from: safeEntry))
             }
         }
-
-        let safeEntry = entry.withSafeBoost
-        if let allocation = try first(SavingsAllocation.self) {
-            allocation.update(from: safeEntry)
-        } else {
-            insert(SavingsAllocation(from: safeEntry))
-        }
-        try commit()
     }
 
     /// Keeps `sortOrder` and `isPrimary`; the primary account's type can't change, and a unique
@@ -170,20 +173,21 @@ public extension ModelContext {
                 throw PersistenceError.accountTypeNotAllowed(entry.accountType)
             }
         }
-        account.name = entry.name
-        account.purpose = entry.purpose
-        account.accountType = entry.accountType
-        account.isPrimarySavings = entry.isPrimarySavings
-        account.emergencyMultiplier = entry.emergencyMultiplier
-        account.emergencyHardCap = entry.emergencyHardCap
-        account.currentBalance = entry.currentBalance
+        try allOrNothing {
+            account.name = entry.name
+            account.purpose = entry.purpose
+            account.accountType = entry.accountType
+            account.isPrimarySavings = entry.isPrimarySavings
+            account.emergencyMultiplier = entry.emergencyMultiplier
+            account.emergencyHardCap = entry.emergencyHardCap
+            account.currentBalance = entry.currentBalance
 
-        if entry.isPrimarySavings {
-            for other in try fetch(FetchDescriptor<Account>()) where other.id != id {
-                other.isPrimarySavings = false
+            if entry.isPrimarySavings {
+                for other in try fetch(FetchDescriptor<Account>()) where other.id != id {
+                    other.isPrimarySavings = false
+                }
             }
         }
-        try commit()
     }
 }
 
@@ -199,6 +203,19 @@ extension ModelContext {
 
     func commit() throws {
         do {
+            try save()
+        } catch {
+            rollback()
+            throw error
+        }
+    }
+
+    /// Makes `changes` and saves them once. A failure anywhere, not only in the save, rolls back:
+    /// changes left pending (e.g. half the deletions of a restore) would otherwise be written by
+    /// the next unrelated save.
+    func allOrNothing(_ changes: () throws -> Void) throws {
+        do {
+            try changes()
             try save()
         } catch {
             rollback()

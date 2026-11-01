@@ -60,6 +60,30 @@ struct BackupFolderTests {
         #expect(String(decoding: latest, as: UTF8.self) == "14")
     }
 
+    @Test func `An old copy that can't be deleted doesn't fail the backup`() throws {
+        let folder = BackupFolder(url: directory.url)
+        for dayOfMonth in 2...13 {
+            try folder.write(Data("\(dayOfMonth)".utf8), date: day(dayOfMonth), calendar: calendar)
+        }
+        // A non-empty folder that refuses changes stands in for a copy iCloud won't let go of.
+        let stuck = directory.url.appending(path: "Diameris-Backup-2026-10-01.json")
+        try FileManager.default.createDirectory(at: stuck, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: stuck.appending(path: "locked"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: stuck.path(percentEncoded: false))
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: stuck.path(percentEncoded: false))
+        }
+
+        let datedURL = try folder.write(Data("14".utf8), date: day(14), calendar: calendar)
+
+        #expect(try Data(contentsOf: datedURL) == Data("14".utf8))
+        let latest = try Data(contentsOf: directory.url.appending(path: "Diameris-Backup-latest.json"))
+        #expect(String(decoding: latest, as: UTF8.self) == "14")
+        let names = try directory.fileNames()
+        #expect(names.contains("Diameris-Backup-2026-10-01.json"), "The copy that couldn't be deleted is left")
+        #expect(names.contains("Diameris-Backup-2026-10-02.json") == false, "The other old copy is still pruned")
+    }
+
     @Test func `A second backup on the same day replaces that day's copy`() throws {
         let folder = BackupFolder(url: directory.url)
         try folder.write(Data("morning".utf8), date: day(5), calendar: calendar)

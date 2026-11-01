@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Domain
 
 /// A user-picked folder (typically in iCloud Drive) that receives automatic backups.
@@ -42,20 +43,27 @@ public struct BackupFolder: Sendable {
     // MARK: - Writing
 
     /// Writes `BackupSchedule.latestFileName` and today's dated copy, then deletes dated copies
-    /// beyond `BackupSchedule.keptDatedCopies`. Returns the dated copy's URL.
+    /// beyond `BackupSchedule.keptDatedCopies`. Returns the dated copy's URL. Pruning is
+    /// best-effort: an old copy that can't be deleted is logged, and the backup still succeeds.
     @discardableResult
     public func write(_ data: Data, date: Date = .now, calendar: Calendar = .current) throws -> URL {
         try withAccess {
             let datedURL = url.appending(path: BackupSchedule.datedFileName(for: date, calendar: calendar))
             try coordinatedWrite(data, to: datedURL)
             try coordinatedWrite(data, to: url.appending(path: BackupSchedule.latestFileName))
-            try pruneDatedCopies()
+            pruneDatedCopies()
             return datedURL
         }
     }
 
-    private func pruneDatedCopies() throws {
-        let contents = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)
+    private func pruneDatedCopies() {
+        let contents: [URL]
+        do {
+            contents = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)
+        } catch {
+            Self.logger.error("Listing the backup folder to prune old copies failed: \(error)")
+            return
+        }
         // iCloud keeps files it hasn't downloaded as ".<name>.icloud" placeholders.
         let byName = Dictionary(
             contents.map { (Self.cloudFileName(for: $0.lastPathComponent), $0) },
@@ -63,9 +71,15 @@ public struct BackupFolder: Sendable {
         )
         for name in BackupSchedule.datedCopiesToPrune(Array(byName.keys)) {
             guard let fileURL = byName[name] else { continue }
-            try coordinatedDelete(fileURL)
+            do {
+                try coordinatedDelete(fileURL)
+            } catch {
+                Self.logger.error("Deleting the old backup \(name, privacy: .public) failed: \(error)")
+            }
         }
     }
+
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Diameris", category: "Backup")
 
     static func cloudFileName(for fileName: String) -> String {
         guard fileName.hasPrefix("."), fileName.hasSuffix(".icloud") else { return fileName }

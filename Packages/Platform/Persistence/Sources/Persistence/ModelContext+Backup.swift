@@ -84,16 +84,28 @@ public extension ModelContext {
 
     /// Replaces every stored model with the backup's contents in a single save. Ids are kept,
     /// so expense → account and expense → category links survive. An invalid backup throws
-    /// before anything is touched; a failed save rolls back and leaves the store as it was.
+    /// before anything is touched; any later failure rolls back and leaves the store as it was.
     func restore(from backup: DiamerisBackup) throws {
-        try restore(from: backup, beforeCommit: {})
+        try restore(from: backup, afterDeleting: {}, beforeCommit: {})
     }
 
-    /// `beforeCommit` lets tests fail the restore after the old data is gone but before the save.
-    internal func restore(from backup: DiamerisBackup, beforeCommit: () throws -> Void) throws {
+    /// The hooks let tests fail the restore with the old rows' deletions pending, before and
+    /// after the new rows are inserted.
+    internal func restore(
+        from backup: DiamerisBackup,
+        afterDeleting: () throws -> Void,
+        beforeCommit: () throws -> Void
+    ) throws {
         try backup.validate()
-        try deleteAllModels()
+        try allOrNothing {
+            try deleteAllModels()
+            try afterDeleting()
+            insertRows(of: backup)
+            try beforeCommit()
+        }
+    }
 
+    private func insertRows(of backup: DiamerisBackup) {
         if let profile = backup.profile {
             let model = UserProfile(name: profile.name, currencyCode: profile.currencyCode)
             model.remainingMoneyDestinationRaw = profile.remainingMoneyDestination
@@ -188,13 +200,5 @@ public extension ModelContext {
             model.remainingDestinationRaw = record.remainingDestination
             insert(model)
         }
-
-        do {
-            try beforeCommit()
-        } catch {
-            rollback()
-            throw error
-        }
-        try commit()
     }
 }

@@ -43,6 +43,10 @@ Before implementing features, **read the relevant API documentation**:
 | `Diameris-AI-Features.md` | Pre-MVP AI feature ideas (brainstorming) |
 | `Audit-2026-09-27.md` | Before tackling audit follow-ups, or touching money logic, persistence or Settings — bug ledger + open follow-ups |
 | `Performance-Audit-2026-09-27.md` | Performance or bundle-size work — benchmarks, measured sizes, Observation pitfalls, what was rejected |
+| `Backup-and-Recovery.md` | Touching persistence, schema or Settings › Data — backup format and its versioning rule |
+| `Monthly-History.md` | New Month, Dashboard summary or anything reading `MonthlyRecord` |
+| `Insights.md` | Insights tab — sections, formulas, inputs |
+| `Payday-and-Safe-to-Spend.md` | Payday estimate, Romanian holidays, reminders, safe-to-spend card |
 
 **Important:** This project targets iOS 26+ with Liquid Glass design. Always use the new APIs documented above rather than deprecated patterns.
 
@@ -128,6 +132,10 @@ xcodebuild -project Diameris.xcodeproj -scheme Diameris -configuration Debug tes
   `name=iPhone 17 Pro` fails with exit 70 ("Unable to find a device matching…").
 - **Parallel runs** (e.g. several agents): give each its own simulator and its own
   `-derivedDataPath`, otherwise builds of the same package collide on "database is locked".
+  XcodeBuildMCP is one shared server: `build_run_sim` and the UI tools follow its session defaults
+  and ignore per-call project/simulator overrides. Parallel agents (e.g. in git worktrees) must build
+  with `xcodebuild`, install/launch with `xcrun simctl`, and drive the UI with the AXe CLI
+  (`axe describe-ui/tap --udid …`, by label or id) on their own simulator.
 
 ## Architecture
 

@@ -160,6 +160,15 @@ This document tracks implementation progress. **Update this file after completin
 | Savings Boost visibility | 2026-09-27 | Active boost shown on Home (`SavingsBoostCard` with Turn Off) and as a toggle in New Month step 3 that recalculates the plan and saves with the month. Domain `isBoostActive`; Persistence `setSavingsBoostEnabled`, `applyNewMonth(savingsBoostEnabled:)`; tests in Persistence + `NewMonthFlowModelTests`. |
 | Performance audit | 2026-09-27 | `AmountFormatter` caches NumberFormatters per locale (11.7× faster formatting); onboarding `transferPlan` stored and refreshed from its inputs instead of recomputed per read; `SavingsSlider` skips same-value drag writes; `TransferPlan` Equatable; adaptive colors pre-converted; dev JSON excluded from Release. `-Osize` measured and rejected (speed first). See `Performance-Audit-2026-09-27.md`. |
 | Xcode project cleanup | 2026-09-27 | Removed the orphaned `DiamerisTests` target (its folder was deleted in the audit; unit tests live in the SPM packages), its scheme testable, the empty `Frameworks` navigator group, and the empty `Diameris/Features/Home/` folder. App UI tests (`DiamerisUITests`) unchanged |
+| Product/code review (4 agents) | 2026-11-01 | Product scope, money logic, persistence/architecture and UX/a11y reviews; findings drove the rows below |
+| Expense load warning | 2026-11-01 | Domain `ExpenseLoad` (enabled monthly-equivalent expenses ÷ income: tight ≥70%, high ≥85%, over >100%); banner in the Expenses tab via SharedUI `WarningBanner`; adaptive `warningForeground`/`negativeForeground` (≥4.5:1) |
+| Split-savings fix + Domain account rules | 2026-11-01 | Split amounts for a missing emergency/savings account no longer shrink the rest (`routableSplitAmounts`); Settings `splitTotal` uses the same rule; `emergencyAccount`/`savingsDestination` public and reused by Settings/Onboarding |
+| Expense due month | 2026-11-01 | Optional `Expense.dueMonth` (additive, migration-tested) with a picker for annual expenses. The Insights bill calendar built on it was removed at the user's request; the field stays |
+| Monthly history | 2026-11-01 | New Month upserts the month's `MonthlyRecord` in the same commit (rollback-safe); re-running a month warns and seeds pre-transfer balances (no double counting); Dashboard shows the recorded plan ("November planned ✓"). See [Monthly-History.md](./Monthly-History.md) |
+| New Month UX | 2026-11-01 | Transfer checklist (one row per account, copy amount, zero rows hidden, merged savings row), failed save keeps the sheet open, salary auto-focus + "Same as last month", digit grouping while typing in `CurrencyAmountField` |
+| Backup & recovery | 2026-11-01 | JSON export/import in Settings, automatic backup to a user-picked (iCloud Drive) folder, raw-store snapshot before every launch, recovery screen instead of `fatalError`; `deleteAllModels` no longer uses batch delete (wasn't rolled back). See [Backup-and-Recovery.md](./Backup-and-Recovery.md) |
+| Insights tab | 2026-11-01 | New `Insights` package: runway + emergency ETA, what-if sandbox (in-memory `TransferCalculator`), history chart (Swift Charts). See [Insights.md](./Insights.md) |
+| Payday estimate + safe-to-spend | 2026-11-01 | Payday = Nth working day (Romanian holidays incl. Orthodox Easter), reminders for the next 12 estimated paydays (skips planned months), Dashboard "≈ X RON/day until payday" card; onboarding re-run keeps history. See [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md) |
 
 ### In Progress
 
@@ -171,8 +180,10 @@ This document tracks implementation progress. **Update this file after completin
 
 | Priority | Task | Reference |
 |----------|------|-----------|
-| 1 | Audit follow-ups (product decisions, a11y polish, native Romanian review) | [Audit-2026-09-27.md › Follow-ups](./Audit-2026-09-27.md#4-follow-ups-deliberately-not-done) |
-| 2 | Implement Insights feature | Stats, AI tips (Foundation Models), scenario analysis; income history via `MonthlyRecord` |
+| 1 | Native Romanian review of all `machine_translated` strings | F-R2; every 2026-11-01 feature added more |
+| 2 | Remaining audit follow-ups (a11y polish, account add/delete + income edit in Settings) | [Audit-2026-09-27.md › Follow-ups](./Audit-2026-09-27.md#4-follow-ups-deliberately-not-done) |
+| 3 | `VersionedSchema` + store-fixture test before the next non-trivial schema change | Persistence review 2026-11-01 |
+| 4 | Optional Foundation Models monthly recap in Insights | [Insights.md](./Insights.md) |
 
 ---
 
@@ -186,13 +197,13 @@ Based on [MVP Overview](./MVP/00-MVP-Overview.md)
 | 02 | Income | In Progress | [02-Income.md](./MVP/02-Income.md) | Basic model + Dashboard display done |
 | 03 | Expenses | Done | [03-Expenses.md](./MVP/03-Expenses.md) | Full CRUD, category grouping, frequency support, haptics |
 | 04 | Categories | Done | [04-Categories.md](./MVP/04-Categories.md) | Default + custom categories; simplified (no subcategories) |
-| 05 | Emergency Fund | In Progress | [05-EmergencyFund.md](./MVP/05-EmergencyFund.md) | Progress tracking in Dashboard |
+| 05 | Emergency Fund | In Progress | [05-EmergencyFund.md](./MVP/05-EmergencyFund.md) | Progress tracking in Dashboard; ETA in Insights |
 | 06 | Loans | Not Started | [06-Loans.md](./MVP/06-Loans.md) | |
 | 07 | Savings | In Progress | [07-Savings.md](./MVP/07-Savings.md) | Allocation + Dashboard display; flexible allocation (priority/split) + fixed amounts |
 | 08 | Accounts | In Progress | [08-Accounts.md](./MVP/08-Accounts.md) | Account types with behavioral meaning; Dashboard display |
-| 09 | Transfer Planning | In Progress | [09-TransferPlanning.md](./MVP/09-TransferPlanning.md) | TransferCalculator + NewMonthFlow |
-| 10 | Budget Analysis | Not Started | [10-BudgetAnalysis.md](./MVP/10-BudgetAnalysis.md) | |
-| 11 | Settings | Done | [11-Settings.md](./MVP/11-Settings.md) | Dashboard toolbar sheet; Profile, Savings, Accounts, Remaining Money |
+| 09 | Transfer Planning | In Progress | [09-TransferPlanning.md](./MVP/09-TransferPlanning.md) | TransferCalculator + NewMonthFlow; transfer checklist, monthly history, re-run guard |
+| 10 | Budget Analysis | Folded into Insights | [10-BudgetAnalysis.md](./MVP/10-BudgetAnalysis.md) | Deterministic subset (runway, emergency ETA, what-if) lives in the Insights tab |
+| 11 | Settings | Done | [11-Settings.md](./MVP/11-Settings.md) | Dashboard toolbar sheet; Profile, Savings, Accounts, Remaining Money, Payday, Data (backup/export/import) |
 
 **Status Legend:** Not Started → In Progress → Done
 
@@ -215,7 +226,7 @@ Based on [Architecture.md](./Architecture.md)
 | Features | Onboarding | Done | 7-screen flow, SwiftData models, ViewModel, microinteractions, celebrations |
 | Features | Dashboard | Done | DashboardView, NewMonthSheet, 3-step flow, MonthlyRecord model |
 | Features | Expenses | Done | ExpenseListView, AddExpenseSheet, CategoryManagementView; category grouping, CRUD, haptics |
-| Features | Insights | Not Started | Placeholder view; AI tips via Foundation Models, scenario analysis |
+| Features | Insights | Done | Runway, emergency ETA, what-if sandbox, history chart |
 | Features | Settings | Done | SettingsSheet in Dashboard toolbar; Profile, Savings, Accounts, Remaining Money; coding standards compliant |
 
 ### App Infrastructure
@@ -239,6 +250,24 @@ Based on [Architecture.md](./Architecture.md)
 ---
 
 ## Session Notes
+
+### 2026-11-01 - Review Follow-ups (multi-agent)
+
+**Focus:** Four read-only review agents (product, money logic, persistence, UX), then five
+implementation agents in isolated git worktrees, merged into `feature/review-followups`.
+
+**Key Learnings:**
+1. **XcodeBuildMCP is shared across parallel agents.** `build_run_sim` ignores per-call project/
+   simulator overrides and follows session defaults; parallel agents must use `xcodebuild` with their
+   own `-derivedDataPath`, `simctl`, and the AXe CLI on their own simulator.
+2. **Agent worktrees may start from `main`**, not the current branch: check the base before work.
+3. **Batch `delete(model:)` isn't undone by `rollback()`**; delete objects individually when the
+   operation must be atomic.
+4. **Product context:** the app is an estimation tool; Primary is where monthly shares of annual
+   expenses accumulate until due (not a problem to flag); payday is the ~5th working day, not fixed.
+5. **`xcstringstool sync --skip-marking-strings-stale`** adds extracted strings without marking the
+   existing `.localized` keys stale; the bridge's `LocalizationPlanner` can create unwanted
+   `InfoPlist.xcstrings` and stale marks — review its changes.
 
 ### 2026-09-27 - Performance Audit
 

@@ -2,40 +2,68 @@ import SwiftUI
 import DesignSystem
 import SharedUI
 import Utilities
+import Domain
 
 struct SalaryEntryStep: View {
     @Binding var income: Decimal
-    let lastMonthIncome: Decimal
+    let suggestion: NewMonthStart.IncomeSuggestion?
+    /// This month's saved plan, when the run will replace it.
+    let existingPlan: MonthlyPlanRecord?
     let currency: Currency
     let canContinue: Bool
+    let onUseSuggestion: () -> Void
     let onContinue: () -> Void
 
     var body: some View {
-        VStack(spacing: Spacing.xl) {
-            Spacer()
+        ScrollView {
+            VStack(spacing: Spacing.lg) {
+                if let existingPlan {
+                    RerunNotice(month: existingPlan.month, plannedAt: existingPlan.plannedAt)
+                }
 
-            headerSection
-            amountInput
-            lastMonthHint
+                SalaryHeader()
 
-            Spacer()
-            Spacer()
+                CurrencyAmountField(
+                    amount: $income,
+                    currency: .constant(currency),
+                    showCurrencyPicker: false,
+                    accessibilityLabel: "Salary received".localized,
+                    focusOnAppear: true
+                )
 
-            continueButton
+                if let suggestion {
+                    IncomeSuggestionButton(
+                        suggestion: suggestion,
+                        currency: currency,
+                        isApplied: income == suggestion.amount,
+                        action: onUseSuggestion
+                    )
+                }
+            }
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.md)
         }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.vertical, Spacing.md)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            KeyboardHelper.dismiss()
+        .scrollDismissesKeyboard(.interactively)
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            Button(action: onContinue) {
+                Text("Continue".localized)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Spacing.sm)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(DiamerisColors.accentPrimaryFill)
+            .disabled(!canContinue)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.sm)
         }
     }
 }
 
-// MARK: - Subviews
+// MARK: - Header
 
-private extension SalaryEntryStep {
-    var headerSection: some View {
+private struct SalaryHeader: View {
+    var body: some View {
         VStack(spacing: Spacing.sm) {
             Image(systemName: "banknote.fill")
                 .iconXl()
@@ -49,52 +77,80 @@ private extension SalaryEntryStep {
                 .accessibilityAddTraits(.isHeader)
         }
     }
+}
 
-    var amountInput: some View {
-        CurrencyAmountField(
-            amount: $income,
-            currency: .constant(currency),
-            showCurrencyPicker: false
-        )
-    }
+// MARK: - Re-run Notice
 
-    @ViewBuilder
-    var lastMonthHint: some View {
-        if lastMonthIncome > 0 {
-            Text(lastMonthText)
+/// Shown when this month already has a saved plan, so a second run is a deliberate replacement.
+struct RerunNotice: View {
+    let month: Date
+    let plannedAt: Date
+
+    var body: some View {
+        Label {
+            Text(message)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "calendar.badge.checkmark")
+                .foregroundStyle(DiamerisColors.accentSecondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.md)
+        .background(DiamerisColors.accentSecondary.opacity(Opacity.faint), in: .rect(cornerRadius: CornerRadius.medium))
+        .accessibilityElement(children: .combine)
     }
 
-    var lastMonthText: String {
-        let formatted = AmountFormatter.formatForDisplay(lastMonthIncome, currency: currency.rawValue)
+    private var message: String {
+        let monthName = month.formatted(.dateTime.month(.wide))
+        // The full month name: an abbreviation can end in a period ("1 nov."), doubling the
+        // sentence's own.
+        let day = plannedAt.formatted(.dateTime.day().month(.wide))
         return String(
-            localized: "Last month: \(formatted)",
-            bundle: .module
+            localized: "You already planned \(monthName) on \(day). Running it again replaces that plan.",
+            bundle: .module,
+            comment: "New Month re-run notice; first argument is a month name, second a date like November 1"
         )
     }
+}
 
-    var continueButton: some View {
-        Button {
-            onContinue()
-        } label: {
-            Text("Continue".localized)
+// MARK: - Suggestion
+
+private struct IncomeSuggestionButton: View {
+    let suggestion: NewMonthStart.IncomeSuggestion
+    let currency: Currency
+    let isApplied: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: isApplied ? "checkmark" : "arrow.uturn.backward")
+                .font(.subheadline)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.sm)
         }
-        .buttonStyle(.glassProminent)
-        .tint(DiamerisColors.accentPrimaryFill)
-        .disabled(!canContinue)
+        .buttonStyle(.glass)
+        .disabled(isApplied)
+    }
+
+    private var title: String {
+        let amount = AmountFormatter.formatForDisplay(suggestion.amount, currency: currency.rawValue)
+        switch suggestion {
+        case .lastMonth:
+            return String(localized: "Same as last month · \(amount)", bundle: .module, comment: "Fills the salary with last month's amount")
+        case .existingPlan:
+            return String(localized: "Same as this month's plan · \(amount)", bundle: .module, comment: "Fills the salary with the amount of the plan being replaced")
+        }
     }
 }
 
 #Preview {
     SalaryEntryStep(
-        income: .constant(14303),
-        lastMonthIncome: 14303,
+        income: .constant(0),
+        suggestion: .lastMonth(14303),
+        existingPlan: nil,
         currency: .ron,
-        canContinue: true,
+        canContinue: false,
+        onUseSuggestion: {},
         onContinue: {}
     )
 }

@@ -8,23 +8,29 @@ public struct CurrencyAmountField: View {
     @Binding var currency: Currency
     let showCurrencyPicker: Bool
     let fieldAccessibilityLabel: String?
+    let focusOnAppear: Bool
 
     @State private var amountText: String = ""
+    @State private var selection: TextSelection?
     @FocusState private var isFocused: Bool
 
     /// - Parameter accessibilityLabel: What VoiceOver calls the amount field (e.g. the account
     ///   name). Pass one whenever a screen shows several amount fields; the default,
     ///   "Amount in RON", is only distinguishable when there is a single field.
+    /// - Parameter focusOnAppear: Bring up the keyboard as soon as the field appears, for
+    ///   screens whose only job is this amount.
     public init(
         amount: Binding<Decimal>,
         currency: Binding<Currency>,
         showCurrencyPicker: Bool = true,
-        accessibilityLabel: String? = nil
+        accessibilityLabel: String? = nil,
+        focusOnAppear: Bool = false
     ) {
         self._amount = amount
         self._currency = currency
         self.showCurrencyPicker = showCurrencyPicker
         self.fieldAccessibilityLabel = accessibilityLabel
+        self.focusOnAppear = focusOnAppear
     }
 
     public var body: some View {
@@ -72,28 +78,51 @@ private extension CurrencyAmountField {
     }
 
     var amountTextField: some View {
-        TextField(Decimal.zero.formatted(), text: $amountText)
-            .font(.title2)
-            .fontWeight(.semibold)
-            .keyboardType(.decimalPad)
-            .focused($isFocused)
-            .multilineTextAlignment(.trailing)
-            .onChange(of: amountText) { _, newValue in
-                amount = AmountFormatter.parse(newValue)
-            }
-            .onChange(of: amount) { _, newValue in
-                // The amount can change from outside (presets, imports, reconciliation);
-                // don't rewrite what the user is typing when it already parses to this value.
-                if AmountFormatter.parse(amountText) != newValue {
-                    amountText = AmountFormatter.formatForEditing(newValue)
+        TextField(text: $amountText, selection: $selection, prompt: Text(verbatim: Decimal.zero.formatted())) {
+            fieldLabel
+        }
+        .font(.title2)
+        .fontWeight(.semibold)
+        .keyboardType(.decimalPad)
+        .focused($isFocused)
+        .multilineTextAlignment(.trailing)
+        .onChange(of: amountText) { _, newValue in
+            // Regrouping writes the text again; the second pass is already stable.
+            let grouped = AmountFormatter.formatWhileTyping(newValue)
+            if grouped != newValue {
+                let caret = caretOffset(in: newValue)
+                amountText = grouped
+                if let caret {
+                    let offset = AmountFormatter.caretOffset(caret, from: newValue, to: grouped)
+                    selection = TextSelection(insertionPoint: String.Index(utf16Offset: offset, in: grouped))
                 }
+                return
             }
-            .onAppear {
-                if amount > 0 {
-                    amountText = AmountFormatter.formatForEditing(amount)
-                }
+            amount = AmountFormatter.parse(newValue)
+        }
+        .onChange(of: amount) { _, newValue in
+            // The amount can change from outside (presets, imports, reconciliation);
+            // don't rewrite what the user is typing when it already parses to this value.
+            if AmountFormatter.parse(amountText) != newValue {
+                amountText = AmountFormatter.formatForTyping(newValue)
             }
-            .accessibilityLabel(fieldLabel)
+        }
+        .onAppear {
+            if amount > 0 {
+                amountText = AmountFormatter.formatForTyping(amount)
+            }
+            if focusOnAppear {
+                isFocused = true
+            }
+        }
+        .accessibilityLabel(fieldLabel)
+    }
+
+    /// The caret's position in `text`, when the field reports one. Amount text is digits and
+    /// single-unit separators, so UTF-16 offsets and character offsets agree.
+    func caretOffset(in text: String) -> Int? {
+        guard case .selection(let range)? = selection?.indices else { return nil }
+        return min(max(0, range.upperBound.utf16Offset(in: text)), text.utf16.count)
     }
 
     var fieldLabel: Text {

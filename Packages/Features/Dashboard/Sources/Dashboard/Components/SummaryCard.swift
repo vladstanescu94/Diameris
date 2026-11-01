@@ -10,6 +10,7 @@ struct SummaryCard: View {
     let remainingMoney: Decimal
     let remainingDestination: RemainingMoneyDestination
     let shortfall: Decimal
+    let status: MonthSummary.Status
     let currency: Currency
 
     /// The last row names where the leftover money goes, not always personal spending.
@@ -31,6 +32,8 @@ struct SummaryCard: View {
                     .foregroundStyle(DiamerisColors.accentPrimary)
             }
             .accessibilityAddTraits(.isHeader)
+
+            MonthPlanStatusLine(status: status)
 
             Divider()
 
@@ -68,6 +71,54 @@ struct SummaryCard: View {
             }
         }
         .glassCard()
+    }
+}
+
+// MARK: - Plan Status
+
+/// Whether the numbers below are the plan the user saved this month or a live estimate.
+private struct MonthPlanStatusLine: View {
+    let status: MonthSummary.Status
+
+    var body: some View {
+        Label {
+            Text(text)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } icon: {
+            Image(systemName: icon)
+                .foregroundStyle(iconStyle)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var text: String {
+        switch status {
+        case let .planned(month, plannedAt, transfersExecuted):
+            let monthName = month.formatted(.dateTime.month(.wide))
+            if transfersExecuted {
+                let day = plannedAt.formatted(.dateTime.day().month(.abbreviated))
+                return String(localized: "\(monthName) planned · \(day)", bundle: .module, comment: "Dashboard status; month name and the short date it was planned")
+            }
+            return String(localized: "\(monthName) planned · transfers pending", bundle: .module, comment: "Dashboard status when the plan was saved without making every transfer")
+        case .notPlanned:
+            return "Not planned yet this month".localized
+        }
+    }
+
+    private var icon: String {
+        switch status {
+        case .planned(_, _, true): "checkmark.circle.fill"
+        case .planned: "clock"
+        case .notPlanned: "calendar.badge.plus"
+        }
+    }
+
+    private var iconStyle: AnyShapeStyle {
+        switch status {
+        case .planned(_, _, true): AnyShapeStyle(DiamerisColors.positive)
+        case .planned, .notPlanned: AnyShapeStyle(.secondary)
+        }
     }
 }
 
@@ -124,6 +175,7 @@ private struct SummaryRow: View {
         remainingMoney: 573,
         remainingDestination: .personal,
         shortfall: 0,
+        status: .planned(month: .now, plannedAt: .now, transfersExecuted: true),
         currency: .ron
     )
     .padding()

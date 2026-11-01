@@ -128,9 +128,11 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses ──► Domain, Desig
   models to feature values, and writes through the operations in
   `Persistence/ModelContext+Writes.swift`: `saveOnboarding`, `insertExpense`, `updateExpense`,
   `deleteExpense`, `setExpenseEnabled`, `insertCustomCategory`, `deleteCustomCategory`,
-  `applyNewMonth`, `saveSettings`, `updateAccount` and `deleteAllData`. Each saves once, rolls
-  the context back if the save fails, and rethrows. Callers log the error with
-  `Logger.persistence`, and show `saveFailedAlert` where the user would otherwise lose input.
+  `saveSettings`, `updateAccount` and `deleteAllData`, plus `applyNewMonth` in
+  `ModelContext+NewMonth.swift` (which also upserts the month's `MonthlyRecord`, see
+  [Monthly-History.md](./Monthly-History.md)). Each saves once, rolls the context back if the
+  save fails, and rethrows. Callers log the error with `Logger.persistence`, and show
+  `saveFailedAlert` (or a sheet's own save-failed alert) where the user would otherwise lose input.
 - **Startup repair:** `ModelContext.repairDanglingExpenseLinks()` runs once per launch, before
   any view loads data. It relinks orphaned expense links only when the answer is unambiguous,
   and is a no-op on later runs.
@@ -139,7 +141,8 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses ──► Domain, Desig
   `UserProfile` is stored, so a lost or accidentally reset flag is undone by relaunching. In
   DEBUG, "Reset Onboarding Flag" sits behind a destructive confirmation dialog.
 - **Dashboard input:** `StoredDashboardData` maps the stored models into the Dashboard's
-  `DashboardDataProvider`, which `DashboardViewModel.loadData(from:)` consumes.
+  `DashboardDataProvider`, which `DashboardViewModel.loadData(from:)` consumes. Monthly records
+  arrive as a Domain `MonthlyHistory`.
 - **`PersistenceSchema.models`** is the single list of `@Model` types. The app container, the
   tests and `deleteAllData()` all use it. Schema changes must be additive: new stored
   properties need a default, and entities and properties are never renamed or removed. The

@@ -10,6 +10,7 @@ import Expenses
 
 struct MainTabView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(PaydayReminders.self) private var paydayReminders
     @Query private var userProfiles: [UserProfile]
     @Query private var incomes: [Income]
     @Query(sort: \Account.sortOrder) private var accounts: [Account]
@@ -73,6 +74,11 @@ struct MainTabView: View {
         .onDisappear {
             dataObserver.stopObserving()
         }
+        .onChange(of: paydayReminders.openNewMonthRequested, initial: true) { _, requested in
+            guard requested else { return }
+            paydayReminders.openNewMonthRequested = false
+            openNewMonthFromPaydayReminder()
+        }
     }
 
     // MARK: - Tab Bar Accessory
@@ -91,6 +97,13 @@ struct MainTabView: View {
             .contentShape(.rect)
         }
         .disabled(!dashboardViewModel.hasCompletedOnboarding)
+    }
+
+    /// Opening the app from a payday reminder goes straight to New Month.
+    private func openNewMonthFromPaydayReminder() {
+        refreshAllData()
+        guard dashboardViewModel.hasCompletedOnboarding, !showSettings else { return }
+        dashboardViewModel.openNewMonthFlow()
     }
 
     private var devToolsTappedHandler: (() -> Void)? {
@@ -279,4 +292,5 @@ private struct InsightsPlaceholder: View {
 
 #Preview {
     MainTabView()
+        .environment(PaydayReminders())
 }

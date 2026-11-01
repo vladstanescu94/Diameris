@@ -28,16 +28,22 @@ public extension ModelContext {
 
     // MARK: Onboarding
 
-    /// Replaces all stored data with the onboarding result, so a re-run never leaves two
-    /// profiles or duplicate accounts behind.
+    /// Replaces the profile, income, expenses, accounts, allocation and categories with the
+    /// onboarding result, so a re-run never leaves two profiles or duplicate accounts behind.
+    /// Monthly history is kept, and so is the payday, which onboarding doesn't ask for.
     func saveOnboarding(_ result: OnboardingResult) throws {
-        try deleteAllModels()
+        let payday = try first(UserProfile.self)?.payday ?? PaydaySettings()
+        for model in PersistenceSchema.models where ObjectIdentifier(model) != ObjectIdentifier(MonthlyRecord.self) {
+            try deleteAll(model)
+        }
 
-        insert(UserProfile(
+        let profile = UserProfile(
             name: result.name,
             currencyCode: result.currencyCode,
             remainingMoneyDestination: result.remainingMoneyDestination
-        ))
+        )
+        profile.payday = payday
+        insert(profile)
         insert(Income(name: result.incomeName, amount: result.monthlyIncome, frequency: .monthly))
         for (index, entry) in result.expenses.enumerated() {
             insert(Expense(from: entry, sortOrder: index))
@@ -118,11 +124,13 @@ public extension ModelContext {
     // MARK: Settings
 
     /// Creates the allocation if none is stored yet, so edits are never silently dropped.
+    /// A nil `payday` leaves the stored one unchanged.
     func saveSettings(
         name: String,
         currencyCode: String,
         remainingMoneyDestination: RemainingMoneyDestination,
-        savingsAllocation entry: SavingsAllocationEntry
+        savingsAllocation entry: SavingsAllocationEntry,
+        payday: PaydaySettings? = nil
     ) throws {
         let accounts = try fetch(FetchDescriptor<Account>()).map { $0.toEntry() }
 
@@ -130,6 +138,9 @@ public extension ModelContext {
             profile.name = name
             profile.currencyCode = currencyCode
             profile.remainingMoneyDestination = accounts.resolvedRemainingDestination(remainingMoneyDestination)
+            if let payday {
+                profile.payday = payday
+            }
         }
 
         let safeEntry = entry.withSafeBoost

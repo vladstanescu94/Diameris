@@ -347,6 +347,28 @@
         }
       }
     },
+    "Day %lld" : {
+      "comment" : "Payday picker option; the day of the month",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua %lld"
+          }
+        }
+      }
+    },
+    "Day of the Month" : {
+      "comment" : "Settings picker label in the Payday section: the day the salary arrives",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua din lună"
+          }
+        }
+      }
+    },
     "Destination" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -678,6 +700,39 @@
         }
       }
     },
+    "Not set" : {
+      "comment" : "Payday picker option when no payday is chosen",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nesetată"
+          }
+        }
+      }
+    },
+    "Notifications Are Off" : {
+      "comment" : "Alert title when notification permission is denied",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notificările sunt dezactivate"
+          }
+        }
+      }
+    },
+    "Notifications for Diameris are turned off in the Settings app, so no reminder will appear." : {
+      "comment" : "Payday footer when the reminder is on but notifications are not allowed",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notificările pentru Diameris sunt dezactivate în aplicația Configurări, așa că nu va apărea niciun memento."
+          }
+        }
+      }
+    },
     "Once a day, when you leave the app, Diameris saves a backup to this folder and keeps the last 12. Choose a folder in iCloud Drive to keep a copy off this device." : {
       "comment" : "Footer explaining automatic backups",
       "localizations" : {
@@ -685,6 +740,28 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "O dată pe zi, când ieși din aplicație, Diameris salvează o copie de rezervă în acest dosar și le păstrează pe ultimele 12. Alege un dosar din iCloud Drive pentru a păstra o copie și în afara acestui dispozitiv."
+          }
+        }
+      }
+    },
+    "Open Diameris to plan this month's transfers." : {
+      "comment" : "Body of the payday reminder notification",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deschide Diameris pentru a planifica transferurile din această lună."
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Button that opens the app's notification settings",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deschide Configurări"
           }
         }
       }
@@ -702,6 +779,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altele"
+          }
+        }
+      }
+    },
+    "Payday" : {
+      "comment" : "Settings section header: the day of the month the salary arrives",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu"
+          }
+        }
+      }
+    },
+    "Payday!" : {
+      "comment" : "Title of the payday reminder notification",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu!"
           }
         }
       }
@@ -849,6 +948,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bani rămași"
+          }
+        }
+      }
+    },
+    "Remind Me on Payday" : {
+      "comment" : "Settings toggle for the payday notification",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Reamintire în ziua de salariu"
           }
         }
       }
@@ -1217,6 +1327,17 @@
         }
       }
     },
+    "To get a reminder on payday, allow notifications for Diameris in the Settings app." : {
+      "comment" : "Alert message when notification permission is denied",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pentru a primi un memento în ziua de salariu, permite notificările pentru Diameris în aplicația Configurări."
+          }
+        }
+      }
+    },
     "Total Monthly" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1290,6 +1411,17 @@
         }
       }
     },
+    "Used to estimate how much you can spend each day. In shorter months, payday is the last day of the month." : {
+      "comment" : "Payday footer explaining what the payday is used for",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Se folosește pentru a estima cât poți cheltui în fiecare zi. În lunile mai scurte, ziua de salariu este ultima zi a lunii."
+          }
+        }
+      }
+    },
     "Where leftover money goes after savings allocation." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1303,6 +1435,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unde merg banii rămași după alocarea economiilor."
+          }
+        }
+      }
+    },
+    "You'll get a reminder at %@ on payday to plan the month's transfers." : {
+      "comment" : "Payday footer when the reminder is on; the time of day",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vei primi un memento la %@ în ziua de salariu pentru a planifica transferurile lunii."
           }
         }
       }

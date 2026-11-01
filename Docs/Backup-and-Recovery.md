@@ -21,13 +21,13 @@ Everything in `PersistenceSchema.models`:
 
 | Section | Contents |
 |---|---|
-| `profile` | name, currency, remaining-money destination, `createdAt` |
+| `profile` | name, currency, remaining-money destination, `createdAt`, `paydayDay`, `paydayReminderEnabled` |
 | `incomes` | id, name, amount, frequency, `isActive`, `createdAt` |
 | `accounts` | id, name, purpose, type, `isPrimary`, `isPrimarySavings`, emergency multiplier and cap, balance, `sortOrder`, `createdAt` |
-| `expenses` | id, name, amount, frequency, icon, `isEnabled`, `linkedAccountId`, `categoryId`, notes, `sortOrder`, `createdAt` |
+| `expenses` | id, name, amount, frequency, icon, `isEnabled`, `linkedAccountId`, `categoryId`, notes, `sortOrder`, `createdAt`, `dueMonth` |
 | `customCategories` | id, name, icon, colour, `sortOrder`, `createdAt` |
 | `savingsAllocation` | every field of `SavingsAllocation` |
-| `monthlyRecords` | every field, including the account snapshots |
+| `monthlyRecords` | every field, including `updatedAt`, `remainingDestination` (stored as `remainingDestinationRaw`) and the account snapshots |
 
 Ids are kept, so an expense's links to its account and category survive a restore. Not backed up:
 `UserDefaults` (the onboarding flag, which is restored from the profile at launch, and the
@@ -60,12 +60,23 @@ account type, allocation modes…) are stored as their raw strings.
   incorrectly.
 - **A new stored property must be added in three places**: the `@Model`, the matching
   `DiamerisBackup` record, and both directions in `Persistence/ModelContext+Backup.swift`
-  (`makeBackup` and `restore`). Anything missing from the backup is lost on restore. Add a
-  round-trip expectation in `ModelContextBackupTests`.
+  (`makeBackup` and `restore`). Anything missing from the backup is lost on restore.
+  `ModelContextBackupTests › Every stored property of every model is covered by the backup` fails
+  until the new property is also listed in its `backedUpProperties` table (it compares that table
+  with the SwiftData schema), and `seedEverything` must give it a non-default value so the round-trip
+  test proves it survives.
 
-Pending fields from parallel work: `Expense.dueMonth: Int?` → `DiamerisBackup.Expense.dueMonth`,
-and `UserProfile.paydayDay: Int?` → `DiamerisBackup.Profile.paydayDay`. Both are optional, so no
-version bump is needed.
+Fields added after the first format, all decoded with `decodeIfPresent` (older files import with
+`nil`/`false`), no version bump:
+
+| Record field | Model property | Added |
+|---|---|---|
+| `Expense.dueMonth` | `Expense.dueMonth` | annual-expense due month |
+| `MonthlyRecord.updatedAt` | `MonthlyRecord.updatedAt` | New Month re-runs |
+| `MonthlyRecord.remainingDestination` | `MonthlyRecord.remainingDestinationRaw` | copied as the raw string, so a value from a newer build isn't dropped |
+| `Profile.paydayDay`, `Profile.paydayReminderEnabled` | `UserProfile.paydayDay`, `.paydayReminderEnabled` | [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md) |
+
+After an import, Settings reschedules the payday reminders from the restored profile.
 
 ### Validation
 
@@ -146,7 +157,7 @@ of the old profile can't overwrite the restored one. The save triggers `ModelCon
 
 | Suite | Covers |
 |---|---|
-| `DomainTests/DiamerisBackupTests` | JSON round trip (cents included), pretty/ISO output, older/minimal files, newer files with unknown fields, unknown enum values, validation errors, non-backup files |
+| `DomainTests/DiamerisBackupTests` | JSON round trip (cents and every later field included), pretty/ISO output, older/minimal files (no payday, due month, update date or destination), newer files with unknown fields, unknown enum values, validation errors, non-backup files |
 | `DomainTests/BackupScheduleTests` | Local-day file names, once-a-day rule, pruning only dated copies |
-| `PersistenceTests/ModelContextBackupTests` | Export → wipe → restore is identical; restore over the same ids; links survive; JSON path; `didSave` fires; failed restore and invalid backup leave the store untouched |
+| `PersistenceTests/ModelContextBackupTests` | Every stored property of every model is listed as backed up (schema guard); export → wipe → restore is identical with every property set to a non-default value; later fields survive the JSON path; restore over the same ids; links survive; `didSave` fires; failed restore and invalid backup leave the store untouched |
 | `PersistenceTests/BackupFilesTests` | Folder writes, 12-copy pruning, same-day replace, bookmark round trip, missing folder, iCloud placeholders; snapshots (no store, WAL copied, unchanged store skipped, `-shm` ignored, keep 5, live store untouched) |

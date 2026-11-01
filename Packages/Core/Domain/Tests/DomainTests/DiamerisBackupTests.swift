@@ -12,7 +12,10 @@ struct DiamerisBackupTests {
     static let sample = DiamerisBackup(
         exportedAt: exportedAt,
         appVersion: "1.0 (7)",
-        profile: .init(name: "Ana", currencyCode: "RON", remainingMoneyDestination: "personal", createdAt: exportedAt),
+        profile: .init(
+            name: "Ana", currencyCode: "RON", remainingMoneyDestination: "personal", createdAt: exportedAt,
+            paydayDay: 31, paydayReminderEnabled: true
+        ),
         incomes: [.init(id: UUID(), name: "Salary", amount: 8_500.55, frequency: "monthly", createdAt: exportedAt)],
         accounts: [
             .init(id: UUID(), name: "ING", accountType: "primary", isPrimary: true, currentBalance: 1_234.56),
@@ -25,7 +28,8 @@ struct DiamerisBackupTests {
         expenses: [
             .init(
                 id: UUID(), name: "Insurance", amount: 1_200.33, frequency: "annual", icon: "car.fill",
-                isEnabled: false, linkedAccountId: joint, categoryId: pets, notes: "Due in March", sortOrder: 3
+                isEnabled: false, linkedAccountId: joint, categoryId: pets, notes: "Due in March", sortOrder: 3,
+                dueMonth: 3
             )
         ],
         customCategories: [.init(id: pets, name: "Pets", icon: "pawprint.fill", colorHex: "#FF9500", sortOrder: 101)],
@@ -37,6 +41,7 @@ struct DiamerisBackupTests {
             .init(
                 id: UUID(), month: exportedAt, incomeAmount: 8_500.55, totalExpenses: 4_000.01,
                 totalSavings: 2_000, remainingMoney: 2_500.54, transfersExecuted: true, createdAt: exportedAt,
+                updatedAt: exportedAt.addingTimeInterval(86_400), remainingDestination: "personal",
                 accountSnapshots: [.init(
                     accountId: joint, accountName: "Joint", accountType: "joint",
                     balanceBefore: 10.01, transferAmount: 600.02, balanceAfter: 610.03
@@ -81,10 +86,27 @@ struct DiamerisBackupTests {
         #expect(expense.frequency == "monthly")
         #expect(expense.isEnabled)
         #expect(expense.linkedAccountId == nil)
+        #expect(expense.dueMonth == nil)
+        #expect(backup.profile?.paydayDay == nil)
+        #expect(backup.profile?.paydayReminderEnabled == false)
         let allocation = try #require(backup.savingsAllocation).toEntry()
         #expect(allocation.percentage == 0.3)
         #expect(allocation.allocationMode == .prioritized)
         #expect(allocation.splitEmergencyPercentage == SavingsAllocationEntry().splitEmergencyPercentage)
+    }
+
+    @Test func `A record from an older build has no update date or destination`() throws {
+        let json = """
+        {
+          "formatVersion": 1,
+          "exportedAt": "2026-11-01T10:00:00Z",
+          "profile": { "currencyCode": "RON" },
+          "monthlyRecords": [ { "id": "6F1D2C1E-0000-4000-8000-000000000003", "month": "2026-10-01T00:00:00Z" } ]
+        }
+        """
+        let record = try #require(try DiamerisBackup.decodeJSON(Data(json.utf8)).monthlyRecords.first)
+        #expect(record.updatedAt == nil)
+        #expect(record.remainingDestination == nil)
     }
 
     @Test func `A file from a newer build with extra fields still imports`() throws {
@@ -93,14 +115,16 @@ struct DiamerisBackupTests {
           "formatVersion": 1,
           "exportedAt": "2026-11-01T10:00:00.250Z",
           "somethingNew": { "nested": true },
-          "profile": { "name": "Ana", "currencyCode": "RON", "paydayDay": 15 },
+          "profile": { "name": "Ana", "currencyCode": "RON", "paydayDay": 15, "somethingElse": 1 },
           "expenses": [ { "id": "6F1D2C1E-0000-4000-8000-000000000002", "name": "Tax", "amount": 900,
-                          "frequency": "annual", "dueMonth": 5 } ]
+                          "frequency": "annual", "dueMonth": 5, "future": "x" } ]
         }
         """
         let backup = try DiamerisBackup.decodeJSON(Data(json.utf8))
         #expect(backup.profile?.name == "Ana")
+        #expect(backup.profile?.paydayDay == 15)
         #expect(backup.expenses.map(\.frequency) == ["annual"])
+        #expect(backup.expenses.map(\.dueMonth) == [5])
     }
 
     @Test func `Unknown enum raw values fall back instead of failing the import`() throws {

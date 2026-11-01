@@ -76,6 +76,12 @@ private extension DashboardView {
         let summary = viewModel.monthSummary(livePlan: plan)
 
         VStack(spacing: Spacing.md) {
+            SafeToSpendCard(
+                allowance: viewModel.spendingAllowance(livePlan: plan),
+                currency: viewModel.currency,
+                onSetPayday: onSettingsTapped
+            )
+
             SummaryCard(
                 income: summary.income,
                 expenses: summary.expenses,

@@ -18,15 +18,21 @@ struct ModelContextBackupTests {
         let pets: UUID
     }
 
-    /// Every model type, with every optional field set and links between them.
+    /// Every model type with every stored property set to a non-default value (so a property
+    /// the backup drops can't round-trip by luck), and links between them.
     @discardableResult
     private func seedEverything() throws -> Ids {
         let joint = Account(
             name: "Joint", purpose: "Groceries", sortOrder: 1, accountType: .joint, currentBalance: 150.25
         )
+        joint.isPrimarySavings = true
         let pets = CustomCategory(name: "Pets", icon: "pawprint.fill", colorHex: "#FF9500", sortOrder: 101)
-        context.insert(UserProfile(name: "Ana", currencyCode: "EUR", remainingMoneyDestination: .personal))
-        context.insert(Income(name: "Salary", amount: 8_500.55))
+        let profile = UserProfile(name: "Ana", currencyCode: "EUR", remainingMoneyDestination: .personal)
+        profile.payday = PaydaySettings(day: 31, reminderEnabled: true)
+        context.insert(profile)
+        let income = Income(name: "Salary", amount: 8_500.55, frequency: .annual)
+        income.isActive = false
+        context.insert(income)
         context.insert(Account(name: "ING", isPrimary: true, accountType: .primary, currentBalance: 1_000))
         context.insert(joint)
         context.insert(Account(
@@ -36,22 +42,93 @@ struct ModelContextBackupTests {
         context.insert(pets)
         context.insert(Expense(
             name: "Vet", amount: 1_200.33, icon: "cross.case.fill", frequency: .annual,
-            linkedAccountId: joint.id, categoryId: pets.id, notes: "Twice a year", isEnabled: false, sortOrder: 4
+            linkedAccountId: joint.id, categoryId: pets.id, notes: "Twice a year", isEnabled: false, sortOrder: 4,
+            dueMonth: 9
         ))
         context.insert(Expense(name: "Rent", amount: 1_500, icon: "house.fill"))
         context.insert(SavingsAllocation(
-            percentage: 0.27, boostEnabled: true, allocationMode: .split, splitEmergencyAmount: 450.5
+            percentage: 0.27, boostEnabled: true, boostMultiplier: 2, allocationMode: .split,
+            savingsInputMode: .fixedAmount, fixedAmount: 321.5,
+            splitEmergencyInputMode: .percentage, splitEmergencyAmount: 450.5, splitEmergencyPercentage: 0.11,
+            splitSavingsInputMode: .percentage, splitSavingsAmount: 99.9, splitSavingsPercentage: 0.16
         ))
-        context.insert(MonthlyRecord(
+        let record = MonthlyRecord(
             month: .now, incomeAmount: 8_500.55, totalExpenses: 4_000, totalSavings: 2_000,
             remainingMoney: 2_500.55, transfersExecuted: true,
             accountSnapshots: [AccountSnapshot(
                 accountId: joint.id, accountName: "Joint", accountType: "joint",
                 balanceBefore: 10, transferAmount: 600, balanceAfter: 610
             )]
-        ))
+        )
+        record.updatedAt = .now.addingTimeInterval(3_600)
+        record.remainingDestinationRaw = RemainingMoneyDestination.personal.rawValue
+        context.insert(record)
         try context.save()
         return Ids(joint: joint.id, pets: pets.id)
+    }
+
+    // MARK: - Every stored property is backed up
+
+    /// The stored properties that `makeBackup`, `restore(from:)` and `seedEverything` cover.
+    private static let backedUpProperties: [String: Set<String>] = [
+        "UserProfile": [
+            "name", "currencyCode", "createdAt", "remainingMoneyDestinationRaw", "paydayDay", "paydayReminderEnabled"
+        ],
+        "Income": ["id", "name", "amount", "frequencyRaw", "isActive", "createdAt"],
+        "Expense": [
+            "id", "name", "amount", "frequencyRaw", "icon", "isEnabled", "linkedAccountId", "categoryId", "notes",
+            "createdAt", "sortOrder", "dueMonth"
+        ],
+        "Account": [
+            "id", "name", "purpose", "isPrimary", "sortOrder", "accountTypeRaw", "isPrimarySavings",
+            "emergencyMultiplier", "emergencyHardCap", "currentBalance", "createdAt"
+        ],
+        "SavingsAllocation": [
+            "id", "percentage", "boostEnabled", "boostMultiplier", "createdAt", "allocationModeRaw",
+            "savingsInputModeRaw", "fixedAmount", "splitEmergencyInputModeRaw", "splitEmergencyAmount",
+            "splitEmergencyPercentage", "splitSavingsInputModeRaw", "splitSavingsAmount", "splitSavingsPercentage"
+        ],
+        "MonthlyRecord": [
+            "id", "month", "incomeAmount", "totalExpenses", "totalSavings", "remainingMoney", "transfersExecuted",
+            "createdAt", "updatedAt", "remainingDestinationRaw", "accountSnapshotsData"
+        ],
+        "CustomCategory": ["id", "name", "icon", "colorHex", "sortOrder", "createdAt"]
+    ]
+
+    /// Fails when a stored property is added (or removed) without updating the backup, which
+    /// would otherwise silently lose that property on every restore.
+    @Test func `Every stored property of every model is covered by the backup`() {
+        let schema = Schema(PersistenceSchema.models)
+        let stored = Dictionary(uniqueKeysWithValues: schema.entities.map { entity in
+            (entity.name, Set(entity.storedProperties.map(\.name)))
+        })
+
+        #expect(Set(stored.keys) == Set(Self.backedUpProperties.keys), "A model was added: back it up and list it here")
+        for (entity, properties) in stored {
+            let covered = Self.backedUpProperties[entity] ?? []
+            let added = properties.subtracting(covered).sorted()
+            let removed = covered.subtracting(properties).sorted()
+            #expect(
+                properties == covered,
+                "\(entity): new \(added), gone \(removed). Add a new property to DiamerisBackup, makeBackup, restore(from:) and seedEverything (non-default value), then list it here."
+            )
+        }
+    }
+
+    @Test func `Fields added after the first backup format survive a restore through JSON`() throws {
+        try seedEverything()
+        let backup = try context.makeBackup()
+        try context.deleteAllData()
+
+        try context.restore(from: try DiamerisBackup.decodeJSON(try backup.encodedJSON()))
+
+        let profile = try #require(try context.all(UserProfile.self).first)
+        #expect(profile.paydayDay == 31)
+        #expect(profile.paydayReminderEnabled)
+        #expect(try context.all(Expense.self).first { $0.name == "Vet" }?.dueMonth == 9)
+        let record = try #require(try context.all(MonthlyRecord.self).first)
+        #expect(record.updatedAt != nil)
+        #expect(record.toEntry().remainingDestination == .personal)
     }
 
     // MARK: - Round trip

@@ -12,6 +12,7 @@ struct SettingsDataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(AutoBackup.self) private var autoBackup
+    @Environment(PaydayReminders.self) private var paydayReminders
 
     @State private var exportFile: BackupFile?
     @State private var isExporting = false
@@ -208,6 +209,7 @@ struct SettingsDataSection: View {
             // DataObserver sees this save and reloads every tab.
             try modelContext.restore(from: backup)
             HapticManager.success()
+            Task { [paydayReminders, modelContext] in await paydayReminders.reschedule(from: modelContext) }
             dismiss()
         } catch {
             Logger.persistence.error("Restoring a backup failed: \(error)")

@@ -31,6 +31,7 @@ struct SettingsSheet: View {
             currency: profile.flatMap { Currency(rawValue: $0.currencyCode) } ?? .ron,
             remainingDestination: profile?.remainingMoneyDestination ?? .primarySavings,
             allocation: allocation,
+            payday: profile?.payday ?? PaydaySettings(),
             accounts: accounts,
             monthlyIncome: monthlyIncome,
             availableIncome: plan.availableIncome
@@ -42,4 +43,5 @@ struct SettingsSheet: View {
     SettingsSheet()
         .modelContainer(for: PersistenceSchema.models, inMemory: true)
         .environment(AutoBackup(defaults: UserDefaults(suiteName: "SettingsSheetPreview") ?? .standard))
+        .environment(PaydayReminders())
 }

@@ -12,6 +12,9 @@ public struct ExpenseEntry: Identifiable, Sendable, Equatable {
     public var linkedAccountId: UUID?
     public var isEnabled: Bool
     public var notes: String?
+    /// Month an annual expense is paid in (1 = January … 12 = December); nil when unknown.
+    /// Kept for monthly expenses too, so switching frequency back to annual doesn't lose it.
+    public var dueMonth: Int?
 
     public init(
         id: UUID = UUID(),
@@ -22,7 +25,8 @@ public struct ExpenseEntry: Identifiable, Sendable, Equatable {
         categoryId: UUID? = nil,
         linkedAccountId: UUID? = nil,
         isEnabled: Bool = true,
-        notes: String? = nil
+        notes: String? = nil,
+        dueMonth: Int? = nil
     ) {
         self.id = id
         self.name = name
@@ -33,6 +37,7 @@ public struct ExpenseEntry: Identifiable, Sendable, Equatable {
         self.linkedAccountId = linkedAccountId
         self.isEnabled = isEnabled
         self.notes = notes
+        self.dueMonth = Self.sanitizedDueMonth(dueMonth)
     }
 
     public init(name: String, amount: Decimal, icon: String, linkedAccountId: UUID? = nil) {
@@ -43,6 +48,22 @@ public struct ExpenseEntry: Identifiable, Sendable, Equatable {
             icon: icon,
             linkedAccountId: linkedAccountId
         )
+    }
+}
+
+// MARK: - Due Month
+
+extension ExpenseEntry {
+    public static let validMonths = 1...12
+
+    /// `month` if it names a calendar month, else nil (unknown).
+    public static func sanitizedDueMonth(_ month: Int?) -> Int? {
+        month.flatMap { validMonths.contains($0) ? $0 : nil }
+    }
+
+    /// The month an annual expense falls due; nil for monthly expenses or when unknown.
+    public var annualDueMonth: Int? {
+        frequency == .annual ? dueMonth : nil
     }
 }
 

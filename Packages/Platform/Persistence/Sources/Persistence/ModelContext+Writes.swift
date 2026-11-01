@@ -72,6 +72,7 @@ public extension ModelContext {
         expense.linkedAccountId = entry.linkedAccountId
         expense.isEnabled = entry.isEnabled
         expense.notes = entry.notes
+        expense.dueMonth = entry.dueMonth
         try commit()
     }
 

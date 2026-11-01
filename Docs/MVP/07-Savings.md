@@ -118,6 +118,30 @@ func calculateSavings(
 }
 ```
 
+### Allocation Modes (as built)
+
+`SavingsAllocationEntry.allocationMode` picks how `TransferCalculator` routes savings:
+
+- **Prioritized**: one savings pool (percentage or fixed amount) fills the emergency account up to
+  its target, and the rest goes to the savings destination.
+- **Split**: the emergency and savings shares each have their own amount (fixed or a percentage of
+  available income). If together they exceed available income, both are scaled down
+  proportionally, to whole cents. Emergency overflow past its target goes to savings.
+
+The receiving accounts are Domain's `accounts.emergencyAccount` (the emergency-type account) and
+`accounts.savingsDestination` (the flagged primary-savings account, else the first savings-type
+account, never the emergency account). Settings, Onboarding and the calculator all use these two
+rules.
+
+**A split share with no account to receive it counts as 0**
+(`SavingsAllocationEntry.routableSplitAmounts(availableIncome:accounts:)`), and this happens
+**before** any proportional scaling. A stored emergency amount for an account that was retyped or
+removed therefore never shrinks the savings share. Example: accounts Primary, Savings, and a former
+Emergency account now typed Other; split emergency 2000 and savings 2000; income 3000. The plan sends
+2000 to savings and keeps 1000 as remaining money. Before this rule it sent 1500 to savings.
+Settings' split total and its "Total exceeds available income" footer use the same
+`splitTotal(availableIncome:accounts:)`, so a hidden amount can't trigger a false warning.
+
 ---
 
 ## Research-Backed Recommendations
@@ -382,6 +406,8 @@ let effectivePercentage = savingsPercentage * (boostMode.isActive ? boostMode.mu
 | No income entered | Prompt to add income |
 | Very high savings (>50%) | Allow but warn about sustainability |
 | Very low savings (<5%) | Allow but show recommendation |
+| Split mode, no emergency account | Emergency share counts as 0; savings keeps its full amount |
+| Split mode, no savings account | Savings share counts as 0; emergency keeps its full amount, overflow stays as remaining money |
 
 ---
 

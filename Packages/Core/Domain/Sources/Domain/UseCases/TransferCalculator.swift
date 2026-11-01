@@ -3,9 +3,10 @@ import Foundation
 /// Builds the month's transfer plan.
 ///
 /// **Prioritized**: the savings pool fills the emergency account up to its target, the rest goes
-/// to savings. **Split**: emergency and savings get independent amounts; emergency overflow past
-/// its target goes to savings. Either way, what's left is `remainingMoney` for the chosen
-/// destination, and all amounts are whole cents that add up exactly to income.
+/// to savings. **Split**: emergency and savings get independent amounts (a share with no account
+/// to receive it counts as 0); emergency overflow past its target goes to savings. Either way,
+/// what's left is `remainingMoney` for the chosen destination, and all amounts are whole cents
+/// that add up exactly to income.
 public enum TransferCalculator {
 
     public static func calculate(
@@ -129,8 +130,10 @@ private extension TransferCalculator {
         var allocations: [TransferPlan.AccountAllocation] = []
         var totalAllocated: Decimal = 0
 
-        var requestedEmergency = allocation.resolvedSplitEmergencyAmount(availableIncome: availableIncome)
-        var requestedSavings = allocation.resolvedSplitSavingsAmount(availableIncome: availableIncome)
+        var (requestedEmergency, requestedSavings) = allocation.routableSplitAmounts(
+            availableIncome: availableIncome,
+            accounts: accounts
+        )
         let requestedTotal = requestedEmergency + requestedSavings
         guard requestedTotal > 0 else { return (allocations, totalAllocated) }
 

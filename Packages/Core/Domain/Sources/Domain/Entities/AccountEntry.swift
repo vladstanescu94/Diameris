@@ -149,14 +149,14 @@ extension AccountEntry {
 
 extension Array where Element == AccountEntry {
     /// The account that fills first with savings.
-    var emergencyAccount: AccountEntry? {
+    public var emergencyAccount: AccountEntry? {
         first { $0.accountType == .emergency }
     }
 
     /// The account that receives savings (and "Primary Savings" remaining money): the flagged
     /// primary savings account, else the first savings-type account. Never the emergency account,
     /// so a plan cannot allocate to the same account twice.
-    var savingsDestination: AccountEntry? {
+    public var savingsDestination: AccountEntry? {
         first { $0.isPrimarySavings && $0.accountType != .emergency }
             ?? first { $0.accountType == .savings }
     }

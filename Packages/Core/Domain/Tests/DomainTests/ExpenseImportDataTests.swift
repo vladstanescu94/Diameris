@@ -20,7 +20,7 @@ struct ExpenseImportDataTests {
       ],
       "expenses": [
         { "name": "RCA", "amount": 1200, "frequency": "annual", "icon": "car.fill",
-          "categoryId": "D1A00001-0000-0000-0000-000000000001", "isEnabled": true },
+          "categoryId": "D1A00001-0000-0000-0000-000000000001", "isEnabled": true, "dueMonth": 3 },
         { "name": "Gym", "amount": 150, "frequency": "monthly", "icon": "heart.fill",
           "categoryId": "not-a-uuid", "isEnabled": false }
       ]
@@ -35,6 +35,13 @@ struct ExpenseImportDataTests {
         #expect(entries.first?.category() == .autoTransport)
         #expect(entries.last?.categoryId == nil)
         #expect(entries.map(\.isEnabled) == [true, false])
+    }
+
+    @Test func `Due month imports when present and stays unknown in files without it`() throws {
+        let data = try ExpenseImportData.parse(from: Self.json)
+        let entries = data.expenses.map { $0.toExpenseEntry() }
+
+        #expect(entries.map(\.dueMonth) == [3, nil])
     }
 
     @Test func `Unknown account types import as other, never as a second primary`() throws {

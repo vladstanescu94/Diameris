@@ -63,4 +63,20 @@ struct ExpenseEntryTests {
         expense.categoryId = UUID()
         #expect(expense.category() == nil)
     }
+
+    @Test(arguments: zip([1, 12, 0, 13, -1], [Int?(1), 12, nil, nil, nil]))
+    func `Due month keeps calendar months and treats anything else as unknown`(month: Int, stored: Int?) {
+        let expense = ExpenseEntry(name: "RCA", amount: 1200, frequency: .annual, icon: "car.fill", dueMonth: month)
+
+        #expect(expense.dueMonth == stored)
+    }
+
+    @Test func `Only annual expenses report a due month`() {
+        var expense = ExpenseEntry(name: "RCA", amount: 1200, frequency: .annual, icon: "car.fill", dueMonth: 3)
+        #expect(expense.annualDueMonth == 3)
+
+        expense.frequency = .monthly
+        #expect(expense.annualDueMonth == nil)
+        #expect(expense.dueMonth == 3, "Switching back to annual should not lose the month")
+    }
 }

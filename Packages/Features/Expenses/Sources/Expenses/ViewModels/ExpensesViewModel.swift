@@ -27,6 +27,8 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
     public var linkedAccountId: UUID?
     public var isEnabled: Bool
     public var notes: String?
+    /// 1–12; only meaningful for annual expenses (see `ExpenseEntry.dueMonth`).
+    public var dueMonth: Int?
 
     public init(
         id: UUID = UUID(),
@@ -37,7 +39,8 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
         categoryId: UUID? = nil,
         linkedAccountId: UUID? = nil,
         isEnabled: Bool = true,
-        notes: String? = nil
+        notes: String? = nil,
+        dueMonth: Int? = nil
     ) {
         self.id = id
         self.name = name
@@ -48,6 +51,7 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
         self.linkedAccountId = linkedAccountId
         self.isEnabled = isEnabled
         self.notes = notes
+        self.dueMonth = dueMonth
     }
 
     public init(id: UUID, input: ExpenseInput) {
@@ -60,7 +64,8 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
             categoryId: input.categoryId,
             linkedAccountId: input.linkedAccountId,
             isEnabled: input.isEnabled,
-            notes: input.notes
+            notes: input.notes,
+            dueMonth: input.dueMonth
         )
     }
 
@@ -74,6 +79,7 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
         self.linkedAccountId = entry.linkedAccountId
         self.isEnabled = entry.isEnabled
         self.notes = entry.notes
+        self.dueMonth = entry.dueMonth
     }
 
     public func toExpenseEntry() -> ExpenseEntry {
@@ -86,12 +92,18 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
             categoryId: categoryId,
             linkedAccountId: linkedAccountId,
             isEnabled: isEnabled,
-            notes: notes
+            notes: notes,
+            dueMonth: dueMonth
         )
     }
 
     public var monthlyAmount: Decimal {
         toExpenseEntry().monthlyAmount
+    }
+
+    /// The due month to show; nil for monthly expenses or when unknown.
+    public var annualDueMonth: Int? {
+        toExpenseEntry().annualDueMonth
     }
 
     public var annualAmount: Decimal {
@@ -113,6 +125,8 @@ public struct ExpenseInput: Sendable {
     public var linkedAccountId: UUID?
     public var isEnabled: Bool
     public var notes: String?
+    /// 1–12; only meaningful for annual expenses (see `ExpenseEntry.dueMonth`).
+    public var dueMonth: Int?
 
     public init(
         id: UUID? = nil,
@@ -123,7 +137,8 @@ public struct ExpenseInput: Sendable {
         categoryId: UUID? = nil,
         linkedAccountId: UUID? = nil,
         isEnabled: Bool = true,
-        notes: String? = nil
+        notes: String? = nil,
+        dueMonth: Int? = nil
     ) {
         self.id = id
         self.name = name
@@ -134,6 +149,7 @@ public struct ExpenseInput: Sendable {
         self.linkedAccountId = linkedAccountId
         self.isEnabled = isEnabled
         self.notes = notes
+        self.dueMonth = dueMonth
     }
 
     public init(from item: ExpenseDisplayItem) {
@@ -146,6 +162,7 @@ public struct ExpenseInput: Sendable {
         self.linkedAccountId = item.linkedAccountId
         self.isEnabled = item.isEnabled
         self.notes = item.notes
+        self.dueMonth = item.dueMonth
     }
 
     public var validationError: ExpenseEntry.ValidationError? {
@@ -212,6 +229,9 @@ public final class ExpensesViewModel {
     @ObservationIgnored private var pendingCategoryIds: Set<UUID> = []
 
     public var currency: Currency = .usd
+
+    /// Monthly income the expense load is measured against; 0 means none recorded (no warning).
+    public var monthlyIncome: Decimal = 0
 
     public var accounts: [ExpenseAccount] = []
 
@@ -293,6 +313,11 @@ public final class ExpensesViewModel {
 
     public var displayTotal: Decimal {
         selectedFrequencyView == .monthly ? totalMonthlyExpenses : totalAnnualExpenses
+    }
+
+    /// All enabled expenses against income, whatever the search or frequency view shows.
+    public var expenseLoad: ExpenseLoad {
+        ExpenseLoad(monthlyExpenses: totalMonthlyExpenses, monthlyIncome: monthlyIncome)
     }
 
     /// Uncategorized comes last and also holds expenses whose category no longer exists.

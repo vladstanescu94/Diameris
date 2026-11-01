@@ -65,12 +65,16 @@ public struct AddExpenseSheet: View {
                     }
                 }
 
-                if input.frequency == .annual && input.amount > 0 {
+                if input.frequency == .annual {
                     Section {
-                        LabeledContent(
-                            "Monthly Equivalent".localized,
-                            value: AmountFormatter.formatForDisplay(input.monthlyAmount, currency: viewModel.currency.rawValue)
-                        )
+                        DueMonthPicker(selection: $input.dueMonth)
+
+                        if input.amount > 0 {
+                            LabeledContent(
+                                "Monthly Equivalent".localized,
+                                value: AmountFormatter.formatForDisplay(input.monthlyAmount, currency: viewModel.currency.rawValue)
+                            )
+                        }
                     }
                 }
 

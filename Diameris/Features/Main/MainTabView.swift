@@ -136,6 +136,7 @@ struct MainTabView: View {
         guard let profile = userProfile else { return }
 
         expensesViewModel.currency = Currency(rawValue: profile.currencyCode) ?? .ron
+        expensesViewModel.monthlyIncome = incomes.first?.monthlyAmount ?? 0
 
         expensesViewModel.applyStoredCategories(customCategories.map { $0.toCategory() })
 
@@ -149,7 +150,8 @@ struct MainTabView: View {
                 categoryId: expense.categoryId,
                 linkedAccountId: expense.linkedAccountId,
                 isEnabled: expense.isEnabled,
-                notes: expense.notes
+                notes: expense.notes,
+                dueMonth: expense.dueMonth
             )
         }
 
@@ -244,7 +246,8 @@ private extension ExpenseInput {
             categoryId: categoryId,
             linkedAccountId: linkedAccountId,
             isEnabled: isEnabled,
-            notes: notes
+            notes: notes,
+            dueMonth: dueMonth
         )
     }
 }

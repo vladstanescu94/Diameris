@@ -231,6 +231,33 @@ struct TransferCalculatorTests {
         #expect(plan.savingsAllocation?.amount == 500)
     }
 
+    @Test func `Split amount for an emergency account that no longer exists does not shrink savings`() {
+        let formerEmergency = AccountEntry(name: "Rainy Day", accountType: .other)
+        let plan = Fixture.plan(
+            income: 3000,
+            allocation: Fixture.split(emergency: 2000, savings: 2000),
+            accounts: [.primary(), .savings(), formerEmergency]
+        )
+
+        #expect(plan.savingsAllocation?.amount == 2000, "The hidden emergency share scaled savings to 1500")
+        #expect(plan.emergencyAllocation == nil)
+        #expect(plan.remainingMoney == 1000)
+        #expect(plan.sumOfParts == 3000)
+    }
+
+    @Test func `Split amount for a missing savings account does not shrink the emergency share`() {
+        let plan = Fixture.plan(
+            income: 3000,
+            allocation: Fixture.split(emergency: 2000, savings: 2000),
+            accounts: [.primary(), .emergency(multiplier: 3)]
+        )
+
+        #expect(plan.emergencyAllocation?.amount == 2000)
+        #expect(plan.savingsAllocation == nil)
+        #expect(plan.remainingMoney == 1000)
+        #expect(plan.sumOfParts == 3000)
+    }
+
     // MARK: - Expenses
 
     @Test func `Expenses exceeding income report the shortfall instead of negative savings`() {

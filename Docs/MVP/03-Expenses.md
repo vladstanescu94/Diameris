@@ -34,6 +34,7 @@ Expense tracking is the core feature of Diameris. Users define recurring expense
 | `categoryID` | UUID? | No | Link to category (optional) |
 | `isEnabled` | Bool | Yes | Whether included in calculations |
 | `notes` | String? | No | Optional user notes |
+| `dueMonth` | Int? | No | Month an annual expense is paid in (1 = January … 12 = December); nil = unknown |
 | `createdAt` | Date | Yes | When added |
 | `updatedAt` | Date | Yes | Last modification |
 
@@ -196,6 +197,8 @@ Based on the source script, these are typical expense patterns:
 - Presented as sheet (Liquid Glass background)
 - Category picker with icons
 - Frequency toggle (default: monthly)
+- **Due Month** picker (Not Set / January … December, localized month names) shown only when the
+  frequency is Annual, next to the monthly equivalent
 - Optional notes field
 - Foundation Models: Suggest category based on expense name
 
@@ -236,6 +239,42 @@ Based on the source script, these are typical expense patterns:
 │                                     │
 └─────────────────────────────────────┘
 ```
+
+### Due Month (annual expenses)
+
+As built (2026-11): `ExpenseEntry.dueMonth: Int?` (Domain), `Expense.dueMonth: Int?` (Persistence,
+optional stored property, so existing stores migrate with nil; `ExpenseMigrationTests` opens a
+store written without it), mapped through `ExpenseDisplayItem` / `ExpenseInput` and the dev-tools
+JSON import (`ExpenseImportData.ExpenseData.dueMonth`, optional).
+
+- Values outside 1–12 are stored as nil (`ExpenseEntry.sanitizedDueMonth`).
+- The month is **kept** when an expense is switched to Monthly, so switching back doesn't lose it.
+  Consumers should read `annualDueMonth`, which is nil for monthly expenses.
+- Annual rows show "Due in March" (ro "Se plătește în martie") under the name.
+- Month names come from `Utilities.MonthNames` (`standalone` for pickers, `inSentence` inside text),
+  which follow the user's locale. A future bill calendar should reuse both.
+
+### Expense Load Warning
+
+The user asked for "a warning on the expenses tab when my expenses are too close to my income".
+Domain's `ExpenseLoad` divides the monthly equivalent of **enabled** expenses (annual / 12) by the
+monthly income. The levels are:
+
+| Level | Expenses ÷ income | Banner |
+|-------|-------------------|--------|
+| comfortable | < 70% (`ExpenseLoad.tightThreshold`) | none |
+| tight | ≥ 70% | caution: "Expenses use 74% of your income, leaving 2.600 RON a month for savings and spending." |
+| high | ≥ 85% (`highThreshold`), up to and including 100% | caution: "Expenses use 89% of your income. Only 1.100 RON a month is left for savings and spending." |
+| over | > 100% (`overThreshold`) | critical: "Expenses are 109% of your income, 900 RON a month more than you earn." |
+
+- No income recorded (0 or less) → `level == nil`, no banner.
+- The banner (`ExpenseLoadBanner` → SharedUI `WarningBanner`) sits under the total and can't be
+  dismissed. It ignores search and the Monthly/Annual toggle: it always measures every enabled
+  expense per month.
+- It is a tinted surface, not glass (glass is for controls). The message is `.primary` text; the
+  icon uses `DiamerisColors.warningForeground` / `negativeForeground` (adaptive, ≥ 4.5:1). It is a
+  single VoiceOver element that reads the message.
+- Income comes from `MainTabView.loadExpensesData()` (`incomes.first?.monthlyAmount`).
 
 ---
 

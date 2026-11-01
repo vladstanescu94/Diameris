@@ -72,7 +72,25 @@ struct SavingsAllocationEntryTests {
 
         #expect(allocation.resolvedSplitEmergencyAmount(availableIncome: 4321) == Decimal(string: "302.47"))
         #expect(allocation.resolvedSplitSavingsAmount(availableIncome: 4321) == 0)
-        #expect(allocation.splitTotal(availableIncome: 4321) == Decimal(string: "302.47"))
+        #expect(
+            allocation.splitTotal(availableIncome: 4321, accounts: [.primary(), .emergency(), .savings()])
+                == Decimal(string: "302.47")
+        )
+    }
+
+    @Test(arguments: [
+        ([.primary(), .emergency(), .savings()], 800),
+        ([.primary(), .emergency()], 500),
+        ([.primary(), .savings(isPrimarySavings: false)], 300),
+        ([.primary(), AccountEntry(name: "Former emergency", accountType: .other)], 0)
+    ] as [([AccountEntry], Decimal)])
+    func `Split total counts only shares that have an account to receive them`(
+        accounts: [AccountEntry],
+        total: Decimal
+    ) {
+        let allocation = Fixture.split(emergency: 500, savings: 300)
+
+        #expect(allocation.splitTotal(availableIncome: 10_000, accounts: accounts) == total)
     }
 
     @Test(arguments: [

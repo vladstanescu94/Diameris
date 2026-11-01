@@ -31,3 +31,23 @@ public enum DateFormatters {
         return formatter
     }()
 }
+
+// MARK: - Month Names
+
+/// Localized calendar month names for month numbers (1 = January … 12 = December), e.g. an annual
+/// expense's due month. Names follow the user's locale ("March", ro "martie").
+public enum MonthNames {
+    /// The name on its own, e.g. a picker row.
+    public static func standalone(_ month: Int, calendar: Calendar = .current) -> String? {
+        name(of: month, in: calendar.standaloneMonthSymbols)
+    }
+
+    /// The name as it reads inside a sentence ("Due in March", ro "Scadent în martie").
+    public static func inSentence(_ month: Int, calendar: Calendar = .current) -> String? {
+        name(of: month, in: calendar.monthSymbols)
+    }
+
+    private static func name(of month: Int, in symbols: [String]) -> String? {
+        symbols.indices.contains(month - 1) ? symbols[month - 1] : nil
+    }
+}

@@ -18,7 +18,14 @@
       }
     },
     "(%@)" : {
-
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "(%@)"
+          }
+        }
+      }
     },
     "Account" : {
       "extractionState" : "stale",
@@ -350,6 +357,28 @@
         }
       }
     },
+    "Due Month" : {
+      "comment" : "Picker label: the month an annual expense is paid in",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Luna plății"
+          }
+        }
+      }
+    },
+    "Due in %@" : {
+      "comment" : "Under an annual expense's name: the month it is paid, e.g. Due in March",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Se plătește în %@"
+          }
+        }
+      }
+    },
     "Edit" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -423,6 +452,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cheltuieli"
+          }
+        }
+      }
+    },
+    "Expenses are %@ of your income, %@ a month more than you earn." : {
+      "comment" : "Expenses tab warning above 100% of income. First: percent of income; second: monthly shortfall.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expenses are %1$@ of your income, %2$@ a month more than you earn."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Cheltuielile reprezintă %1$@ din venitul tău, cu %2$@ pe lună mai mult decât câștigi."
+          }
+        }
+      }
+    },
+    "Expenses use %@ of your income, leaving %@ a month for savings and spending." : {
+      "comment" : "Expenses tab warning at 70–85% of income. First: percent of income; second: money left per month.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expenses use %1$@ of your income, leaving %2$@ a month for savings and spending."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Cheltuielile folosesc %1$@ din venitul tău, lăsând %2$@ pe lună pentru economii și bani personali."
+          }
+        }
+      }
+    },
+    "Expenses use %@ of your income. Only %@ a month is left for savings and spending." : {
+      "comment" : "Expenses tab warning at 85–100% of income. First: percent of income; second: money left per month.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expenses use %1$@ of your income. Only %2$@ a month is left for savings and spending."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Cheltuielile folosesc %1$@ din venitul tău. Pentru economii și bani personali rămân doar %2$@ pe lună."
           }
         }
       }
@@ -566,6 +646,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niciunul"
+          }
+        }
+      }
+    },
+    "Not Set" : {
+      "comment" : "Due month picker option: the month is unknown",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nestabilită"
           }
         }
       }

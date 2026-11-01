@@ -39,6 +39,40 @@ struct ExpensesViewModelTests {
         #expect(auto.enabledCount == 2)
     }
 
+    // MARK: - Expense Load
+
+    @Test func `Load measures every enabled expense against income, whatever the search shows`() {
+        let viewModel = makeViewModel()
+        viewModel.monthlyIncome = 560
+        viewModel.searchText = "Gas"
+        viewModel.selectedFrequencyView = .annual
+
+        #expect(viewModel.expenseLoad.monthlyExpenses == 500, "Gas 300 + Insurance 2400/12; disabled Gym left out")
+        #expect(viewModel.expenseLoad.level == .high)
+    }
+
+    @Test func `No recorded income means no load warning`() {
+        let viewModel = makeViewModel()
+
+        #expect(viewModel.expenseLoad.level == nil)
+        #expect(ExpenseLoadBanner.message(for: viewModel.expenseLoad, currencyCode: "RON") == nil)
+    }
+
+    @Test(arguments: [
+        (Decimal(1000), false),
+        (Decimal(700), true),
+        (Decimal(500), true),
+        (Decimal(400), true)
+    ])
+    func `The banner speaks only when expenses reach 70 percent of income`(income: Decimal, warns: Bool) {
+        let viewModel = makeViewModel()
+        viewModel.monthlyIncome = income
+
+        let message = ExpenseLoadBanner.message(for: viewModel.expenseLoad, currencyCode: "RON")
+
+        #expect((message != nil) == warns)
+    }
+
     // MARK: - CRUD via Callbacks
 
     @Test func `Adding an expense updates totals and persists it under the same ID`() async throws {
@@ -70,6 +104,33 @@ struct ExpensesViewModelTests {
         #expect(recorder.updated.map(\.id) == [insurance.id])
         #expect(viewModel.expenses.count == 3)
         #expect(viewModel.totalMonthlyExpenses == 2700, "300 + 2400 now billed monthly")
+    }
+
+    @Test func `An annual expense's due month is saved and shown only while it is annual`() async throws {
+        let viewModel = makeViewModel()
+        let recorder = CallbackRecorder(viewModel)
+        let insurance = try #require(viewModel.expenses.first { $0.name == "Insurance" })
+
+        var input = ExpenseInput(from: insurance)
+        input.dueMonth = 3
+        await viewModel.saveExpense(input)
+
+        #expect(recorder.updated.first?.dueMonth == 3)
+        let saved = try #require(viewModel.expenses.first { $0.id == insurance.id })
+        #expect(saved.annualDueMonth == 3)
+
+        var monthly = ExpenseInput(from: saved)
+        monthly.frequency = .monthly
+        await viewModel.saveExpense(monthly)
+        #expect(viewModel.expenses.first { $0.id == insurance.id }?.annualDueMonth == nil)
+    }
+
+    @Test func `Display items keep the due month through Domain entries`() {
+        let item = ExpenseDisplayItem(name: "RCA", amount: 1200, frequency: .annual, icon: "car.fill", dueMonth: 11)
+
+        #expect(item.toExpenseEntry().dueMonth == 11)
+        #expect(ExpenseDisplayItem(from: item.toExpenseEntry()) == item)
+        #expect(ExpenseInput(from: item).dueMonth == 11)
     }
 
     @Test func `Deleting an expense updates totals and persists the deletion`() async throws {

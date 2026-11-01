@@ -114,9 +114,23 @@ public struct SavingsAllocationEntry: Identifiable, Sendable {
         return (amount * rate).roundedToCents
     }
 
-    public func splitTotal(availableIncome: Decimal) -> Decimal {
-        resolvedSplitEmergencyAmount(availableIncome: availableIncome) +
-        resolvedSplitSavingsAmount(availableIncome: availableIncome)
+    /// The split amounts the plan can actually route to `accounts`. A share with no account to
+    /// receive it (no emergency account; no savings destination) counts as 0, so a stored amount
+    /// the user can no longer see neither inflates the total nor scales the other share down.
+    public func routableSplitAmounts(
+        availableIncome: Decimal,
+        accounts: [AccountEntry]
+    ) -> (emergency: Decimal, savings: Decimal) {
+        (
+            emergency: accounts.emergencyAccount == nil ? 0 : resolvedSplitEmergencyAmount(availableIncome: availableIncome),
+            savings: accounts.savingsDestination == nil ? 0 : resolvedSplitSavingsAmount(availableIncome: availableIncome)
+        )
+    }
+
+    /// Monthly total the split asks for, counting only shares that have an account to receive them.
+    public func splitTotal(availableIncome: Decimal, accounts: [AccountEntry]) -> Decimal {
+        let amounts = routableSplitAmounts(availableIncome: availableIncome, accounts: accounts)
+        return amounts.emergency + amounts.savings
     }
 
     /// Whether boost may be switched on: it must be applicable, and the boosted rate must not

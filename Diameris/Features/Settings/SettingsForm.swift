@@ -73,8 +73,7 @@ struct SettingsForm: View {
                     allocation: $allocation,
                     availableIncome: availableIncome,
                     currencyCode: currency.rawValue,
-                    hasEmergencyAccount: accounts.contains { $0.accountType == .emergency },
-                    hasSavingsAccount: accounts.contains { $0.accountType == .savings || $0.isPrimarySavings }
+                    accounts: accountEntries
                 )
 
                 Section {

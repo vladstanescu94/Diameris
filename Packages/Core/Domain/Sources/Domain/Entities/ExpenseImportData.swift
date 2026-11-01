@@ -73,6 +73,8 @@ extension ExpenseImportData {
         public let icon: String
         public let categoryId: String?
         public let isEnabled: Bool
+        /// 1–12 for annual expenses; optional, so older export files still decode.
+        public let dueMonth: Int?
 
         public init(
             name: String,
@@ -80,7 +82,8 @@ extension ExpenseImportData {
             frequency: String,
             icon: String,
             categoryId: String?,
-            isEnabled: Bool
+            isEnabled: Bool,
+            dueMonth: Int? = nil
         ) {
             self.name = name
             self.amount = amount
@@ -88,6 +91,7 @@ extension ExpenseImportData {
             self.icon = icon
             self.categoryId = categoryId
             self.isEnabled = isEnabled
+            self.dueMonth = dueMonth
         }
 
         public func toExpenseEntry() -> ExpenseEntry {
@@ -100,7 +104,8 @@ extension ExpenseImportData {
                 frequency: freq,
                 icon: icon,
                 categoryId: catId,
-                isEnabled: isEnabled
+                isEnabled: isEnabled,
+                dueMonth: dueMonth
             )
         }
     }

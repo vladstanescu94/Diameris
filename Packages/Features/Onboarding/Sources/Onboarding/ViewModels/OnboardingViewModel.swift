@@ -140,11 +140,13 @@ public final class OnboardingViewModel {
     }
 
     public var emergencyAccount: AccountEntry? {
-        accounts.first { $0.accountType == .emergency }
+        accounts.emergencyAccount
     }
 
+    /// The account the plan sends savings to (Domain's rule, including its fallback to the first
+    /// savings account), so the Savings step promises exactly what the plan allocates.
     public var primarySavingsAccount: AccountEntry? {
-        accounts.first { $0.isPrimarySavings }
+        accounts.savingsDestination
     }
 
     public var personalAccount: AccountEntry? {
@@ -306,14 +308,20 @@ public final class OnboardingViewModel {
         case .emergency:
             account.emergencyMultiplier = AccountEntry.emergency().emergencyMultiplier
         case .savings:
-            account.isPrimarySavings = !hasPrimarySavingsAccount
+            account.isPrimarySavings = !hasFlaggedPrimarySavings
         default:
             break
         }
     }
 
+    /// The stored flag, as opposed to the resolved destination: flag upkeep must see a missing
+    /// flag even when Domain would fall back to an unflagged savings account.
+    private var hasFlaggedPrimarySavings: Bool {
+        accounts.contains { $0.isPrimarySavings }
+    }
+
     private func promoteFallbackPrimarySavings() {
-        guard !hasPrimarySavingsAccount,
+        guard !hasFlaggedPrimarySavings,
               let index = accounts.firstIndex(where: { $0.accountType == .savings }) else { return }
         accounts[index].isPrimarySavings = true
     }

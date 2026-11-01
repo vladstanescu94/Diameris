@@ -242,6 +242,12 @@ enforces this for both appearances; update the test's expectations, not the rule
 | Neutral | System grays | Labels, dividers, backgrounds |
 | Warning | `.orange` | Alerts, approaching limits |
 
+`.red` / `.orange` (`DiamerisColors.negative` / `.warning`) are too light for text on light
+backgrounds (system red is 3.6:1 on white). For text and status icons use the adaptive
+`DiamerisColors.negativeForeground` (#B91C1C / #F87171) and `warningForeground` (#C2410C / #FB923C),
+both ≥ 4.5:1 and covered by `ColorTests`. For an in-content notice use SharedUI's `WarningBanner`
+(`.caution` / `.critical`): a tinted surface with `.primary` text, not glass.
+
 ### Light & Dark Mode
 
 Define colors in Asset Catalog with both appearances:

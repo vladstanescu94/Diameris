@@ -2,9 +2,9 @@ import SwiftUI
 import DesignSystem
 import Persistence
 
-/// Payday day and the payday reminder. Permission is asked only when the reminder is turned
-/// on; if the user refuses (now or earlier), the toggle turns back off and an alert explains
-/// how to allow notifications. Saved with the rest of Settings.
+/// The estimated payday (the Nth working day of the month) and its reminder. Permission is asked
+/// only when the reminder is turned on; if the user refuses (now or earlier), the toggle turns
+/// back off and an alert explains how to allow notifications. Saved with the rest of Settings.
 struct SettingsPaydaySection: View {
     @Binding var payday: PaydaySettings
 
@@ -16,17 +16,17 @@ struct SettingsPaydaySection: View {
 
     var body: some View {
         Section {
-            Picker(String(localized: "Day of the Month", comment: "Settings picker label in the Payday section: the day the salary arrives"), selection: $payday.day) {
-                Text(String(localized: "Not set", comment: "Payday picker option when no payday is chosen"))
-                    .tag(Int?.none)
-                ForEach(PaydaySchedule.validDays, id: \.self) { day in
-                    Text(String(localized: "Day \(day)", comment: "Payday picker option; the day of the month"))
-                        .tag(Int?.some(day))
-                }
-            }
-            .pickerStyle(.menu)
+            Toggle(
+                String(localized: "Estimate My Payday", comment: "Settings toggle that turns the estimated payday on"),
+                isOn: $payday.isSet
+            )
+            .tint(DiamerisColors.accentPrimary)
 
-            if payday.day != nil {
+            if payday.isSet {
+                Stepper(value: $payday.workingDayOrDefault, in: PaydaySchedule.workingDays) {
+                    Text(Self.workingDayLabel(payday.workingDayOrDefault))
+                }
+
                 Toggle(
                     String(localized: "Remind Me on Payday", comment: "Settings toggle for the payday notification"),
                     isOn: $payday.reminderEnabled
@@ -37,11 +37,6 @@ struct SettingsPaydaySection: View {
             Text(String(localized: "Payday", comment: "Settings section header: the day of the month the salary arrives"))
         } footer: {
             Text(footer)
-        }
-        .onChange(of: payday.day) { _, day in
-            if day == nil {
-                payday.reminderEnabled = false
-            }
         }
         .onChange(of: payday.reminderEnabled) { _, isEnabled in
             guard isEnabled else { return }
@@ -69,25 +64,51 @@ struct SettingsPaydaySection: View {
     }
 
     private var footer: String {
-        if payday.reminderEnabled && isDeniedInSystemSettings {
+        guard let schedule = payday.schedule else {
             return String(
-                localized: "Notifications for Diameris are turned off in the Settings app, so no reminder will appear.",
-                comment: "Payday footer when the reminder is on but notifications are not allowed"
+                localized: "Diameris estimates payday as a working day of the month and uses it to estimate how much you can spend each day.",
+                comment: "Payday footer when no payday is set"
             )
         }
-        if payday.reminderEnabled {
+        let next = schedule.nextPayday(onOrAfter: .now)
+            .formatted(.dateTime.weekday(.abbreviated).day().month(.wide))
+        var lines = [String(
+            localized: "Next estimated payday: \(next). Weekends and Romanian public holidays are skipped, and pay can still come a day early or late.",
+            comment: "Payday footer; the argument is a short date like Fri, 6 Nov"
+        )]
+
+        if payday.reminderEnabled && isDeniedInSystemSettings {
+            lines.append(String(
+                localized: "Notifications for Diameris are turned off in the Settings app, so no reminder will appear.",
+                comment: "Payday footer when the reminder is on but notifications are not allowed"
+            ))
+        } else if payday.reminderEnabled {
             let time = Calendar.current
                 .date(bySettingHour: PaydayReminders.reminderHour, minute: 0, second: 0, of: .now)?
                 .formatted(date: .omitted, time: .shortened) ?? ""
-            return String(
-                localized: "You'll get a reminder at \(time) on payday to plan the month's transfers.",
-                comment: "Payday footer when the reminder is on; the time of day"
-            )
+            lines.append(String(
+                localized: "You'll get a reminder at \(time) on the estimated payday, unless the month is already planned.",
+                comment: "Payday footer when the reminder is on; the argument is a time of day"
+            ))
         }
-        return String(
-            localized: "Used to estimate how much you can spend each day. In shorter months, payday is the last day of the month.",
-            comment: "Payday footer explaining what the payday is used for"
-        )
+        return lines.joined(separator: "\n\n")
+    }
+
+    /// One full sentence per value: Foundation's Romanian ordinal is "5a", but written Romanian
+    /// needs "a 5-a" (and "prima" for 1), which only translators can supply.
+    private static func workingDayLabel(_ workingDay: Int) -> String {
+        switch workingDay {
+        case 1: String(localized: "Payday: 1st working day of the month", comment: "Settings stepper value")
+        case 2: String(localized: "Payday: 2nd working day of the month", comment: "Settings stepper value")
+        case 3: String(localized: "Payday: 3rd working day of the month", comment: "Settings stepper value")
+        case 4: String(localized: "Payday: 4th working day of the month", comment: "Settings stepper value")
+        case 5: String(localized: "Payday: 5th working day of the month", comment: "Settings stepper value")
+        case 6: String(localized: "Payday: 6th working day of the month", comment: "Settings stepper value")
+        case 7: String(localized: "Payday: 7th working day of the month", comment: "Settings stepper value")
+        case 8: String(localized: "Payday: 8th working day of the month", comment: "Settings stepper value")
+        case 9: String(localized: "Payday: 9th working day of the month", comment: "Settings stepper value")
+        default: String(localized: "Payday: 10th working day of the month", comment: "Settings stepper value")
+        }
     }
 
     private func confirmPermission() async {

@@ -2,81 +2,146 @@ import Foundation
 
 /// The user's payday settings as stored on the profile.
 public struct PaydaySettings: Equatable, Sendable {
-    /// 1–31; nil when the user hasn't set a payday.
-    public var day: Int?
+    /// Payday is the Nth working day of the month (1–10); nil when the user hasn't set it.
+    public var workingDay: Int?
     public var reminderEnabled: Bool
 
-    public init(day: Int? = nil, reminderEnabled: Bool = false) {
-        self.day = PaydaySchedule.sanitizedDay(day)
+    public init(workingDay: Int? = nil, reminderEnabled: Bool = false) {
+        self.workingDay = PaydaySchedule.sanitizedWorkingDay(workingDay)
         self.reminderEnabled = reminderEnabled
     }
 
+    /// Turning it on starts at `PaydaySchedule.defaultWorkingDay`; turning it off also turns the
+    /// reminder off.
+    public var isSet: Bool {
+        get { workingDay != nil }
+        set {
+            if newValue {
+                workingDay = workingDay ?? PaydaySchedule.defaultWorkingDay
+            } else {
+                workingDay = nil
+                reminderEnabled = false
+            }
+        }
+    }
+
+    /// The working day, or the default while none is set; writes are clamped to 1–10.
+    public var workingDayOrDefault: Int {
+        get { workingDay ?? PaydaySchedule.defaultWorkingDay }
+        set { workingDay = min(max(newValue, PaydaySchedule.workingDays.lowerBound), PaydaySchedule.workingDays.upperBound) }
+    }
+
     public var schedule: PaydaySchedule? {
-        PaydaySchedule(day: day)
+        PaydaySchedule(workingDay: workingDay)
     }
 }
 
-/// Payday as a day of the month. A day the month doesn't have is clamped to its last day
-/// (31 → 30 November, 28 or 29 February), because salaries are paid in every month.
-/// Every date returned is the start of a day in `calendar`.
-public struct PaydaySchedule: Equatable, Sendable {
-    public static let validDays = 1...31
+/// An estimated payday: the Nth working day of the month, where working days are Monday to
+/// Friday minus public holidays. It's an estimate (pay can land a day early or late), so every
+/// caller treats it as "probably". Dates returned are the start of a day in `calendar`.
+public struct PaydaySchedule: Sendable {
+    public static let workingDays = 1...10
+    public static let defaultWorkingDay = 5
 
-    public let day: Int
+    public let workingDay: Int
+    public let holidays: PublicHolidays
     public let calendar: Calendar
 
-    /// Nil when `day` is nil or outside 1–31.
-    public init?(day: Int?, calendar: Calendar = .current) {
-        guard let day = Self.sanitizedDay(day) else { return nil }
-        self.day = day
+    /// Nil when `workingDay` is nil or outside 1–10.
+    public init?(workingDay: Int?, holidays: PublicHolidays = .romania, calendar: Calendar = .current) {
+        guard let workingDay = Self.sanitizedWorkingDay(workingDay) else { return nil }
+        self.workingDay = workingDay
+        self.holidays = holidays
         self.calendar = calendar
     }
 
-    /// `day` when it is a valid day of the month, otherwise nil.
-    public static func sanitizedDay(_ day: Int?) -> Int? {
-        guard let day, validDays.contains(day) else { return nil }
+    public static func sanitizedWorkingDay(_ day: Int?) -> Int? {
+        guard let day, workingDays.contains(day) else { return nil }
         return day
     }
 
-    /// Payday in the month containing `date`.
+    // MARK: - Working days
+
+    public func isWorkingDay(_ date: Date) -> Bool {
+        isWorkingDay(date, holidays: holidays.days(in: calendar.component(.year, from: date)))
+    }
+
+    private func isWorkingDay(_ date: Date, holidays: Set<CalendarDay>) -> Bool {
+        !calendar.isDateInWeekend(date) && !holidays.contains(CalendarDay(date, calendar: calendar))
+    }
+
+    /// The estimated payday in the month containing `date`. Every month has at least 10
+    /// working days, so the fallback (the month's last working day) is only a safety net.
     public func payday(inMonthOf date: Date) -> Date {
         let monthStart = MonthlyHistory.monthStart(of: date, calendar: calendar)
-        let daysInMonth = calendar.range(of: .day, in: .month, for: monthStart)?.count ?? day
-        return calendar.date(byAdding: .day, value: min(day, daysInMonth) - 1, to: monthStart) ?? monthStart
+        let holidayDays = holidays.days(in: calendar.component(.year, from: monthStart))
+        let daysInMonth = calendar.range(of: .day, in: .month, for: monthStart)?.count ?? 0
+
+        var found = 0
+        var lastWorkingDay = monthStart
+        for offset in 0..<daysInMonth {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: monthStart),
+                  isWorkingDay(day, holidays: holidayDays) else { continue }
+            found += 1
+            lastWorkingDay = day
+            if found == workingDay {
+                return day
+            }
+        }
+        return lastWorkingDay
     }
 
-    public func isPayday(_ date: Date) -> Bool {
-        calendar.isDate(payday(inMonthOf: date), inSameDayAs: date)
-    }
-
-    /// The first payday after the day containing `date`; on payday itself, next month's.
-    public func nextPayday(after date: Date) -> Date {
+    /// This month's estimated payday if it is today or later, otherwise next month's.
+    public func nextPayday(onOrAfter date: Date) -> Date {
         let today = calendar.startOfDay(for: date)
         let thisMonth = payday(inMonthOf: today)
-        if thisMonth > today {
-            return thisMonth
-        }
-        return payday(inMonthOf: month(offset: 1, from: today))
+        return thisMonth >= today ? thisMonth : payday(inMonthOf: month(offset: 1, from: today))
     }
 
-    /// Days left before the next payday, counting today: 1 on the day before payday, a whole
-    /// month on payday itself. Never 0, so it is safe to divide by.
-    public func daysLeft(from date: Date) -> Int {
+    // MARK: - Pay cycle
+
+    public enum Status: Equatable, Sendable {
+        /// Money is expected on `Date` (start of day).
+        case upcoming(Date)
+        /// This month's estimated payday is today or past and the month isn't planned yet, so
+        /// the salary has probably arrived.
+        case mayHaveLanded(Date)
+    }
+
+    /// Once the month is planned the salary has arrived, so the next payday is next month's,
+    /// even if this month's estimate is still ahead (pay came early). Until then, this month's
+    /// estimate is the next one, or has probably landed if it's today or past.
+    public func status(on date: Date, monthIsPlanned: Bool) -> Status {
         let today = calendar.startOfDay(for: date)
-        let days = calendar.dateComponents([.day], from: today, to: nextPayday(after: date)).day ?? 1
+        guard !monthIsPlanned else {
+            return .upcoming(payday(inMonthOf: month(offset: 1, from: today)))
+        }
+        let thisMonth = payday(inMonthOf: today)
+        return thisMonth > today ? .upcoming(thisMonth) : .mayHaveLanded(thisMonth)
+    }
+
+    /// Days from today up to (not including) `payday`, today counted. Never 0.
+    public func daysLeft(from date: Date, until payday: Date) -> Int {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: payday).day ?? 1
         return max(1, days)
     }
 
-    /// The next `count` paydays at `hour`:00 that are still ahead of `date`. Today's payday is
-    /// included while its reminder time hasn't passed.
-    public func reminderDates(after date: Date, count: Int, hour: Int) -> [Date] {
+    // MARK: - Reminders
+
+    /// The next `count` estimated paydays at `hour`:00 that are still ahead of `date`, skipping
+    /// months `isPlanned` says were already planned (the salary arrived early).
+    public func reminderDates(
+        after date: Date,
+        count: Int,
+        hour: Int,
+        skippingMonth isPlanned: (Date) -> Bool = { _ in false }
+    ) -> [Date] {
         guard count > 0 else { return [] }
-        // One extra month covers today's payday whose reminder time already passed.
-        return (0...count)
-            .compactMap { offset in
-                let payday = payday(inMonthOf: month(offset: offset, from: date))
-                return calendar.date(bySettingHour: hour, minute: 0, second: 0, of: payday)
-            }
+        // Two extra months cover a skipped month and today's reminder time having passed.
+        return (0...(count + 1))
+            .map { month(offset: $0, from: date) }
+            .filter { !isPlanned($0) }
+            .compactMap { calendar.date(bySettingHour: hour, minute: 0, second: 0, of: payday(inMonthOf: $0)) }
             .filter { $0 > date }
             .prefix(count)
             .map(\.self)

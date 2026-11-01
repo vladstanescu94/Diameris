@@ -21,7 +21,7 @@ Everything in `PersistenceSchema.models`:
 
 | Section | Contents |
 |---|---|
-| `profile` | name, currency, remaining-money destination, `createdAt`, `paydayDay`, `paydayReminderEnabled` |
+| `profile` | name, currency, remaining-money destination, `createdAt`, `paydayWorkingDay`, `paydayReminderEnabled` |
 | `incomes` | id, name, amount, frequency, `isActive`, `createdAt` |
 | `accounts` | id, name, purpose, type, `isPrimary`, `isPrimarySavings`, emergency multiplier and cap, balance, `sortOrder`, `createdAt` |
 | `expenses` | id, name, amount, frequency, icon, `isEnabled`, `linkedAccountId`, `categoryId`, notes, `sortOrder`, `createdAt`, `dueMonth` |
@@ -74,7 +74,7 @@ Fields added after the first format, all decoded with `decodeIfPresent` (older f
 | `Expense.dueMonth` | `Expense.dueMonth` | annual-expense due month |
 | `MonthlyRecord.updatedAt` | `MonthlyRecord.updatedAt` | New Month re-runs |
 | `MonthlyRecord.remainingDestination` | `MonthlyRecord.remainingDestinationRaw` | copied as the raw string, so a value from a newer build isn't dropped |
-| `Profile.paydayDay`, `Profile.paydayReminderEnabled` | `UserProfile.paydayDay`, `.paydayReminderEnabled` | [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md) |
+| `Profile.paydayWorkingDay`, `Profile.paydayReminderEnabled` | `UserProfile.paydayWorkingDay`, `.paydayReminderEnabled` | [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md) |
 
 After an import, Settings reschedules the payday reminders from the restored profile.
 

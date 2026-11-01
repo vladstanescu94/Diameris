@@ -4,8 +4,8 @@ import Testing
 
 struct PaydayScheduleTests {
 
-    private func schedule(_ day: Int) throws -> PaydaySchedule {
-        try #require(PaydaySchedule(day: day, calendar: .bucharest))
+    private func schedule(_ workingDay: Int = 5, holidays: PublicHolidays = .romania) throws -> PaydaySchedule {
+        try #require(PaydaySchedule(workingDay: workingDay, holidays: holidays, calendar: .bucharest))
     }
 
     /// `day` ("yyyy-MM-dd") at `hour`:`minute` in Bucharest.
@@ -13,102 +13,126 @@ struct PaydayScheduleTests {
         try #require(Calendar.bucharest.date(bySettingHour: hour, minute: minute, second: 0, of: try date(day)))
     }
 
-    // MARK: - Valid days
+    // MARK: - Settings
 
-    @Test(arguments: [nil, 0, -3, 32, 100])
-    func `Days outside 1–31 mean no payday`(day: Int?) {
-        #expect(PaydaySchedule(day: day, calendar: .bucharest) == nil)
-        #expect(PaydaySettings(day: day).day == nil)
+    @Test(arguments: [nil, 0, -3, 11, 31])
+    func `Working days outside 1–10 mean no payday`(day: Int?) {
+        #expect(PaydaySchedule(workingDay: day, calendar: .bucharest) == nil)
+        #expect(PaydaySettings(workingDay: day).workingDay == nil)
     }
 
-    @Test(arguments: [1, 15, 31])
-    func `Days 1–31 are kept`(day: Int) {
-        #expect(PaydaySchedule(day: day, calendar: .bucharest)?.day == day)
+    @Test func `Turning the payday on starts at the 5th working day, off also turns the reminder off`() {
+        var settings = PaydaySettings()
+        settings.isSet = true
+        #expect(settings.workingDay == 5)
+
+        settings.reminderEnabled = true
+        settings.isSet = false
+        #expect(settings == PaydaySettings())
     }
 
-    // MARK: - Clamping
+    @Test func `The working day can only be set to 1–10`() {
+        var settings = PaydaySettings(workingDay: 5)
+        settings.workingDayOrDefault = 12
+        #expect(settings.workingDay == 10)
+        settings.workingDayOrDefault = 0
+        #expect(settings.workingDay == 1)
+    }
+
+    // MARK: - Nth working day
 
     @Test(arguments: [
-        ("2026-11-05", "2026-11-30"),
-        ("2027-02-10", "2027-02-28"),
-        ("2028-02-10", "2028-02-29"),
-        ("2026-12-01", "2026-12-31")
+        (5, "2026-01-13", "1, 2, 6 and 7 January are holidays"),
+        (5, "2026-05-08", "1 May is a holiday"),
+        (5, "2026-11-06", "A plain month"),
+        (5, "2026-12-08", "1 December is a holiday"),
+        (5, "2025-11-07", "Starts on a Saturday"),
+        (8, "2026-04-14", "Good Friday (10th) and Easter Monday (13th)"),
+        (1, "2027-01-04", "New Year on Friday, then the weekend"),
+        (10, "2026-02-13", "Tenth working day")
     ])
-    func `Payday 31 falls on the last day of a shorter month`(inMonth: String, expected: String) throws {
-        #expect(try schedule(31).payday(inMonthOf: date(inMonth)) == date(expected))
+    func `Payday is the Nth working day, skipping weekends and holidays`(
+        workingDay: Int, expected: String, reason: String
+    ) throws {
+        let payday = try schedule(workingDay).payday(inMonthOf: date(String(expected.prefix(8)) + "01"))
+        #expect(try payday == date(expected), "\(reason)")
     }
 
-    @Test func `Payday 30 falls on 28 February`() throws {
-        #expect(try schedule(30).payday(inMonthOf: date("2027-02-01")) == date("2027-02-28"))
+    @Test func `Without holidays the 5th working day of January 2026 is the 7th`() throws {
+        #expect(try schedule(holidays: .none).payday(inMonthOf: date("2026-01-01")) == date("2026-01-07"))
     }
 
-    // MARK: - Next payday and days left
+    @Test func `Weekends and holidays aren't working days`() throws {
+        let schedule = try schedule()
+        #expect(try schedule.isWorkingDay(date("2026-11-06")))
+        #expect(try schedule.isWorkingDay(date("2026-11-07")) == false, "Saturday")
+        #expect(try schedule.isWorkingDay(date("2026-11-30")) == false, "Sfântul Andrei")
+    }
 
-    @Test func `Before payday, the next payday is this month's`() throws {
+    // MARK: - Pay cycle
+
+    @Test func `Before this month's payday, it's the next one`() throws {
+        let schedule = try schedule()
         let now = try time("2026-11-03", 15, 30)
-        #expect(try schedule(10).nextPayday(after: now) == date("2026-11-10"))
-        #expect(try schedule(10).daysLeft(from: now) == 7, "3rd to 9th November, today included")
+
+        #expect(try schedule.status(on: now, monthIsPlanned: false) == .upcoming(date("2026-11-06")))
+        #expect(try schedule.daysLeft(from: now, until: date("2026-11-06")) == 3, "3rd, 4th and 5th")
     }
 
-    @Test func `On payday, the next payday is next month's and the whole month is left`() throws {
-        let now = try time("2026-11-10", 8)
-        #expect(try schedule(10).isPayday(now))
-        #expect(try schedule(10).nextPayday(after: now) == date("2026-12-10"))
-        #expect(try schedule(10).daysLeft(from: now) == 30)
+    @Test(arguments: ["2026-11-06", "2026-11-20"])
+    func `On or after the estimated payday of an unplanned month, pay may have landed`(day: String) throws {
+        let status = try schedule().status(on: time(day, 12), monthIsPlanned: false)
+        #expect(try status == .mayHaveLanded(date("2026-11-06")))
     }
 
-    @Test func `The day before payday has one day left`() throws {
-        #expect(try schedule(10).daysLeft(from: time("2026-11-09", 23, 59)) == 1)
+    @Test(arguments: ["2026-11-03", "2026-11-20"])
+    func `Once the month is planned, the next payday is next month's, even if pay came early`(day: String) throws {
+        let status = try schedule().status(on: time(day, 12), monthIsPlanned: true)
+        #expect(try status == .upcoming(date("2026-12-08")))
     }
 
-    @Test func `After payday, the next one is next month's`() throws {
-        let now = try time("2026-11-20", 12)
-        #expect(try schedule(10).nextPayday(after: now) == date("2026-12-10"))
-        #expect(try schedule(10).daysLeft(from: now) == 20)
-    }
-
-    @Test func `Days left are counted in calendar days across a DST change`() throws {
+    @Test func `Days left never drop to zero and count calendar days across a DST change`() throws {
+        let schedule = try schedule()
         // Bucharest leaves summer time on 25 October 2026.
-        #expect(try schedule(1).daysLeft(from: time("2026-10-20", 12)) == 12)
+        #expect(try schedule.daysLeft(from: time("2026-10-20", 12), until: date("2026-11-06")) == 17)
+        #expect(try schedule.daysLeft(from: time("2026-11-06", 12), until: date("2026-11-06")) == 1)
     }
 
-    @Test func `Payday 31 in a short month: the last day is payday, then next month's last day`() throws {
-        let lastOfFebruary = try time("2027-02-28", 12)
-        #expect(try schedule(31).isPayday(lastOfFebruary))
-        #expect(try schedule(31).nextPayday(after: lastOfFebruary) == date("2027-03-31"))
-        #expect(try schedule(31).nextPayday(after: time("2027-02-27", 12)) == date("2027-02-28"))
+    @Test func `The next payday is today's on payday, then next month's`() throws {
+        let schedule = try schedule()
+        #expect(try schedule.nextPayday(onOrAfter: time("2026-11-06", 18)) == date("2026-11-06"))
+        #expect(try schedule.nextPayday(onOrAfter: time("2026-11-07", 9)) == date("2026-12-08"))
     }
 
     // MARK: - Reminder dates
 
-    @Test func `Reminders are one per month at the given hour, clamped in short months`() throws {
-        let dates = try schedule(31).reminderDates(after: time("2026-11-03", 12), count: 4, hour: 9)
-        #expect(try dates == [
-            time("2026-11-30", 9),
-            time("2026-12-31", 9),
-            time("2027-01-31", 9),
-            time("2027-02-28", 9)
-        ])
+    @Test func `Reminders fall on each month's estimated payday at the given hour`() throws {
+        let dates = try schedule().reminderDates(after: time("2026-11-03", 12), count: 3, hour: 9)
+        #expect(try dates == [time("2026-11-06", 9), time("2026-12-08", 9), time("2027-01-12", 9)])
     }
 
-    @Test func `Today's reminder is included while its time is still ahead`() throws {
-        let dates = try schedule(10).reminderDates(after: time("2026-11-10", 8), count: 2, hour: 9)
-        #expect(try dates == [time("2026-11-10", 9), time("2026-12-10", 9)])
+    @Test func `A month that's already planned gets no reminder`() throws {
+        let november = try date("2026-11-01")
+        let dates = try schedule().reminderDates(after: time("2026-11-03", 12), count: 3, hour: 9) { month in
+            Calendar.bucharest.isDate(month, equalTo: november, toGranularity: .month)
+        }
+        #expect(try dates == [time("2026-12-08", 9), time("2027-01-12", 9), time("2027-02-05", 9)])
     }
 
-    @Test func `Today's reminder is skipped once its time has passed`() throws {
-        let dates = try schedule(10).reminderDates(after: time("2026-11-10", 9, 1), count: 2, hour: 9)
-        #expect(try dates == [time("2026-12-10", 9), time("2027-01-10", 9)])
+    @Test func `Today's reminder is included only while its time is still ahead`() throws {
+        let schedule = try schedule()
+        #expect(try schedule.reminderDates(after: time("2026-11-06", 8), count: 1, hour: 9) == [time("2026-11-06", 9)])
+        #expect(try schedule.reminderDates(after: time("2026-11-06", 10), count: 1, hour: 9) == [time("2026-12-08", 9)])
     }
 
-    @Test func `A year of reminders crosses into the next year`() throws {
-        let dates = try schedule(15).reminderDates(after: time("2026-11-20", 12), count: 12, hour: 9)
+    @Test func `A year of reminders has one per month`() throws {
+        let dates = try schedule().reminderDates(after: time("2026-11-20", 12), count: 12, hour: 9)
         #expect(dates.count == 12)
-        #expect(try dates.first == time("2026-12-15", 9))
-        #expect(try dates.last == time("2027-11-15", 9))
+        #expect(try dates.first == time("2026-12-08", 9))
+        #expect(Set(dates.map { Calendar.bucharest.component(.month, from: $0) }).count == 12)
     }
 
     @Test func `No reminders are asked for, none are returned`() throws {
-        #expect(try schedule(10).reminderDates(after: time("2026-11-03", 12), count: 0, hour: 9).isEmpty)
+        #expect(try schedule().reminderDates(after: time("2026-11-03", 12), count: 0, hour: 9).isEmpty)
     }
 }

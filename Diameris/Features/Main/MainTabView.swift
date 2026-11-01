@@ -240,6 +240,8 @@ struct MainTabView: View {
             // DataObserver refreshes the dashboard after the save.
             try modelContext.applyNewMonth(data.record, savingsBoostEnabled: data.savingsBoostEnabled)
             HapticManager.success()
+            // The month is planned now, so its payday reminder (if still ahead) is dropped.
+            Task { [paydayReminders, modelContext] in await paydayReminders.reschedule(from: modelContext) }
             return true
         } catch {
             Logger.persistence.error("Saving new month failed: \(error)")

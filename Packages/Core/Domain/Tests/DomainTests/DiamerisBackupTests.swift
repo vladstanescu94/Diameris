@@ -14,7 +14,7 @@ struct DiamerisBackupTests {
         appVersion: "1.0 (7)",
         profile: .init(
             name: "Ana", currencyCode: "RON", remainingMoneyDestination: "personal", createdAt: exportedAt,
-            paydayDay: 31, paydayReminderEnabled: true
+            paydayWorkingDay: 7, paydayReminderEnabled: true
         ),
         incomes: [.init(id: UUID(), name: "Salary", amount: 8_500.55, frequency: "monthly", createdAt: exportedAt)],
         accounts: [
@@ -87,7 +87,7 @@ struct DiamerisBackupTests {
         #expect(expense.isEnabled)
         #expect(expense.linkedAccountId == nil)
         #expect(expense.dueMonth == nil)
-        #expect(backup.profile?.paydayDay == nil)
+        #expect(backup.profile?.paydayWorkingDay == nil)
         #expect(backup.profile?.paydayReminderEnabled == false)
         let allocation = try #require(backup.savingsAllocation).toEntry()
         #expect(allocation.percentage == 0.3)
@@ -115,14 +115,14 @@ struct DiamerisBackupTests {
           "formatVersion": 1,
           "exportedAt": "2026-11-01T10:00:00.250Z",
           "somethingNew": { "nested": true },
-          "profile": { "name": "Ana", "currencyCode": "RON", "paydayDay": 15, "somethingElse": 1 },
+          "profile": { "name": "Ana", "currencyCode": "RON", "paydayWorkingDay": 3, "somethingElse": 1 },
           "expenses": [ { "id": "6F1D2C1E-0000-4000-8000-000000000002", "name": "Tax", "amount": 900,
                           "frequency": "annual", "dueMonth": 5, "future": "x" } ]
         }
         """
         let backup = try DiamerisBackup.decodeJSON(Data(json.utf8))
         #expect(backup.profile?.name == "Ana")
-        #expect(backup.profile?.paydayDay == 15)
+        #expect(backup.profile?.paydayWorkingDay == 3)
         #expect(backup.expenses.map(\.frequency) == ["annual"])
         #expect(backup.expenses.map(\.dueMonth) == [5])
     }

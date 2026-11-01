@@ -1,8 +1,11 @@
 # Payday and Safe to Spend
 
-The user sets the day their salary arrives. Diameris uses it for two things: a local "Payday!"
-reminder to run New Month, and a Dashboard estimate of how much can be spent per day until the
-next payday. Both are estimates for planning: the app doesn't track day-to-day spending.
+The user has no fixed payday: the salary usually arrives on the **5th working day of the month**
+and can shift. Diameris estimates it as the **Nth working day** (N = 1…10, default 5) and uses the
+estimate for two things: a local reminder to run New Month, and a Dashboard estimate of how much can
+be spent per day until the next payday. Everything about it is an estimate ("estimated", "≈"), and
+pay landing a day early or late never breaks anything: New Month is what records that the salary
+arrived.
 
 ---
 
@@ -10,29 +13,54 @@ next payday. Both are estimates for planning: the app doesn't track day-to-day s
 
 | Where | Field | Meaning |
 |---|---|---|
-| `UserProfile` (Persistence) | `paydayDay: Int?` (default `nil`) | 1–31; `nil` = not set |
+| `UserProfile` (Persistence) | `paydayWorkingDay: Int?` (default `nil`) | 1–10; `nil` = not set |
 | `UserProfile` (Persistence) | `paydayReminderEnabled: Bool` (default `false`) | Send the payday reminder |
-| Domain | `PaydaySettings(day:reminderEnabled:)` | The pair as one value; `UserProfile.payday` reads and writes it |
-| Backup | `profile.paydayDay`, `profile.paydayReminderEnabled` | Optional in the file, see [Backup-and-Recovery.md](./Backup-and-Recovery.md) |
+| Domain | `PaydaySettings(workingDay:reminderEnabled:)` | The pair as one value; `UserProfile.payday` reads and writes it |
+| Backup | `profile.paydayWorkingDay`, `profile.paydayReminderEnabled` | Optional in the file, see [Backup-and-Recovery.md](./Backup-and-Recovery.md) |
 
-Both properties have property-level defaults, so existing stores migrate lightly. A day outside 1–31
-is stored as `nil` (`PaydaySchedule.sanitizedDay`). `saveSettings(…, payday:)` writes them (`nil`
-leaves them unchanged). Re-running onboarding keeps them, since onboarding doesn't ask for a payday.
+Both properties have property-level defaults, so existing stores migrate lightly. A value outside
+1–10 is stored as `nil` (`PaydaySchedule.sanitizedWorkingDay`). `PaydaySettings.isSet = true` starts
+at the 5th; `false` also turns the reminder off. `saveSettings(…, payday:)` writes them (`nil` leaves
+them unchanged). Re-running onboarding keeps them, since onboarding doesn't ask for a payday.
 
-## Date rules (`Domain/Entities/PaydaySchedule.swift`)
+## Working days and holidays (`Domain/Entities/PublicHolidays.swift`)
 
-`PaydaySchedule(day:calendar:)` does all the date math. Every date is the start of a day in the
-given calendar.
+A working day is Monday–Friday and not a public holiday. `PublicHolidays.romania` lists Romania's
+non-working public holidays (Codul muncii, art. 139); update it there when the law changes:
+
+| Kind | Days |
+|---|---|
+| Fixed | 1 and 2 January; 6 and 7 January (Bobotează, Sfântul Ioan, **from 2024**, `sinceYear`); 24 January; 1 May; 1 June; 15 August; 30 November; 1 December; 25 and 26 December |
+| From Orthodox Easter | Good Friday (−2), Easter Sunday (0), Easter Monday (+1), Rusalii / Pentecost (+49), the Monday after it (+50) |
+
+`OrthodoxEaster.sunday(in:)` uses Meeus's Julian algorithm and shifts the result to the Gregorian
+calendar (`year/100 − year/400 − 2` days, 13 in 1900–2099): 2025-04-20, 2026-04-12, 2027-05-02.
+`CalendarDay` does the day arithmetic in UTC, so daylight-saving changes can't move a holiday.
+
+## Estimated payday (`Domain/Entities/PaydaySchedule.swift`)
+
+`PaydaySchedule(workingDay:holidays:calendar:)`. Every date returned is the start of a day.
 
 | Function | Rule |
 |---|---|
-| `payday(inMonthOf:)` | `min(day, daysInMonth)`: payday 31 is 30 November, 28/29 February |
-| `nextPayday(after:)` | The first payday **after** the day containing the date. On payday itself, next month's |
-| `daysLeft(from:)` | Calendar days from today up to (not including) the next payday, today counted: 1 the day before payday, a whole month on payday. Never 0. Counted in calendar days, so DST changes don't matter |
-| `reminderDates(after:count:hour:)` | The next `count` paydays at `hour`:00 that are still ahead. Today's payday is included until its reminder time passes |
+| `payday(inMonthOf:)` | The Nth working day of the month. Examples (N = 5): January 2026 → **13 Jan** (1, 2, 6, 7 Jan are holidays); May 2026 → **8 May**; November 2026 → 6 Nov; December 2026 → 8 Dec. N = 8 in April 2026 → 14 Apr (Good Friday and Easter Monday skipped) |
+| `nextPayday(onOrAfter:)` | This month's estimate if it is today or later, else next month's (Settings footer) |
+| `status(on:monthIsPlanned:)` | See the pay cycle below |
+| `daysLeft(from:until:)` | Calendar days from today up to (not including) the payday, today counted; never 0; DST-safe |
+| `reminderDates(after:count:hour:skippingMonth:)` | The next `count` estimated paydays at `hour`:00 still ahead, skipping months the closure says are planned |
 
-Example, payday 10: on 3 November → next payday 10 November, 7 days left (3rd–9th). On 10 November →
-next payday 10 December, 30 days left.
+### Pay cycle
+
+"Planned" means this calendar month has a New Month record (`MonthlyHistory.record(for:)`).
+
+| This month | `status` | Meaning |
+|---|---|---|
+| Planned | `.upcoming(next month's payday)` | The salary arrived (even if earlier than estimated) |
+| Not planned, estimate still ahead | `.upcoming(this month's payday)` | Waiting for this month's salary |
+| Not planned, estimate today or past | `.mayHaveLanded(this month's payday)` | The salary has probably arrived; plan the month |
+
+The cycle starts on the plan's date (`plannedAt`) when the month is planned, else today, and ends on
+the estimated next payday.
 
 ## Safe to spend (`Domain/UseCases/SpendingAllowance.swift`)
 
@@ -54,43 +82,42 @@ and never counts. Negative or zero remaining money means 0.
 
 ### Which plan
 
-`SpendingAllowance.estimate(history:livePlan:accounts:paydayDay:now:calendar:)`:
+`SpendingAllowance.estimate(history:livePlan:accounts:paydayWorkingDay:holidays:now:calendar:)`:
+this calendar month's record (its `remainingMoney`, `remainingDestination`, and `plannedAt` as the
+cycle start) if there is one, otherwise today's live `TransferCalculator` plan. Same rule as the
+Monthly Summary card ([Monthly-History.md](./Monthly-History.md#dashboard-recorded-vs-live-plan)).
 
-1. This calendar month's New Month record (`MonthlyHistory.record(for: now)`) → its `remainingMoney`
-   and `remainingDestination` (a record from before destinations were stored falls back to the live
-   plan's destination). `isFromRecordedPlan == true`.
-2. Otherwise today's live `TransferCalculator` plan.
+### Result
 
-Same rule as the Monthly Summary card ([Monthly-History.md](./Monthly-History.md#dashboard-recorded-vs-live-plan)).
+`timing` is one of:
 
-### Per day
+| `timing` | When |
+|---|---|
+| `.noPayday` | No payday set |
+| `.untilPayday(cycleStart, nextPayday, daysLeft, perDay)` | `perDay = floor(spendable / daysLeft)`, whole currency units rounded down so it never overstates |
+| `.paydayMayHaveLanded(estimatedPayday)` | Estimated payday passed in an unplanned month: no per-day figure |
 
-```
-perDay = floor(spendable / daysLeft)        // whole currency units, rounded down
-```
-
-Rounded down so the estimate never overstates. No payday set → `untilPayday == nil` and only the
-monthly amount is shown. Because spending isn't tracked, the per-day figure assumes the whole amount
-is still there; it grows as payday approaches. A pace-based variant (spendable ÷ cycle length) would
-stay constant, if that reads better in practice.
+Spending isn't tracked, so `perDay` assumes the whole amount is still there; it grows as payday
+approaches.
 
 ## Dashboard card (`Dashboard/Components/SafeToSpendCard.swift`)
 
 First card on the Dashboard. A tinted content card (`accentSecondary` at `Opacity.faint`), not glass.
 
-| State | Headline | Detail |
-|---|---|---|
-| Payday set, money to spend | "≈ 85 RON/day until payday" | "12 days left · 1.020 RON free this month" |
-| Payday set, remaining goes to savings | "Your leftover money goes to savings" | "12 days left" |
-| Payday set, nothing left | "Nothing left to spend this month" | "12 days left" |
-| No payday | "≈ 1.020 RON free this month" (or one of the two messages above) | "Set your payday to see how much you can spend each day" — the card is a button that opens Settings |
+| State | Headline | Detail | Tap |
+|---|---|---|---|
+| Until payday, money to spend | "≈ 85 RON/day until payday" | "≈ 12 days left · 1.020 RON free this month" | — |
+| Until payday, remaining goes to savings | "Your leftover money goes to savings" | "≈ 12 days left" | — |
+| Until payday, nothing left | "Nothing left to spend this month" | "≈ 12 days left" | — |
+| Payday may have landed | "Payday may have landed: plan this month" | "Estimated payday: Fri, 6 Nov" | Opens New Month (`openNewMonthFlow`) |
+| No payday | "≈ 1.020 RON free this month" (or one of the messages above) | "Set your payday to see how much you can spend each day" | Opens Settings |
 
 VoiceOver reads it as one element and says "About … a day until payday" instead of "≈". At
-accessibility text sizes the icon moves above the text. "%lld days left" has plural variants (en
-one/other, ro one/few/other).
+accessibility text sizes the icon moves above the text. "≈ %lld days left" and "%lld days left" have
+plural variants (en one/other, ro one/few/other).
 
-Data path: `UserProfile.payday.day` → `StoredDashboardData.paydayDay` →
-`DashboardDataProvider.paydayDay` (default `nil`) → `DashboardViewModel.paydayDay` →
+Data path: `UserProfile.payday.workingDay` → `StoredDashboardData.paydayWorkingDay` →
+`DashboardDataProvider.paydayWorkingDay` (default `nil`) → `DashboardViewModel.paydayWorkingDay` →
 `spendingAllowance(livePlan:now:calendar:)`, which delegates to Domain.
 
 ## Payday reminder (`Diameris/Features/Payday/PaydayReminders.swift`)
@@ -102,23 +129,31 @@ as the `UNUserNotificationCenter` delegate at launch, and put in the environment
   (now or earlier), the toggle turns back off and an alert explains how to allow notifications, with
   an Open Settings button (`UIApplication.openNotificationSettingsURLString`). If notifications are
   later turned off in the Settings app, the footer says so.
-- **Scheduling:** a repeating calendar trigger for day 31 would skip every shorter month, so the next
-  12 paydays (clamped, 09:00 local) each get a one-off `UNCalendarNotificationTrigger`. Ids are
-  `payday-reminder-YYYY-M-D`, so re-adding one replaces it. Every reschedule first removes all pending
-  `payday-reminder-` requests, then adds the new ones only if the reminder is on, a payday is set and
-  notifications are authorised.
-- **When:** each time the app becomes active (after onboarding), after Settings › Save, and after a
-  backup import. Opening the app at least once a year keeps reminders queued.
-- **Content:** "Payday!" / "Open Diameris to plan this month's transfers." Shown as a banner even if
-  the app is open.
+- **Scheduling:** the estimated payday moves every month, so a repeating trigger can't express it.
+  The next 12 estimated paydays at 09:00 local each get a one-off `UNCalendarNotificationTrigger`
+  (ids `payday-reminder-YYYY-M-D`, so re-adding one replaces it). **Months already planned are
+  skipped** (the salary arrived). Every reschedule first removes all pending `payday-reminder-`
+  requests, then adds new ones only if the reminder is on, a payday is set and notifications are
+  authorised.
+- **When:** each time the app becomes active (after onboarding), after Settings › Save, after a
+  backup import, and after New Month is saved (so this month's reminder is dropped once planned).
+- **Content:** "Estimated Payday" / "Payday is probably today. Plan this month's transfers when it
+  lands." Shown as a banner even if the app is open.
 - **Tap:** sets `openNewMonthRequested`; `MainTabView` refreshes the data and opens the New Month
   sheet (unless Settings is open or onboarding isn't done).
+
+## Settings
+
+See [MVP/11-Settings.md](./MVP/11-Settings.md#1b-payday-as-built-2026-11-01): "Estimate My Payday"
+toggle, a stepper "Payday: 5th working day of the month" (1–10), the reminder toggle, and a footer
+with the next estimated payday ("Next estimated payday: Fri, November 6.") and the estimate caveat.
 
 ## Tests
 
 | Suite | Covers |
 |---|---|
-| Domain `PaydayScheduleTests` | Valid days, clamping (30/31 → Feb, Nov), next payday, days left (payday today, day before, DST), reminder dates (today before/after 9:00, year rollover) |
-| Domain `SpendingAllowanceTests` | Spendable by destination, savings with no savings account, zero/negative, linked expenses excluded, per day (rounding down, payday today, payday 31 in November), no payday, recorded vs live plan |
-| Dashboard `SpendingAllowanceCardTests` | View model feeds Domain the right plan and payday; card wording |
-| Persistence `ModelContextWritesTests` | `saveSettings` stores/keeps the payday, invalid days stored as `nil`, onboarding re-run keeps the payday |
+| Domain `PublicHolidaysTests` | Orthodox Easter 2023–2028, the 2026 holiday set, 6/7 January only from 2024, Rusalii in June, day arithmetic |
+| Domain `PaydayScheduleTests` | Settings (1–10, default 5, off clears the reminder), Nth working day in real months (Jan/May/Nov/Dec 2026, April with Easter, Jan 2027), no-holiday comparison, cycle status (before/on/after payday, planned early), days left (DST), next payday, reminder dates (planned month skipped, today before/after 09:00, a year) |
+| Domain `SpendingAllowanceTests` | Spendable by destination, savings with no savings account, zero/negative, linked expenses excluded, per day (rounding down), planned cycle to next month, payday may have landed, no payday, recorded vs live plan |
+| Dashboard `SpendingAllowanceCardTests` | View model feeds Domain the plan and payday; card wording for every state |
+| Persistence `ModelContextWritesTests` | `saveSettings` stores/keeps the payday, invalid values stored as `nil`, onboarding re-run keeps the payday |

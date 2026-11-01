@@ -70,8 +70,8 @@ extension DiamerisBackup {
         public var currencyCode: String
         public var remainingMoneyDestination: String
         public var createdAt: Date?
-        /// 1–31; nil when no payday is set.
-        public var paydayDay: Int?
+        /// Payday as the Nth working day of the month (1–10); nil when not set.
+        public var paydayWorkingDay: Int?
         public var paydayReminderEnabled: Bool
 
         public init(
@@ -79,14 +79,14 @@ extension DiamerisBackup {
             currencyCode: String,
             remainingMoneyDestination: String,
             createdAt: Date? = nil,
-            paydayDay: Int? = nil,
+            paydayWorkingDay: Int? = nil,
             paydayReminderEnabled: Bool = false
         ) {
             self.name = name
             self.currencyCode = currencyCode
             self.remainingMoneyDestination = remainingMoneyDestination
             self.createdAt = createdAt
-            self.paydayDay = paydayDay
+            self.paydayWorkingDay = paydayWorkingDay
             self.paydayReminderEnabled = paydayReminderEnabled
         }
 
@@ -99,7 +99,7 @@ extension DiamerisBackup {
                 default: RemainingMoneyDestination.primarySavings.rawValue
             )
             createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
-            paydayDay = try container.decodeIfPresent(Int.self, forKey: .paydayDay)
+            paydayWorkingDay = try container.decodeIfPresent(Int.self, forKey: .paydayWorkingDay)
             paydayReminderEnabled = try container.decode(Bool.self, forKey: .paydayReminderEnabled, default: false)
         }
     }

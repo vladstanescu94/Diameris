@@ -3,22 +3,24 @@ import DesignSystem
 import Domain
 import Utilities
 
-/// "≈ 85 RON/day until payday": a rough daily allowance, worded as an estimate because the app
-/// doesn't track day-to-day spending. Content, not a control, so it is a tinted card rather
-/// than glass. Without a payday it offers to open Settings to set one.
+/// "≈ 85 RON/day until payday": a rough daily allowance, worded as an estimate because both the
+/// payday and the spending are estimates. Content, not a control, so it is a tinted card rather
+/// than glass. Without a payday it offers to open Settings; once the estimated payday has
+/// passed in an unplanned month it offers to plan the month instead.
 struct SafeToSpendCard: View {
     let allowance: SpendingAllowance
     let currency: Currency
     var onSetPayday: (() -> Void)?
+    var onPlanMonth: (() -> Void)?
 
     var body: some View {
-        if allowance.untilPayday == nil, let onSetPayday {
-            Button(action: onSetPayday) {
+        if let action {
+            Button(action: action.perform) {
                 SafeToSpendContent(text: text, showsChevron: true)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(text.accessibilityLabel)
-            .accessibilityHint(String(localized: "Opens Settings", bundle: .module, comment: "VoiceOver hint for the set-payday prompt on the Dashboard"))
+            .accessibilityHint(action.hint)
         } else {
             SafeToSpendContent(text: text, showsChevron: false)
                 .accessibilityElement(children: .ignore)
@@ -28,6 +30,21 @@ struct SafeToSpendCard: View {
 
     private var text: SafeToSpendText {
         SafeToSpendText(allowance: allowance, currency: currency)
+    }
+
+    private var action: (perform: () -> Void, hint: String)? {
+        switch allowance.timing {
+        case .noPayday:
+            onSetPayday.map {
+                ($0, String(localized: "Opens Settings", bundle: .module, comment: "VoiceOver hint for the set-payday prompt on the Dashboard"))
+            }
+        case .paydayMayHaveLanded:
+            onPlanMonth.map {
+                ($0, String(localized: "Opens New Month", bundle: .module, comment: "VoiceOver hint for the plan-this-month prompt on the Dashboard"))
+            }
+        case .untilPayday:
+            nil
+        }
     }
 }
 
@@ -95,7 +112,8 @@ struct SafeToSpendText {
             : String(localized: "Nothing left to spend this month", bundle: .module, comment: "Dashboard: no money left after expenses and savings")
         let hasMoneyToSpend = allowance.spendable > 0
 
-        guard let untilPayday = allowance.untilPayday else {
+        switch allowance.timing {
+        case .noPayday:
             headline = hasMoneyToSpend
                 ? String(localized: "≈ \(free) free this month", bundle: .module, comment: "Dashboard: estimated money for spending this month, when no payday is set")
                 : nothingToSpend
@@ -104,24 +122,31 @@ struct SafeToSpendText {
                 ? String(localized: "About \(free) free this month", bundle: .module, comment: "VoiceOver: estimated money for spending this month")
                 : nothingToSpend
             accessibilityLabel = [spokenHeadline, detail].joined(separator: ". ")
-            return
-        }
 
-        let daysLeft = String(localized: "\(untilPayday.daysLeft) days left", bundle: .module, comment: "Dashboard: days left until payday, today included")
+        case .paydayMayHaveLanded(let estimatedPayday):
+            headline = String(localized: "Payday may have landed: plan this month", bundle: .module, comment: "Dashboard prompt that opens New Month once the estimated payday has passed")
+            let day = estimatedPayday.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+            detail = String(localized: "Estimated payday: \(day)", bundle: .module, comment: "Dashboard: the estimated payday; a short date like Fri, 6 Nov")
+            accessibilityLabel = [headline, detail].joined(separator: ". ")
 
-        if hasMoneyToSpend {
-            let perDay = AmountFormatter.formatForDisplay(untilPayday.perDay, currency: currency.rawValue)
-            headline = String(localized: "≈ \(perDay)/day until payday", bundle: .module, comment: "Dashboard: estimated amount that can be spent per day until payday")
-            detail = [daysLeft, freeThisMonth].joined(separator: " · ")
-            accessibilityLabel = [
-                String(localized: "About \(perDay) a day until payday", bundle: .module, comment: "VoiceOver: estimated amount that can be spent per day until payday"),
-                daysLeft,
-                freeThisMonth
-            ].joined(separator: ", ")
-        } else {
-            headline = nothingToSpend
-            detail = daysLeft
-            accessibilityLabel = [headline, daysLeft].joined(separator: ", ")
+        case .untilPayday(let untilPayday):
+            let daysLeft = String(localized: "≈ \(untilPayday.daysLeft) days left", bundle: .module, comment: "Dashboard: estimated days left until payday, today included")
+            let spokenDaysLeft = String(localized: "\(untilPayday.daysLeft) days left", bundle: .module, comment: "VoiceOver: days left until the estimated payday, today included")
+
+            if hasMoneyToSpend {
+                let perDay = AmountFormatter.formatForDisplay(untilPayday.perDay, currency: currency.rawValue)
+                headline = String(localized: "≈ \(perDay)/day until payday", bundle: .module, comment: "Dashboard: estimated amount that can be spent per day until payday")
+                detail = [daysLeft, freeThisMonth].joined(separator: " · ")
+                accessibilityLabel = [
+                    String(localized: "About \(perDay) a day until payday", bundle: .module, comment: "VoiceOver: estimated amount that can be spent per day until payday"),
+                    spokenDaysLeft,
+                    freeThisMonth
+                ].joined(separator: ", ")
+            } else {
+                headline = nothingToSpend
+                detail = daysLeft
+                accessibilityLabel = [headline, spokenDaysLeft].joined(separator: ", ")
+            }
         }
     }
 }
@@ -130,11 +155,12 @@ struct SafeToSpendText {
     let accounts = [AccountEntry(name: "ING", accountType: .primary, isPrimary: true)]
     VStack(spacing: Spacing.md) {
         SafeToSpendCard(
-            allowance: .estimate(remainingMoney: 1_020, destination: .primary, accounts: accounts, paydayDay: 10),
-            currency: .ron
+            allowance: .estimate(remainingMoney: 1_020, destination: .primary, accounts: accounts, paydayWorkingDay: 5),
+            currency: .ron,
+            onPlanMonth: {}
         )
         SafeToSpendCard(
-            allowance: .estimate(remainingMoney: 1_020, destination: .primary, accounts: accounts, paydayDay: nil),
+            allowance: .estimate(remainingMoney: 1_020, destination: .primary, accounts: accounts, paydayWorkingDay: nil),
             currency: .ron,
             onSetPayday: {}
         )

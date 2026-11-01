@@ -9,15 +9,27 @@ import Foundation
 /// resolves the destination to `.primary`. Money transferred for linked expenses (e.g. to Joint)
 /// pays bills and is never spendable.
 ///
-/// The app doesn't track day-to-day spending, so the per-day figure assumes the whole amount is
-/// still available: spendable ÷ days left until the next payday (today included).
+/// The pay cycle runs from this month's New Month plan (else today) to the estimated next
+/// payday (`PaydaySchedule.status`). The app doesn't track day-to-day spending, so the per-day
+/// figure assumes the whole amount is still available: spendable ÷ days left (today included).
 public struct SpendingAllowance: Equatable, Sendable {
     public struct UntilPayday: Equatable, Sendable {
+        /// When this month's plan was saved, else today (start of day).
+        public let cycleStart: Date
+        /// The estimated next payday (start of day).
         public let nextPayday: Date
         /// Today included; at least 1.
         public let daysLeft: Int
         /// Rounded down to whole currency units, so the estimate never overstates.
         public let perDay: Decimal
+    }
+
+    public enum Timing: Equatable, Sendable {
+        case noPayday
+        case untilPayday(UntilPayday)
+        /// The estimated payday is today or past and the month isn't planned: there's no
+        /// meaningful per-day figure until the user plans the month.
+        case paydayMayHaveLanded(estimatedPayday: Date)
     }
 
     /// Free money this month; never negative.
@@ -26,12 +38,15 @@ public struct SpendingAllowance: Equatable, Sendable {
     public let remainingDestination: RemainingMoneyDestination
     /// True when the numbers come from this month's New Month plan rather than today's live plan.
     public let isFromRecordedPlan: Bool
-    /// Nil when no payday is set.
-    public let untilPayday: UntilPayday?
+    public let timing: Timing
 
     /// Whether there is remaining money that goes to savings instead of spending.
     public var remainingGoesToSavings: Bool {
         remainingDestination == .primarySavings
+    }
+
+    public var untilPayday: UntilPayday? {
+        if case .untilPayday(let untilPayday) = timing { untilPayday } else { nil }
     }
 
     /// Uses this month's recorded plan when there is one, otherwise `livePlan`.
@@ -39,7 +54,8 @@ public struct SpendingAllowance: Equatable, Sendable {
         history: MonthlyHistory,
         livePlan: TransferPlan,
         accounts: [AccountEntry],
-        paydayDay: Int?,
+        paydayWorkingDay: Int?,
+        holidays: PublicHolidays = .romania,
         now: Date = .now,
         calendar: Calendar = .current
     ) -> SpendingAllowance {
@@ -48,39 +64,52 @@ public struct SpendingAllowance: Equatable, Sendable {
             remainingMoney: record?.remainingMoney ?? livePlan.remainingMoney,
             destination: record?.remainingDestination ?? livePlan.remainingDestination,
             accounts: accounts,
-            isFromRecordedPlan: record != nil,
-            paydayDay: paydayDay,
+            monthPlannedAt: record?.plannedAt,
+            paydayWorkingDay: paydayWorkingDay,
+            holidays: holidays,
             now: now,
             calendar: calendar
         )
     }
 
+    /// - Parameter monthPlannedAt: When this month's New Month plan was saved; nil when the month
+    ///   isn't planned yet.
     public static func estimate(
         remainingMoney: Decimal,
         destination: RemainingMoneyDestination,
         accounts: [AccountEntry],
-        isFromRecordedPlan: Bool = false,
-        paydayDay: Int?,
+        monthPlannedAt: Date? = nil,
+        paydayWorkingDay: Int?,
+        holidays: PublicHolidays = .romania,
         now: Date = .now,
         calendar: Calendar = .current
     ) -> SpendingAllowance {
         let resolved = accounts.resolvedRemainingDestination(destination)
         let spendable = spendableAmount(remainingMoney: remainingMoney, destination: resolved)
 
-        let untilPayday = PaydaySchedule(day: paydayDay, calendar: calendar).map { schedule in
-            let daysLeft = schedule.daysLeft(from: now)
-            return UntilPayday(
-                nextPayday: schedule.nextPayday(after: now),
-                daysLeft: daysLeft,
-                perDay: (spendable / Decimal(daysLeft)).rounded(scale: 0, mode: .down)
-            )
+        let timing: Timing
+        if let schedule = PaydaySchedule(workingDay: paydayWorkingDay, holidays: holidays, calendar: calendar) {
+            switch schedule.status(on: now, monthIsPlanned: monthPlannedAt != nil) {
+            case .mayHaveLanded(let payday):
+                timing = .paydayMayHaveLanded(estimatedPayday: payday)
+            case .upcoming(let payday):
+                let daysLeft = schedule.daysLeft(from: now, until: payday)
+                timing = .untilPayday(UntilPayday(
+                    cycleStart: calendar.startOfDay(for: monthPlannedAt ?? now),
+                    nextPayday: payday,
+                    daysLeft: daysLeft,
+                    perDay: (spendable / Decimal(daysLeft)).rounded(scale: 0, mode: .down)
+                ))
+            }
+        } else {
+            timing = .noPayday
         }
 
         return SpendingAllowance(
             spendable: spendable,
             remainingDestination: resolved,
-            isFromRecordedPlan: isFromRecordedPlan,
-            untilPayday: untilPayday
+            isFromRecordedPlan: monthPlannedAt != nil,
+            timing: timing
         )
     }
 

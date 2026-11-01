@@ -28,7 +28,7 @@ struct ModelContextBackupTests {
         joint.isPrimarySavings = true
         let pets = CustomCategory(name: "Pets", icon: "pawprint.fill", colorHex: "#FF9500", sortOrder: 101)
         let profile = UserProfile(name: "Ana", currencyCode: "EUR", remainingMoneyDestination: .personal)
-        profile.payday = PaydaySettings(day: 31, reminderEnabled: true)
+        profile.payday = PaydaySettings(workingDay: 7, reminderEnabled: true)
         context.insert(profile)
         let income = Income(name: "Salary", amount: 8_500.55, frequency: .annual)
         income.isActive = false
@@ -72,7 +72,7 @@ struct ModelContextBackupTests {
     /// The stored properties that `makeBackup`, `restore(from:)` and `seedEverything` cover.
     private static let backedUpProperties: [String: Set<String>] = [
         "UserProfile": [
-            "name", "currencyCode", "createdAt", "remainingMoneyDestinationRaw", "paydayDay", "paydayReminderEnabled"
+            "name", "currencyCode", "createdAt", "remainingMoneyDestinationRaw", "paydayWorkingDay", "paydayReminderEnabled"
         ],
         "Income": ["id", "name", "amount", "frequencyRaw", "isActive", "createdAt"],
         "Expense": [
@@ -123,7 +123,7 @@ struct ModelContextBackupTests {
         try context.restore(from: try DiamerisBackup.decodeJSON(try backup.encodedJSON()))
 
         let profile = try #require(try context.all(UserProfile.self).first)
-        #expect(profile.paydayDay == 31)
+        #expect(profile.paydayWorkingDay == 7)
         #expect(profile.paydayReminderEnabled)
         #expect(try context.all(Expense.self).first { $0.name == "Vet" }?.dueMonth == 9)
         let record = try #require(try context.all(MonthlyRecord.self).first)

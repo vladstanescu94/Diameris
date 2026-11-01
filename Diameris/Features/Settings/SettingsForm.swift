@@ -148,7 +148,7 @@ struct SettingsForm: View {
                 savingsAllocation: allocation,
                 payday: payday
             )
-            Task { [paydayReminders, payday] in await paydayReminders.reschedule(for: payday) }
+            Task { [paydayReminders, modelContext] in await paydayReminders.reschedule(from: modelContext) }
             dismiss()
         } catch {
             Logger.persistence.error("Saving settings failed: \(error)")

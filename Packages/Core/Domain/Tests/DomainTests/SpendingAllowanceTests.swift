@@ -19,13 +19,13 @@ struct SpendingAllowanceTests {
         remaining: Decimal,
         to destination: RemainingMoneyDestination,
         accounts: [AccountEntry]? = nil,
-        payday: Int? = 15
+        payday: Int? = 5
     ) throws -> SpendingAllowance {
         SpendingAllowance.estimate(
             remainingMoney: remaining,
             destination: destination,
             accounts: accounts ?? allAccounts,
-            paydayDay: payday,
+            paydayWorkingDay: payday,
             now: try now(),
             calendar: .bucharest
         )
@@ -68,43 +68,55 @@ struct SpendingAllowanceTests {
         )
         let allowance = SpendingAllowance.estimate(
             history: MonthlyHistory(), livePlan: plan, accounts: allAccounts,
-            paydayDay: nil, now: try now(), calendar: .bucharest
+            paydayWorkingDay: nil, now: try now(), calendar: .bucharest
         )
         #expect(allowance.spendable == 2_000, "Only the remaining money, not the 1000 sent to Joint")
     }
 
-    // MARK: - Per day until payday
+    // MARK: - Pay cycle (payday: 5th working day; November 2026's is Friday the 6th)
 
-    @Test func `Per day is spendable divided by the days left, today included`() throws {
-        // 3rd → 15th November: 12 days (3rd to 14th).
+    @Test func `Per day is spendable divided by the days left until the estimated payday, today included`() throws {
         let until = try #require(try estimate(remaining: 1_020, to: .personal).untilPayday)
-        #expect(until.daysLeft == 12)
-        #expect(until.perDay == 85)
-        #expect(try until.nextPayday == date("2026-11-15"))
+        #expect(try until.nextPayday == date("2026-11-06"))
+        #expect(until.daysLeft == 3, "3rd, 4th and 5th")
+        #expect(until.perDay == 340)
+        #expect(try until.cycleStart == date("2026-11-03"), "No plan yet: the cycle starts today")
     }
 
     @Test func `Per day rounds down so it never overstates`() throws {
         let until = try #require(try estimate(remaining: 1_000, to: .personal).untilPayday)
-        #expect(until.perDay == 83, "1000 / 12 = 83.33")
+        #expect(until.perDay == 333, "1000 / 3 = 333.33")
     }
 
-    @Test func `On payday the money is spread over the whole month`() throws {
-        let until = try #require(try estimate(remaining: 3_000, to: .personal, payday: 3).untilPayday)
-        #expect(until.daysLeft == 30)
+    @Test func `Once the month is planned, the cycle runs from the plan to next month's payday`() throws {
+        let allowance = SpendingAllowance.estimate(
+            remainingMoney: 3_500, destination: .personal, accounts: allAccounts,
+            monthPlannedAt: try date("2026-11-02"), paydayWorkingDay: 5, now: try now(), calendar: .bucharest
+        )
+
+        let until = try #require(allowance.untilPayday)
+        #expect(try until.cycleStart == date("2026-11-02"))
+        #expect(try until.nextPayday == date("2026-12-08"), "1 December is a holiday")
+        #expect(until.daysLeft == 35)
         #expect(until.perDay == 100)
     }
 
-    @Test func `Payday 31 in November is the 30th`() throws {
-        let until = try #require(try estimate(remaining: 2_700, to: .personal, payday: 31).untilPayday)
-        #expect(try until.nextPayday == date("2026-11-30"))
-        #expect(until.daysLeft == 27)
-        #expect(until.perDay == 100)
+    @Test func `After the estimated payday of an unplanned month there's no per-day figure`() throws {
+        let tenth = try #require(Calendar.bucharest.date(bySettingHour: 12, minute: 0, second: 0, of: try date("2026-11-10")))
+        let allowance = SpendingAllowance.estimate(
+            remainingMoney: 1_020, destination: .personal, accounts: allAccounts,
+            paydayWorkingDay: 5, now: tenth, calendar: .bucharest
+        )
+
+        #expect(try allowance.timing == .paydayMayHaveLanded(estimatedPayday: date("2026-11-06")))
+        #expect(allowance.untilPayday == nil)
+        #expect(allowance.spendable == 1_020)
     }
 
     @Test func `Without a payday there is no per-day estimate`() throws {
         let allowance = try estimate(remaining: 1_020, to: .personal, payday: nil)
         #expect(allowance.spendable == 1_020)
-        #expect(allowance.untilPayday == nil)
+        #expect(allowance.timing == .noPayday)
     }
 
     // MARK: - Recorded vs live plan
@@ -119,12 +131,13 @@ struct SpendingAllowanceTests {
 
         let allowance = SpendingAllowance.estimate(
             history: MonthlyHistory([record]), livePlan: livePlan, accounts: allAccounts,
-            paydayDay: 15, now: try now(), calendar: .bucharest
+            paydayWorkingDay: 5, now: try now(), calendar: .bucharest
         )
 
         #expect(allowance.spendable == 1_200)
         #expect(allowance.remainingDestination == .primary)
         #expect(allowance.isFromRecordedPlan)
+        #expect(try allowance.untilPayday?.nextPayday == date("2026-12-08"), "Planned: next month's payday")
     }
 
     @Test func `A record from last month is ignored in favour of the live plan`() throws {
@@ -137,7 +150,7 @@ struct SpendingAllowanceTests {
 
         let allowance = SpendingAllowance.estimate(
             history: MonthlyHistory([lastMonth]), livePlan: livePlan, accounts: allAccounts,
-            paydayDay: 15, now: try now(), calendar: .bucharest
+            paydayWorkingDay: 5, now: try now(), calendar: .bucharest
         )
 
         #expect(allowance.spendable == 5_000)
@@ -154,7 +167,7 @@ struct SpendingAllowanceTests {
 
         let allowance = SpendingAllowance.estimate(
             history: MonthlyHistory([record]), livePlan: livePlan, accounts: allAccounts,
-            paydayDay: 15, now: try now(), calendar: .bucharest
+            paydayWorkingDay: 5, now: try now(), calendar: .bucharest
         )
 
         #expect(allowance.spendable == 0)

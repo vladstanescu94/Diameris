@@ -79,7 +79,8 @@ private extension DashboardView {
             SafeToSpendCard(
                 allowance: viewModel.spendingAllowance(livePlan: plan),
                 currency: viewModel.currency,
-                onSetPayday: onSettingsTapped
+                onSetPayday: onSettingsTapped,
+                onPlanMonth: viewModel.openNewMonthFlow
             )
 
             SummaryCard(

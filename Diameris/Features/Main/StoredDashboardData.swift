@@ -13,7 +13,7 @@ struct StoredDashboardData: DashboardDataProvider {
     let expenses: [DashboardExpense]
     let remainingMoneyDestination: RemainingMoneyDestination
     let monthlyHistory: MonthlyHistory
-    let paydayDay: Int?
+    let paydayWorkingDay: Int?
     private let allocation: SavingsAllocationEntry
 
     init(
@@ -29,7 +29,7 @@ struct StoredDashboardData: DashboardDataProvider {
         self.monthlyIncome = monthlyIncome
         currency = Currency(rawValue: profile.currencyCode) ?? .ron
         remainingMoneyDestination = profile.remainingMoneyDestination
-        paydayDay = profile.payday.day
+        paydayWorkingDay = profile.payday.workingDay
         self.allocation = allocation?.toEntry() ?? SavingsAllocationEntry()
         self.accounts = accounts.map { account in
             DashboardAccount(

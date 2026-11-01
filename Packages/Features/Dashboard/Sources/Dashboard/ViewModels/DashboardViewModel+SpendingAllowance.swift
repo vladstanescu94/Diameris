@@ -13,7 +13,7 @@ extension DashboardViewModel {
             history: monthlyHistory,
             livePlan: livePlan ?? transferPlan,
             accounts: makeAccountEntries(),
-            paydayDay: paydayDay,
+            paydayWorkingDay: paydayWorkingDay,
             now: now,
             calendar: calendar
         )

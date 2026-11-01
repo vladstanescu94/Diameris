@@ -139,7 +139,7 @@
       }
     },
     "%lld days left" : {
-      "comment" : "Dashboard: days left until payday, today included",
+      "comment" : "VoiceOver: days left until the estimated payday, today included",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -574,6 +574,17 @@
         }
       }
     },
+    "Estimated payday: %@" : {
+      "comment" : "Dashboard: the estimated payday; a short date like Fri, 6 Nov",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu estimată: %@"
+          }
+        }
+      }
+    },
     "Expense Breakdown" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -851,6 +862,17 @@
         }
       }
     },
+    "Opens New Month" : {
+      "comment" : "VoiceOver hint for the plan-this-month prompt on the Dashboard",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deschide Lună nouă"
+          }
+        }
+      }
+    },
     "Opens Settings" : {
       "comment" : "VoiceOver hint for the set-payday prompt on the Dashboard",
       "localizations" : {
@@ -858,6 +880,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Deschide Setările"
+          }
+        }
+      }
+    },
+    "Payday may have landed: plan this month" : {
+      "comment" : "Dashboard prompt that opens New Month once the estimated payday has passed",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Probabil a venit salariul: planifică luna"
           }
         }
       }
@@ -1419,6 +1452,53 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "≈ %@/zi până la salariu"
+          }
+        }
+      }
+    },
+    "≈ %lld days left" : {
+      "comment" : "Dashboard: estimated days left until payday, today included",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "≈ %lld day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "≈ %lld days left"
+                }
+              }
+            }
+          }
+        },
+        "ro" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "≈ %lld zile rămase"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "≈ %lld zi rămasă"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "≈ %lld de zile rămase"
+                }
+              }
+            }
           }
         }
       }

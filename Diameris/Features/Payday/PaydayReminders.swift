@@ -5,10 +5,11 @@ import UserNotifications
 import os
 import Persistence
 
-/// Local "Payday!" notifications. A repeating calendar trigger for day 31 would skip every
-/// shorter month, so each of the next `scheduledCount` paydays (clamped to the month's last day)
-/// gets its own one-off notification, rescheduled whenever the app becomes active and whenever
-/// the payday settings change.
+/// Local reminders on the estimated payday (the Nth working day, which moves from month to
+/// month), so a repeating calendar trigger can't express it: each of the next `scheduledCount`
+/// estimated paydays gets its own one-off notification. Months already planned with New Month
+/// are skipped, since the salary has arrived. Rescheduled whenever the app becomes active, the
+/// payday settings change, a backup is imported, or New Month is saved.
 @Observable
 @MainActor
 final class PaydayReminders: NSObject {
@@ -62,19 +63,19 @@ final class PaydayReminders: NSObject {
 
     // MARK: - Scheduling
 
-    /// Reads the stored payday and replaces every pending payday reminder.
+    /// Reads the stored payday and planned months, and replaces every pending payday reminder.
     func reschedule(from context: ModelContext, now: Date = .now) async {
         do {
             var descriptor = FetchDescriptor<UserProfile>()
             descriptor.fetchLimit = 1
             let payday = try context.fetch(descriptor).first?.payday ?? PaydaySettings()
-            await reschedule(for: payday, now: now)
+            await reschedule(for: payday, history: try context.monthlyHistory(), now: now)
         } catch {
             Logger.notifications.error("Reading the payday failed: \(error)")
         }
     }
 
-    func reschedule(for payday: PaydaySettings, now: Date = .now) async {
+    func reschedule(for payday: PaydaySettings, history: MonthlyHistory, now: Date = .now) async {
         let pending = await center.pendingNotificationRequests()
             .map(\.identifier)
             .filter { $0.hasPrefix(Self.identifierPrefix) }
@@ -85,7 +86,10 @@ final class PaydayReminders: NSObject {
         guard status == .authorized || status == .provisional else { return }
 
         let calendar = schedule.calendar
-        for date in schedule.reminderDates(after: now, count: Self.scheduledCount, hour: Self.reminderHour) {
+        let dates = schedule.reminderDates(after: now, count: Self.scheduledCount, hour: Self.reminderHour) { month in
+            history.record(for: month, calendar: calendar) != nil
+        }
+        for date in dates {
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             // One id per payday: adding it again replaces the request instead of duplicating it.
             let day = [components.year, components.month, components.day].map { String($0 ?? 0) }.joined(separator: "-")
@@ -104,10 +108,10 @@ final class PaydayReminders: NSObject {
 
     private static func content() -> UNNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Payday!", comment: "Title of the payday reminder notification")
+        content.title = String(localized: "Estimated Payday", comment: "Title of the payday reminder notification")
         content.body = String(
-            localized: "Open Diameris to plan this month's transfers.",
-            comment: "Body of the payday reminder notification"
+            localized: "Payday is probably today. Plan this month's transfers when it lands.",
+            comment: "Body of the payday reminder notification; the payday is only an estimate"
         )
         content.sound = .default
         return content

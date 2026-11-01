@@ -19,7 +19,7 @@ public extension ModelContext {
                     currencyCode: $0.currencyCode,
                     remainingMoneyDestination: $0.remainingMoneyDestinationRaw,
                     createdAt: $0.createdAt,
-                    paydayDay: $0.paydayDay,
+                    paydayWorkingDay: $0.paydayWorkingDay,
                     paydayReminderEnabled: $0.paydayReminderEnabled
                 )
             },
@@ -98,7 +98,7 @@ public extension ModelContext {
             let model = UserProfile(name: profile.name, currencyCode: profile.currencyCode)
             model.remainingMoneyDestinationRaw = profile.remainingMoneyDestination
             model.createdAt = profile.createdAt ?? backup.exportedAt
-            model.payday = PaydaySettings(day: profile.paydayDay, reminderEnabled: profile.paydayReminderEnabled)
+            model.payday = PaydaySettings(workingDay: profile.paydayWorkingDay, reminderEnabled: profile.paydayReminderEnabled)
             insert(model)
         }
         for income in backup.incomes {

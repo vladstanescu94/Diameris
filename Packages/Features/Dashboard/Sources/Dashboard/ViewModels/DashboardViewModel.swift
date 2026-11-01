@@ -25,12 +25,12 @@ public protocol DashboardDataProvider: Sendable {
     /// Months planned with New Month; the current month's record drives the summary.
     var monthlyHistory: MonthlyHistory { get }
     /// Day of the month the salary arrives (1–31); nil when not set.
-    var paydayDay: Int? { get }
+    var paydayWorkingDay: Int? { get }
 }
 
 extension DashboardDataProvider {
     public var monthlyHistory: MonthlyHistory { MonthlyHistory() }
-    public var paydayDay: Int? { nil }
+    public var paydayWorkingDay: Int? { nil }
 }
 
 /// Calculations delegate to Domain's `AccountEntry`.
@@ -138,7 +138,7 @@ public final class DashboardViewModel {
     public var splitSavingsAmount: Decimal = 0
     public var splitSavingsPercentage: Double = 0.15
     public var monthlyHistory = MonthlyHistory()
-    public var paydayDay: Int?
+    public var paydayWorkingDay: Int?
 
     // MARK: - UI State
 
@@ -171,7 +171,7 @@ public final class DashboardViewModel {
         self.splitSavingsAmount = provider.splitSavingsAmount
         self.splitSavingsPercentage = provider.splitSavingsPercentage
         self.monthlyHistory = provider.monthlyHistory
-        self.paydayDay = provider.paydayDay
+        self.paydayWorkingDay = provider.paydayWorkingDay
         self.hasCompletedOnboarding = !userName.isEmpty && monthlyIncome > 0
     }
 

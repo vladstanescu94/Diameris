@@ -169,6 +169,7 @@ This document tracks implementation progress. **Update this file after completin
 | Backup & recovery | 2026-11-01 | JSON export/import in Settings, automatic backup to a user-picked (iCloud Drive) folder, raw-store snapshot before every launch, recovery screen instead of `fatalError`; `deleteAllModels` no longer uses batch delete (wasn't rolled back). See [Backup-and-Recovery.md](./Backup-and-Recovery.md) |
 | Insights tab | 2026-11-01 | New `Insights` package: runway + emergency ETA, what-if sandbox (in-memory `TransferCalculator`), history chart (Swift Charts). See [Insights.md](./Insights.md) |
 | Payday estimate + safe-to-spend | 2026-11-01 | Payday = Nth working day (Romanian holidays incl. Orthodox Easter), reminders for the next 12 estimated paydays (skips planned months), Dashboard "≈ X RON/day until payday" card; onboarding re-run keeps history. See [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md) |
+| Code review fixes (15) | 2026-11-01 | Deep review of the branch, all findings fixed: other-locale decimal paste (×100), safe-to-spend before payday (uses last month's plan or "starts on payday"), all-or-nothing `restore`/`saveOnboarding` (`allOrNothing`), stale New Month ticks, salary keyboard dismiss, best-effort backup pruning, background-task expiry, import aborts if the safety copy fails, serialized payday reminders, Settings › Data presentations hosted on the Form, one monthly income everywhere, recorded-vs-live plan rule in Domain (`MonthlyHistory.plan(for:livePlan:)`), dead code removed |
 
 ### In Progress
 
@@ -268,6 +269,12 @@ implementation agents in isolated git worktrees, merged into `feature/review-fol
 5. **`xcstringstool sync --skip-marking-strings-stale`** adds extracted strings without marking the
    existing `.localized` keys stale; the bridge's `LocalizationPlanner` can create unwanted
    `InfoPlist.xcstrings` and stale marks — review its changes.
+6. **Presentations in a lazy `Form` must hang off the `Form`**, not a row or `Section`: off-screen
+   rows/sections are not instantiated, so their `.fileImporter`/alerts never fire.
+7. **Formatting while typing needs the previous text** to tell paste from backspace (deleting from
+   "1.234" must not turn into the decimal 1,23).
+8. **`rollback()` on any failure, not only a failed save:** a throw between queued deletes and the
+   commit otherwise leaves deletions pending for the next unrelated save (`allOrNothing`).
 
 ### 2026-09-27 - Performance Audit
 

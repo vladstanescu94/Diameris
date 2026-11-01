@@ -16,7 +16,7 @@ struct SettingsSheet: View {
 
     var body: some View {
         let profile = userProfiles.first
-        let monthlyIncome = incomes.first?.amount ?? 0
+        let monthlyIncome = incomes.first?.monthlyAmount ?? 0
         let allocation = savingsAllocations.first?.toEntry() ?? SavingsAllocationEntry()
         let plan = TransferCalculator.calculate(
             income: monthlyIncome,

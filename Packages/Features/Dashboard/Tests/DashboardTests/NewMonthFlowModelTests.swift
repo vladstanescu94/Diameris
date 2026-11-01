@@ -118,18 +118,18 @@ struct NewMonthFlowModelTests {
         flow.advance()
 
         let data = flow.completionData(transfersExecuted: true)
-        #expect(data.income == 12000)
-        #expect(data.reconciledBalances[emergencyId] == 28000)
+        #expect(data.record.balancesBefore[emergencyId] == 28000)
 
         // Available = 12000 - 3500 = 8500; savings 25% = 2125, all needed by the emergency fund
         // (target 3 × 12000 = 36000, balance 28000). Remaining 6375 goes to personal.
-        let plan = data.transferPlan
+        let plan = flow.plan
         #expect(plan.availableIncome == 8500)
         #expect(plan.emergencyAllocation?.amount == 2125)
         #expect(plan.remainingMoney == 6375)
+        #expect(data.record.totalSavings == 2125)
+        #expect(data.record.remainingMoney == 6375)
 
         let balances = data.record.balancesAfter
-        #expect(balances == dashboard.computeUpdatedBalances(from: data))
         #expect(balances[emergencyId] == 30125, "28000 reconciled + 2125")
         #expect(balances[savingsId] == 5000, "Untouched: emergency took all savings")
         #expect(balances[jointId] == 1550, "50 reconciled + 1500 food transfer, not 200 + 1500")
@@ -192,6 +192,31 @@ struct NewMonthFlowModelTests {
 
         flow.toggleTransfer(jointId)
         #expect(flow.allTransfersTicked(in: checklist) == false, "A second tap unticks")
+        #expect(flow.completedTransfers(in: checklist) == [savingsId, personalId])
+    }
+
+    @Test func `A tick doesn't survive a change to the transfer's amount`() {
+        let dashboard = makeDashboard()
+        dashboard.savingsPercentage = 0.10
+        dashboard.savingsBoostEnabled = true
+        dashboard.savingsBoostMultiplier = 3
+        let flow = makeFlow(dashboard)
+        flow.income = 10000
+        for item in flow.checklist.items {
+            flow.toggleTransfer(item.id)
+        }
+        #expect(flow.allTransfersTicked(in: flow.checklist))
+
+        // Turning the boost off moves less to savings and more to personal.
+        flow.savingsBoostEnabled = false
+        let checklist = flow.checklist
+
+        #expect(flow.allTransfersTicked(in: checklist) == false)
+        #expect(flow.completedTransfers(in: checklist) == [jointId], "Only Joint's amount is unchanged")
+        #expect(flow.completionData(transfersExecuted: flow.allTransfersTicked(in: checklist)).record.transfersExecuted == false)
+
+        flow.savingsBoostEnabled = true
+        #expect(flow.allTransfersTicked(in: flow.checklist), "Back to the amounts that were ticked")
     }
 
     @Test func `Saving with transfers pending is recorded as such`() {

@@ -35,6 +35,17 @@ public struct NewMonthSheet: View {
                             Button("Back".localized, systemImage: "chevron.left", action: goBack)
                         }
                     }
+                    // The decimal pad has no return key, and the salary step is too short to
+                    // scroll the keyboard away.
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button(
+                            String(localized: "Hide Keyboard", bundle: .module, comment: "Keyboard toolbar button in New Month that hides the number pad"),
+                            systemImage: "keyboard.chevron.compact.down"
+                        ) {
+                            KeyboardHelper.dismiss()
+                        }
+                    }
                 }
         }
         .presentationDetents([.large])
@@ -90,10 +101,11 @@ private extension NewMonthSheet {
             )
 
         case .transferPlan:
+            let checklist = flow.checklist
             TransferPlanStep(
                 transferPlan: flow.plan,
-                checklist: flow.checklist,
-                completedTransfers: flow.completedTransfers,
+                checklist: checklist,
+                completedTransfers: flow.completedTransfers(in: checklist),
                 savingsBoost: flow.offersSavingsBoost ? $flow.savingsBoostEnabled : nil,
                 savingsAllocation: flow.savingsAllocation,
                 currency: currency,

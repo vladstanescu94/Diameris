@@ -7,7 +7,12 @@ extension AmountFormatter {
     ///
     /// The decimal pad offers only `locale`'s decimal separator, so in typed text the locale's
     /// grouping separator is grouping. Pasted text in another convention goes through `parse`.
-    public static func formatWhileTyping(_ text: String, locale: Locale = .current) -> String {
+    /// A lone grouping separator followed by one or two digits ("1234.56" in Romanian) can't
+    /// come from typing, only from a paste or from deleting a digit ("1.234" → "1.23"), so it
+    /// reads as a decimal separator unless `text` is `previous` with characters deleted.
+    ///
+    /// - Parameter previous: The field's text before this edit, when known.
+    public static func formatWhileTyping(_ text: String, previous: String? = nil, locale: Locale = .current) -> String {
         let decimalSeparator = Character(locale.decimalSeparator ?? ".")
         let groupingSeparator = Character(locale.groupingSeparator ?? ",")
         let allowed = Set("0123456789").union([decimalSeparator, groupingSeparator])
@@ -15,6 +20,8 @@ extension AmountFormatter {
         let parts = text.split(separator: decimalSeparator, maxSplits: 1, omittingEmptySubsequences: false)
         let isTyped = text.allSatisfy { allowed.contains($0) || $0.isWhitespace }
             && (parts.count < 2 || !parts[1].contains(where: { $0 == groupingSeparator || $0 == decimalSeparator }))
+            && !(endsInForeignDecimal(text, decimalSeparator: decimalSeparator, groupingSeparator: groupingSeparator)
+                 && !isDeletion(text, from: previous))
         guard isTyped else {
             return formatForTyping(parse(text, locale: locale), locale: locale)
         }
@@ -60,6 +67,27 @@ extension AmountFormatter {
 private extension AmountFormatter {
     static let maxTypedFractionDigits = 2
     static let digitsPerGroup = 3
+
+    /// "1234.56" in Romanian: no decimal separator, and a single grouping separator followed by
+    /// one or two digits that end the text.
+    static func endsInForeignDecimal(_ text: String, decimalSeparator: Character, groupingSeparator: Character) -> Bool {
+        let kept = text.filter { !$0.isWhitespace }
+        guard !kept.contains(decimalSeparator),
+              kept.count(where: { $0 == groupingSeparator }) == 1,
+              let separator = kept.firstIndex(of: groupingSeparator) else { return false }
+        let after = kept[kept.index(after: separator)...]
+        return (1...maxTypedFractionDigits).contains(after.count) && after.allSatisfy(\.isNumber)
+    }
+
+    /// `text` is `previous` with one or more characters removed (backspace or cut).
+    static func isDeletion(_ text: String, from previous: String?) -> Bool {
+        guard let previous, text.count < previous.count else { return false }
+        var remaining = text[...]
+        for character in previous where remaining.first == character {
+            remaining.removeFirst()
+        }
+        return remaining.isEmpty
+    }
 
     /// "0012345" → "12.345". Leading zeros go, except a lone "0".
     static func grouped(_ digits: String, separator: Character) -> String {

@@ -59,14 +59,35 @@ struct SpendingAllowanceCardTests {
         #expect(text.detail.hasPrefix("Estimated payday:"))
     }
 
-    @Test func `Before the estimated payday the live plan is spread over the days left`() throws {
-        let third = try #require(Calendar.bucharest.date(bySettingHour: 12, minute: 0, second: 0, of: try date("2026-11-03")))
+    @Test func `Before the estimated payday last month's plan is spread over the days left`() throws {
+        let dashboard = makeDashboard()
+        let october = MonthlyPlanRecord(
+            month: try date("2026-10-01"), income: 10000, totalExpenses: 2000, totalSavings: 7100,
+            remainingMoney: 900, remainingDestination: .personal, transfersExecuted: true,
+            plannedAt: try date("2026-10-07"), accounts: []
+        )
+        dashboard.monthlyHistory = MonthlyHistory([october])
 
-        let allowance = makeDashboard().spendingAllowance(now: third, calendar: .bucharest)
+        let allowance = dashboard.spendingAllowance(now: try thirdOfNovember(), calendar: .bucharest)
 
-        #expect(allowance.isFromRecordedPlan == false)
+        #expect(allowance.isFromRecordedPlan)
         #expect(allowance.untilPayday?.daysLeft == 3)
-        #expect(allowance.untilPayday?.perDay == 2000, "6000 over the 3rd, 4th and 5th")
+        #expect(allowance.untilPayday?.perDay == 300, "October's 900 over the 3rd, 4th and 5th, not November's 6000")
+    }
+
+    @Test func `Before the estimated payday with no plan for last month, the card waits for payday`() throws {
+        let allowance = makeDashboard().spendingAllowance(now: try thirdOfNovember(), calendar: .bucharest)
+
+        #expect(try allowance.timing == .waitingForPayday(estimatedPayday: date("2026-11-06")))
+
+        let text = SafeToSpendText(allowance: allowance, currency: .ron)
+        #expect(text.headline == "Your daily estimate starts on payday")
+        #expect(text.detail.hasPrefix("Estimated payday:"))
+        #expect(text.accessibilityLabel.hasPrefix(text.headline))
+    }
+
+    private func thirdOfNovember() throws -> Date {
+        try #require(Calendar.bucharest.date(bySettingHour: 12, minute: 0, second: 0, of: try date("2026-11-03")))
     }
 
     @Test func `The card says "about" and the per-day amount, with days left and the monthly total`() throws {

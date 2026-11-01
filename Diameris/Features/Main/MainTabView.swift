@@ -32,6 +32,9 @@ struct MainTabView: View {
 
     private var userProfile: UserProfile? { userProfiles.first }
 
+    /// Every tab plans one month, so all of them read the income's monthly equivalent.
+    private var monthlyIncome: Decimal { incomes.first?.monthlyAmount ?? 0 }
+
     var body: some View {
         TabView {
             Tab("Dashboard".localized, systemImage: "chart.pie.fill") {
@@ -126,23 +129,25 @@ struct MainTabView: View {
     }
 
     private func refreshAllData() {
-        loadDashboardData()
+        // Decoding every record's snapshot JSON is the costly part, so it happens once.
+        let history = MonthlyHistory(monthlyRecords.map { $0.toEntry() })
+        loadDashboardData(history: history)
         loadExpensesData()
-        loadInsightsData()
+        loadInsightsData(history: history)
     }
 
-    private func loadDashboardData() {
+    private func loadDashboardData(history: MonthlyHistory) {
         guard let profile = userProfile else {
             dashboardViewModel.hasCompletedOnboarding = false
             return
         }
         dashboardViewModel.loadData(from: StoredDashboardData(
             profile: profile,
-            monthlyIncome: incomes.first?.amount ?? 0,
+            monthlyIncome: monthlyIncome,
             accounts: accounts,
             expenses: expenses,
             allocation: savingsAllocations.first,
-            monthlyRecords: monthlyRecords
+            monthlyHistory: history
         ))
         // A stored profile means onboarding finished, even if the name or income is empty.
         dashboardViewModel.hasCompletedOnboarding = true
@@ -154,7 +159,7 @@ struct MainTabView: View {
         guard let profile = userProfile else { return }
 
         expensesViewModel.currency = Currency(rawValue: profile.currencyCode) ?? .ron
-        expensesViewModel.monthlyIncome = incomes.first?.monthlyAmount ?? 0
+        expensesViewModel.monthlyIncome = monthlyIncome
 
         expensesViewModel.applyStoredCategories(customCategories.map { $0.toCategory() })
 
@@ -185,19 +190,19 @@ struct MainTabView: View {
 
     // MARK: - Insights Data Management
 
-    private func loadInsightsData() {
+    private func loadInsightsData(history: MonthlyHistory) {
         guard let profile = userProfile else {
             insightsViewModel.clear()
             return
         }
         insightsViewModel.load(InsightsInput(
             currency: Currency(rawValue: profile.currencyCode) ?? .ron,
-            monthlyIncome: incomes.first?.monthlyAmount ?? 0,
+            monthlyIncome: monthlyIncome,
             accounts: accounts.map { $0.toEntry() },
             expenses: expenses.map { $0.toEntry() },
             allocation: savingsAllocations.first?.toEntry() ?? SavingsAllocationEntry(),
             remainingDestination: profile.remainingMoneyDestination,
-            history: MonthlyHistory(monthlyRecords.map { $0.toEntry() })
+            history: history
         ))
     }
 

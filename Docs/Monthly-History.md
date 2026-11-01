@@ -21,6 +21,8 @@ let history = MonthlyHistory(records)          // sorts newest first
 history.records                                // [MonthlyPlanRecord]
 history.record(for: .now)                      // this calendar month's plan, if any
 history.latest(before: .now)                   // the newest plan of an earlier month
+history.record(forMonthBefore: .now)           // last calendar month's plan, if any
+history.plan(for: .now, livePlan: plan)        // this month's record, else the live plan (MonthPlanFigures)
 MonthlyHistory.monthStart(of: date)            // the `month` a record is stored under
 ```
 
@@ -132,7 +134,11 @@ from `balanceBefore` makes a re-run with the same inputs produce the same balanc
 
 ## Dashboard: recorded vs live plan
 
-`DashboardViewModel.monthSummary(livePlan:now:calendar:)` returns a `MonthSummary`:
+The rule lives in Domain: `MonthlyHistory.plan(for:livePlan:calendar:)` returns `MonthPlanFigures`
+(income, expenses, savings, remaining money and destination, shortfall, and the `record` they came
+from, nil for the live plan). A record saved before destinations were stored takes the live plan's
+destination. `DashboardViewModel.monthSummary(livePlan:now:calendar:)` and
+`SpendingAllowance.estimate(history:…)` both delegate to it. `monthSummary` returns a `MonthSummary`:
 
 - **This month has a record** → income, expenses, savings, remaining money and destination come
   from the record; status `.planned(month:plannedAt:transfersExecuted:)`, shown as
@@ -151,9 +157,9 @@ always show current data.
 
 | Suite | Covers |
 |---|---|
-| Domain `MonthlyPlanRecordTests` | Building a record (before/moved/after, sums to income), history lookups, month start |
+| Domain `MonthlyPlanRecordTests` | Building a record (before/moved/after, sums to income), history lookups (incl. last month), month start, recorded vs live plan figures |
 | Domain `NewMonthStartTests` | First run vs re-run seeds, income suggestion, accounts added after a plan |
 | Domain `TransferChecklistTests` | Merged rows, hidden zero rows, full fund note, primary name and amount |
 | Persistence `ModelContextNewMonthTests` | Record written with income/balances, same-month upsert, separate months, full rollback on failure, boost choice |
-| Dashboard `NewMonthFlowModelTests` | Flow → record, re-run idempotence, checklist ticks, pending transfers |
+| Dashboard `NewMonthFlowModelTests` | Flow → record, re-run idempotence, checklist ticks (a tick counts only at the amount it was ticked at, e.g. boost toggled after ticking), pending transfers |
 | Dashboard `MonthSummaryTests` | Recorded vs live summary and status |

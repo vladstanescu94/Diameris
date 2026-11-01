@@ -42,7 +42,7 @@ struct SafeToSpendCard: View {
             onPlanMonth.map {
                 ($0, String(localized: "Opens New Month", bundle: .module, comment: "VoiceOver hint for the plan-this-month prompt on the Dashboard"))
             }
-        case .untilPayday:
+        case .untilPayday, .waitingForPayday:
             nil
         }
     }
@@ -125,8 +125,12 @@ struct SafeToSpendText {
 
         case .paydayMayHaveLanded(let estimatedPayday):
             headline = String(localized: "Payday may have landed: plan this month", bundle: .module, comment: "Dashboard prompt that opens New Month once the estimated payday has passed")
-            let day = estimatedPayday.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-            detail = String(localized: "Estimated payday: \(day)", bundle: .module, comment: "Dashboard: the estimated payday; a short date like Fri, 6 Nov")
+            detail = Self.estimatedPayday(estimatedPayday)
+            accessibilityLabel = [headline, detail].joined(separator: ". ")
+
+        case .waitingForPayday(let estimatedPayday):
+            headline = String(localized: "Your daily estimate starts on payday", bundle: .module, comment: "Dashboard: before this month's payday, with no plan for last month, there is no per-day spending estimate yet")
+            detail = Self.estimatedPayday(estimatedPayday)
             accessibilityLabel = [headline, detail].joined(separator: ". ")
 
         case .untilPayday(let untilPayday):
@@ -148,6 +152,11 @@ struct SafeToSpendText {
                 accessibilityLabel = [headline, spokenDaysLeft].joined(separator: ", ")
             }
         }
+    }
+
+    private static func estimatedPayday(_ date: Date) -> String {
+        let day = date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        return String(localized: "Estimated payday: \(day)", bundle: .module, comment: "Dashboard: the estimated payday; a short date like Fri, 6 Nov")
     }
 }
 

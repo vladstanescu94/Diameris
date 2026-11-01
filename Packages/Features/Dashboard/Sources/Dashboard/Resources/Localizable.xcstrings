@@ -641,6 +641,17 @@
         }
       }
     },
+    "Hide Keyboard" : {
+      "comment" : "Keyboard toolbar button in New Month that hides the number pad",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ascunde tastatura"
+          }
+        }
+      }
+    },
     "How much did you receive?" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1335,6 +1346,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planul tău de transfer"
+          }
+        }
+      }
+    },
+    "Your daily estimate starts on payday" : {
+      "comment" : "Dashboard: before this month's payday, with no plan for last month, there is no per-day spending estimate yet",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Estimarea zilnică începe de ziua de salariu"
           }
         }
       }

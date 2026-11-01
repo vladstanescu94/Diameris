@@ -33,8 +33,9 @@ final class NewMonthFlowModel {
 
     var savingsBoostEnabled: Bool
 
-    /// Checklist items (account ids) the user ticked in step 3.
-    var completedTransfers: Set<UUID> = []
+    /// The amount of each transfer the user ticked in step 3, by account id. A tick counts only
+    /// while the amount is unchanged: a different amount is a transfer not made yet.
+    private(set) var tickedAmounts: [UUID: Decimal] = [:]
 
     @ObservationIgnored private let dashboard: DashboardViewModel
     @ObservationIgnored private let clock: () -> Date
@@ -124,27 +125,33 @@ final class NewMonthFlowModel {
     // MARK: - Checklist
 
     func toggleTransfer(_ id: UUID) {
-        if completedTransfers.contains(id) {
-            completedTransfers.remove(id)
+        guard let item = checklist.items.first(where: { $0.id == id }) else { return }
+        if isTicked(item) {
+            tickedAmounts[id] = nil
         } else {
-            completedTransfers.insert(id)
+            tickedAmounts[id] = item.amount
         }
     }
 
-    /// Ignores ticks left on items a later edit removed from the plan.
+    func isTicked(_ item: TransferChecklist.Item) -> Bool {
+        tickedAmounts[item.id] == item.amount
+    }
+
+    /// The items ticked at their current amount.
+    func completedTransfers(in checklist: TransferChecklist) -> Set<UUID> {
+        Set(checklist.items.filter(isTicked).map(\.id))
+    }
+
+    /// Ignores ticks left on items a later edit removed from the plan or changed the amount of.
     func allTransfersTicked(in checklist: TransferChecklist) -> Bool {
-        checklist.items.allSatisfy { completedTransfers.contains($0.id) }
+        checklist.items.allSatisfy(isTicked)
     }
 
     // MARK: - Completion
 
     /// Data handed back to the app when the user confirms the plan.
     func completionData(transfersExecuted: Bool) -> NewMonthCompletionData {
-        let plan = plan
-        return NewMonthCompletionData(
-            income: income,
-            transferPlan: plan,
-            reconciledBalances: balances,
+        NewMonthCompletionData(
             savingsBoostEnabled: offersSavingsBoost ? savingsBoostEnabled : nil,
             record: MonthlyPlanRecord.planned(
                 month: start.month,

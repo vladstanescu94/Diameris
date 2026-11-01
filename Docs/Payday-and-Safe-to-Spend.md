@@ -59,8 +59,9 @@ calendar (`year/100 − year/400 − 2` days, 13 in 1900–2099): 2025-04-20, 20
 | Not planned, estimate still ahead | `.upcoming(this month's payday)` | Waiting for this month's salary |
 | Not planned, estimate today or past | `.mayHaveLanded(this month's payday)` | The salary has probably arrived; plan the month |
 
-The cycle starts on the plan's date (`plannedAt`) when the month is planned, else today, and ends on
-the estimated next payday.
+The cycle starts on the plan's date (`plannedAt`) and ends on the estimated next payday. Before this
+month's estimated payday in an unplanned month, the money being spent is last month's, so the cycle
+is last month's plan up to this month's payday (see Which plan below).
 
 ## Safe to spend (`Domain/UseCases/SpendingAllowance.swift`)
 
@@ -83,9 +84,20 @@ and never counts. Negative or zero remaining money means 0.
 ### Which plan
 
 `SpendingAllowance.estimate(history:livePlan:accounts:paydayWorkingDay:holidays:now:calendar:)`:
-this calendar month's record (its `remainingMoney`, `remainingDestination`, and `plannedAt` as the
-cycle start) if there is one, otherwise today's live `TransferCalculator` plan. Same rule as the
-Monthly Summary card ([Monthly-History.md](./Monthly-History.md#dashboard-recorded-vs-live-plan)).
+
+| Situation | Money spread | Cycle |
+|---|---|---|
+| This month has a record | The record (`MonthlyHistory.plan(for:livePlan:)`, same rule as the Monthly Summary card, [Monthly-History.md](./Monthly-History.md#dashboard-recorded-vs-live-plan)) | `plannedAt` → next month's payday |
+| Not planned, this month's payday still ahead, last month has a record | Last month's record (`record(forMonthBefore:)`) | Its `plannedAt` → this month's payday |
+| Not planned, this month's payday still ahead, no record for last month | Nothing: `.waitingForPayday` | — |
+| Not planned, payday today or past | Today's live plan, no per-day figure: `.paydayMayHaveLanded` | — |
+| No payday set | This month's record, else today's live plan: `.noPayday` | — |
+
+Why: before payday, this month's live plan is the *next* salary's money. Dividing it by the few
+days left until payday overstated the daily figure about tenfold (on 3 November, a whole month's
+free money over 3 days). The lower-level `estimate(remainingMoney:destination:accounts:monthPlannedAt:…)`
+is for this month's money: with `monthPlannedAt == nil` and payday ahead it returns
+`.waitingForPayday`.
 
 ### Result
 
@@ -96,6 +108,7 @@ Monthly Summary card ([Monthly-History.md](./Monthly-History.md#dashboard-record
 | `.noPayday` | No payday set |
 | `.untilPayday(cycleStart, nextPayday, daysLeft, perDay)` | `perDay = floor(spendable / daysLeft)`, whole currency units rounded down so it never overstates |
 | `.paydayMayHaveLanded(estimatedPayday)` | Estimated payday passed in an unplanned month: no per-day figure |
+| `.waitingForPayday(estimatedPayday)` | This month's payday still ahead and no record for last month: no per-day figure until payday |
 
 Spending isn't tracked, so `perDay` assumes the whole amount is still there; it grows as payday
 approaches.
@@ -110,6 +123,7 @@ First card on the Dashboard. A tinted content card (`accentSecondary` at `Opacit
 | Until payday, remaining goes to savings | "Your leftover money goes to savings" | "≈ 12 days left" | — |
 | Until payday, nothing left | "Nothing left to spend this month" | "≈ 12 days left" | — |
 | Payday may have landed | "Payday may have landed: plan this month" | "Estimated payday: Fri, 6 Nov" | Opens New Month (`openNewMonthFlow`) |
+| Waiting for payday | "Your daily estimate starts on payday" | "Estimated payday: Fri, 6 Nov" | — |
 | No payday | "≈ 1.020 RON free this month" (or one of the messages above) | "Set your payday to see how much you can spend each day" | Opens Settings |
 
 VoiceOver reads it as one element and says "About … a day until payday" instead of "≈". At
@@ -156,6 +170,6 @@ with the next estimated payday ("Next estimated payday: Fri, November 6.") and t
 |---|---|
 | Domain `PublicHolidaysTests` | Orthodox Easter 2023–2028, the 2026 holiday set, 6/7 January only from 2024, Rusalii in June, day arithmetic |
 | Domain `PaydayScheduleTests` | Settings (1–10, default 5, off clears the reminder), Nth working day in real months (Jan/May/Nov/Dec 2026, April with Easter, Jan 2027), no-holiday comparison, cycle status (before/on/after payday, planned early), days left (DST), next payday, reminder dates (planned month skipped, today before/after 09:00, a year) |
-| Domain `SpendingAllowanceTests` | Spendable by destination, savings with no savings account, zero/negative, linked expenses excluded, per day (rounding down), planned cycle to next month, payday may have landed, no payday, recorded vs live plan |
+| Domain `SpendingAllowanceTests` | Spendable by destination, savings with no savings account, zero/negative, linked expenses excluded, per day (rounding down), planned cycle to next month, payday may have landed, no payday, recorded vs live plan, before payday (last month's plan, waiting for payday without one, older records ignored) |
 | Dashboard `SpendingAllowanceCardTests` | View model feeds Domain the plan and payday; card wording for every state |
 | Persistence `ModelContextWritesTests` | `saveSettings` stores/keeps the payday, invalid values stored as `nil`, onboarding re-run keeps the payday |

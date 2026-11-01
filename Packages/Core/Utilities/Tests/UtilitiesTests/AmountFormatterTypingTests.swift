@@ -38,6 +38,34 @@ struct AmountFormatterTypingTests {
     }
 
     @Test(arguments: [
+        (romanian, "1234.56", "1.234,56"),
+        (romanian, "1234.5", "1.234,5"),
+        (romanian, "12.05", "12,05"),
+        (romanian, "1.234", "1.234"),
+        (romanian, "1.234.567", "1.234.567"),
+        (english, "1234,56", "1,234.56"),
+        (english, "1234,5", "1,234.5"),
+        (english, "1,234", "1,234"),
+        (english, "1,234,567", "1,234,567")
+    ])
+    func `A pasted decimal in the other convention keeps its decimals, grouping stays grouping`(
+        locale: Locale, pasted: String, shown: String
+    ) {
+        #expect(AmountFormatter.formatWhileTyping(pasted, previous: "", locale: locale) == shown)
+    }
+
+    @Test(arguments: [
+        (romanian, "1.234", "1.23", "123"),
+        (romanian, "12.345", "12.45", "1.245"),
+        (english, "1,234", "1,23", "123")
+    ])
+    func `Deleting a digit after a grouping separator regroups instead of making decimals`(
+        locale: Locale, previous: String, edited: String, shown: String
+    ) {
+        #expect(AmountFormatter.formatWhileTyping(edited, previous: previous, locale: locale) == shown)
+    }
+
+    @Test(arguments: [
         // Typed "5" at the very start of "1.000": the caret stays after the 5.
         ("51.000", 1, "51.000", 1),
         // Typed "9" after "3.00" in "3.000": "3.0090" regroups to "30.090", caret after "3009".

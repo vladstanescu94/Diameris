@@ -62,5 +62,14 @@ struct FinancialStandingTests {
 
         #expect(result.emergencyFund.monthsToTarget == 12)
         #expect(result.emergencyBalance == 12000)
+        #expect(result.emergencyProgress == 0.4, "12000 of 30000")
+    }
+
+    @Test func `No emergency progress without a target`() {
+        let noIncome = standing(accounts: [primary, emergency], expenses: [], income: 0)
+        let noEmergency = standing(accounts: [primary, savings], expenses: [])
+
+        #expect(noIncome.emergencyProgress == nil)
+        #expect(noEmergency.emergencyProgress == nil)
     }
 }

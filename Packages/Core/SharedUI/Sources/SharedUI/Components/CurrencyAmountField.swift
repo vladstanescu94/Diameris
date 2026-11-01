@@ -86,9 +86,9 @@ private extension CurrencyAmountField {
         .keyboardType(.decimalPad)
         .focused($isFocused)
         .multilineTextAlignment(.trailing)
-        .onChange(of: amountText) { _, newValue in
+        .onChange(of: amountText) { oldValue, newValue in
             // Regrouping writes the text again; the second pass is already stable.
-            let grouped = AmountFormatter.formatWhileTyping(newValue)
+            let grouped = AmountFormatter.formatWhileTyping(newValue, previous: oldValue)
             if grouped != newValue {
                 let caret = caretOffset(in: newValue)
                 amountText = grouped

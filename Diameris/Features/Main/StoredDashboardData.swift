@@ -22,10 +22,10 @@ struct StoredDashboardData: DashboardDataProvider {
         accounts: [Account],
         expenses: [Expense],
         allocation: SavingsAllocation?,
-        monthlyRecords: [MonthlyRecord]
+        monthlyHistory: MonthlyHistory
     ) {
         userName = profile.name
-        monthlyHistory = MonthlyHistory(monthlyRecords.map { $0.toEntry() })
+        self.monthlyHistory = monthlyHistory
         self.monthlyIncome = monthlyIncome
         currency = Currency(rawValue: profile.currencyCode) ?? .ron
         remainingMoneyDestination = profile.remainingMoneyDestination

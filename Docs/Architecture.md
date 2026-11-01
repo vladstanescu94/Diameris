@@ -128,7 +128,8 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses ──► Domain, Desig
   models to feature values, and writes through the operations in
   `Persistence/ModelContext+Writes.swift`: `saveOnboarding`, `insertExpense`, `updateExpense`,
   `deleteExpense`, `setExpenseEnabled`, `insertCustomCategory`, `deleteCustomCategory`,
-  `applyNewMonth`, `saveSettings`, `updateAccount` and `deleteAllData`. Each saves once, rolls
+  `applyNewMonth`, `saveSettings`, `updateAccount`, `deleteAllData` and `restore(from:)`
+  (`ModelContext+Backup.swift`). Each saves once, rolls
   the context back if the save fails, and rethrows. Callers log the error with
   `Logger.persistence`, and show `saveFailedAlert` where the user would otherwise lose input.
 - **Startup repair:** `ModelContext.repairDanglingExpenseLinks()` runs once per launch, before
@@ -143,7 +144,11 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses ──► Domain, Desig
 - **`PersistenceSchema.models`** is the single list of `@Model` types. The app container, the
   tests and `deleteAllData()` all use it. Schema changes must be additive: new stored
   properties need a default, and entities and properties are never renamed or removed. The
-  launch path calls `fatalError` if the store can't be opened.
+  launch path (`StoreLoader`) snapshots the raw store first and shows a recovery screen instead
+  of crashing if the store can't be opened. See [Backup-and-Recovery.md](./Backup-and-Recovery.md).
+- **Backup format:** `DiamerisBackup` (Domain) is the JSON export of every model;
+  `ModelContext.makeBackup()` / `restore(from:)` map it, and a new stored property must be added
+  to both.
 - **Account and destination rules live in Domain** (`[AccountEntry].canAssign(_:toAccount:)`,
   `availableRemainingDestinations`, `resolvedRemainingDestination(_:)`,
   `SavingsAllocationEntry.withSafeBoost`). UIs use them to offer only valid choices, and

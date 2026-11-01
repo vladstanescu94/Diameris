@@ -48,7 +48,6 @@ private struct InsightsContent: View {
                         currency: viewModel.currency
                     )
                 }
-                UpcomingBillsCard(bills: viewModel.bills, currency: viewModel.currency)
                 WhatIfCard(model: viewModel.whatIf)
                 HistoryCard(trend: viewModel.trend, currency: viewModel.currency)
             }

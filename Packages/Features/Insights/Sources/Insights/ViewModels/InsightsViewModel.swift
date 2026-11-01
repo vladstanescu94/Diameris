@@ -13,7 +13,6 @@ public final class InsightsViewModel {
     public private(set) var standing: FinancialStanding?
     /// The month the emergency fund's next contribution lands in.
     public private(set) var nextContributionMonth: Date = .now
-    public private(set) var bills = UpcomingBills(expenses: [], accounts: [], now: .now)
     public private(set) var trend = HistoryTrend(history: MonthlyHistory())
 
     public let whatIf = WhatIfModel()
@@ -30,7 +29,6 @@ public final class InsightsViewModel {
             remainingDestination: input.remainingDestination
         )
         nextContributionMonth = input.history.nextUnplannedMonth(after: now, calendar: calendar)
-        bills = UpcomingBills(expenses: input.expenses, accounts: input.accounts, now: now, calendar: calendar)
         trend = HistoryTrend(history: input.history)
         whatIf.load(input, nextContributionMonth: nextContributionMonth)
         hasData = true

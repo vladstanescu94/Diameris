@@ -25,16 +25,6 @@ struct InsightsViewModelTests {
         #expect(standing.emergencyFund.monthsToTarget == 4)
     }
 
-    @Test func `Annual bills come with their due month`() {
-        let viewModel = InsightsViewModel()
-
-        viewModel.load(Fixture.input(), now: now, calendar: .bucharest)
-
-        #expect(viewModel.bills.dated.map(\.name) == ["Insurance"])
-        #expect(viewModel.bills.dated.first?.monthsUntilDue == 4)
-        #expect(viewModel.bills.dated.first?.isPaidFromPrimary == true)
-    }
-
     @Test func `A planned month moves the next contribution to the following month`() {
         let viewModel = InsightsViewModel()
         let history = MonthlyHistory([Fixture.record(month: date("2026-11-01"), savings: 1475)])

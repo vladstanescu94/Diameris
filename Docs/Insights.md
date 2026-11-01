@@ -1,7 +1,7 @@
 # Insights
 
 The third tab. It reads the user's data and explains it: how long savings would last, when the
-emergency fund fills up, which annual bills are coming, what would change under a different
+emergency fund fills up, what would change under a different
 salary or savings rate, and how past months went. It never writes anything.
 
 Diameris is an estimation tool, so Insights shows whole-unit amounts (`AmountFormatter`), one
@@ -15,13 +15,12 @@ decimal for months of runway, and month-level dates.
 |---|---|---|
 | `FinancialStanding` | Domain `UseCases/FinancialStanding.swift` | Runway + emergency outlook |
 | `EmergencyFundOutlook` | Domain `UseCases/EmergencyFundOutlook.swift` | Months until the emergency fund reaches its target; `MonthlyHistory.nextUnplannedMonth(after:)` |
-| `UpcomingBills` / `UpcomingBill` | Domain `UseCases/UpcomingBills.swift` | Annual bills by next due month |
 | `WhatIfScenario` / `WhatIfBaseline` / `WhatIfOutcome` | Domain `UseCases/WhatIf.swift` | Sandbox maths |
 | `HistoryTrend` | Domain `UseCases/HistoryTrend.swift` | Recorded months as a series, averages |
 | `InsightsInput` | `Packages/Features/Insights` | Plain values the app target maps from storage |
 | `InsightsViewModel` | Insights | Computes everything once per data load |
 | `WhatIfModel` | Insights | Scenario state; recomputes the "after" outcome on every change |
-| `InsightsView`, `StandingCard`, `UpcomingBillsCard`, `HistoryCard`, `WhatIfView` | Insights | UI |
+| `InsightsView`, `StandingCard`, `HistoryCard`, `WhatIfView` | Insights | UI |
 
 **Data in.** `MainTabView.loadInsightsData()` runs with the other loaders in `refreshAllData()`
 (so `DataObserver` saves refresh it) and builds `InsightsInput` from `@Query` results:
@@ -60,22 +59,12 @@ up, so the closed form is exact for a constant income. The ETA month is
 month, or next month once this month already has a `MonthlyRecord` (its transfer is already in the
 balance). Shown as "Full around March 2027 (in 4 months), adding 1,500 RON a month".
 
-## 2. Upcoming bills
+## 2. Upcoming bills (removed)
 
-Enabled annual expenses only.
-
-- **monthsUntilDue** = (dueMonth − currentMonth + 12) mod 12 (0 = due this month).
-- **nextDueDate** = first day of that month.
-- **monthlySetAside** = annual amount ÷ monthsUntilDue, in cents; nil when due this month (the
-  whole amount is needed now) or without a due month.
-- **Sort**: dated bills by monthsUntilDue then name; bills without a due month after them, by name
-  ("No due month set").
-- **Funding account**: same rule as `TransferCalculator.distributeExpenses` — a bill linked to an
-  existing non-primary account "Builds up in <account>"; unlinked, linked to primary, or linked to a
-  deleted account is "Paid from Primary".
-- **Primary is the intended home for annual costs.** Each month's share of an annual expense stays
-  in Primary and compounds there until the payment comes due (car insurance etc.); Primary pays it
-  automatically. "Paid from Primary" is therefore shown neutrally — no warning or nudge to relink.
+Removed 2026-11-01 at the user's request: most annual expenses (gym, supplements…) aren't lump-sum
+bills, and Primary already accumulates their monthly share until they're paid, so a bill calendar
+added noise. `Expense.dueMonth` stays in the schema (stored data must keep opening) and is still
+editable and shown on Expenses rows.
 
 ## 3. What-if sandbox
 
@@ -121,7 +110,7 @@ income, expenses, savings, remaining, transfersExecuted).
 - `NavigationStack` + `ScrollView`, large title "Insights"; cards use `InsightCard`
   (`.fill.quaternary` rounded rectangle, not glass). Glass only on controls ("Open sandbox"
   `.buttonStyle(.glass)`, the amount field, toolbar).
-- Dynamic Type: text styles throughout; bill rows stack vertically at accessibility sizes,
+- Dynamic Type: text styles throughout; rows stack vertically at accessibility sizes,
   history rows and what-if rows use `ViewThatFits`; the chart height is `@ScaledMetric`.
 - VoiceOver: card titles are headers; rows combine into one element; what-if rows read
   "<after>, was <before>"; sliders expose their value text.
@@ -143,9 +132,8 @@ income, expenses, savings, remaining, transfersExecuted).
 |---|---|
 | Domain `FinancialStandingTests` | Runway formula, disabled expenses, no expenses, overdrawn savings, outlook from today's plan |
 | Domain `EmergencyFundOutlookTests` | Every outlook case, rounding up, split mode, completion month, next unplanned month |
-| Domain `UpcomingBillsTests` | Sorting from the current month, set-aside, undated bills, filtering, paid-from-primary rule |
 | Domain `WhatIfTests` | Each control, clamping, shortfall, 12-month projection (with and without a savings account), baseline untouched, current rate |
 | Domain `HistoryTrendTests` | Ordering, averages, < 2 months |
-| Insights `InsightsViewModelTests` | Load, bills, next contribution month, clear |
+| Insights `InsightsViewModelTests` | Load, next contribution month, clear |
 | Insights `WhatIfModelTests` | Before/after, expense toggles, reset, rate override, reload keeps the scenario |
 | Insights `LocalizationCatalogTests` | Romanian for every key; literals present in the catalog |

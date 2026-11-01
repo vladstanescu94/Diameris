@@ -146,17 +146,6 @@
         }
       }
     },
-    "Annual expenses you add in Expenses show up here with their due month." : {
-      "comment" : "Insights: no annual expenses, explanation",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Cheltuielile anuale pe care le adaugi în Cheltuieli apar aici, cu luna în care se plătesc."
-          }
-        }
-      }
-    },
     "Before → after" : {
       "comment" : "What-if results section header",
       "localizations" : {
@@ -164,45 +153,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Înainte → după"
-          }
-        }
-      }
-    },
-    "Builds up in %@" : {
-      "comment" : "Insights bill row: the account the bill's money moves to; the argument is an account name",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Se adună în %@"
-          }
-        }
-      }
-    },
-    "Due in %@, %@" : {
-      "comment" : "Insights bill row; arguments: a month name as used mid-sentence (e.g. March), then a relative time like 'in 4 months'",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Due in %1$@, %2$@"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Se plătește în %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "Due this month" : {
-      "comment" : "Insights bill row: annual expense due in the current month",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Se plătește luna aceasta"
           }
         }
       }
@@ -406,28 +356,6 @@
         }
       }
     },
-    "No annual bills" : {
-      "comment" : "Insights: no annual expenses, title",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Nicio factură anuală"
-          }
-        }
-      }
-    },
-    "No due month set" : {
-      "comment" : "Insights bill row: annual expense without a due month",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Fără lună de scadență"
-          }
-        }
-      }
-    },
     "No emergency fund" : {
       "comment" : "What-if emergency ETA: the user has no emergency account",
       "localizations" : {
@@ -501,17 +429,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Deschide simularea"
-          }
-        }
-      }
-    },
-    "Paid from Primary" : {
-      "comment" : "Insights bill row: the bill has no linked account, so its money stays in the primary account",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Se plătește din Principal"
           }
         }
       }
@@ -663,17 +580,6 @@
         }
       }
     },
-    "Set aside %@ a month" : {
-      "comment" : "Insights bill row: suggested monthly saving; the argument is an amount",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Pune deoparte %@ pe lună"
-          }
-        }
-      }
-    },
     "Switch off expenses" : {
       "comment" : "What-if section header: expenses that can be left out",
       "localizations" : {
@@ -736,17 +642,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Încearcă o mărire de salariu, o factură nouă sau o altă rată de economii și vezi cum se schimbă luna ta și fondul de urgență. Nu se salvează nimic."
-          }
-        }
-      }
-    },
-    "Upcoming bills" : {
-      "comment" : "Insights card title: annual expenses coming up",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Facturi care urmează"
           }
         }
       }

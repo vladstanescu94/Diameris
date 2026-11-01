@@ -73,9 +73,9 @@ Enabled annual expenses only.
 - **Funding account**: same rule as `TransferCalculator.distributeExpenses` — a bill linked to an
   existing non-primary account "Builds up in <account>"; unlinked, linked to primary, or linked to a
   deleted account is "Paid from Primary".
-- **Nudge**: when any bill is paid from primary, a caution banner explains that New Month resets
-  Primary each month (`BalanceReconciler` sets it to what the month's bills need), so the monthly
-  share isn't accumulating; link the bill to a savings account in Expenses.
+- **Primary is the intended home for annual costs.** Each month's share of an annual expense stays
+  in Primary and compounds there until the payment comes due (car insurance etc.); Primary pays it
+  automatically. "Paid from Primary" is therefore shown neutrally — no warning or nudge to relink.
 
 ## 3. What-if sandbox
 

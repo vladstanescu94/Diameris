@@ -1,7 +1,6 @@
 import SwiftUI
 import DesignSystem
 import Domain
-import SharedUI
 import Utilities
 
 /// Annual bills by next due date, with what to set aside for each.
@@ -21,13 +20,6 @@ struct UpcomingBillsCard: View {
                     message: Text("Annual expenses you add in Expenses show up here with their due month.", bundle: .module, comment: "Insights: no annual expenses, explanation")
                 )
             } else {
-                if !bills.paidFromPrimary.isEmpty {
-                    WarningBanner(
-                        String(localized: "Money for bills paid from Primary isn't building up anywhere: New Month resets Primary each month. Link them to a savings account in Expenses so it adds up until they're due.", bundle: .module, comment: "Insights nudge when annual bills have no linked account"),
-                        severity: .caution
-                    )
-                }
-
                 let all = bills.all
                 VStack(spacing: Spacing.sm) {
                     ForEach(all) { bill in
@@ -118,12 +110,11 @@ private struct FundingLine: View {
         } else {
             Label {
                 Text("Paid from Primary", bundle: .module, comment: "Insights bill row: the bill has no linked account, so its money stays in the primary account")
-                    .foregroundStyle(.secondary)
             } icon: {
-                Image(systemName: "exclamationmark.circle")
-                    .foregroundStyle(DiamerisColors.warningForeground)
+                Image(systemName: "creditcard")
             }
             .font(.footnote)
+            .foregroundStyle(.secondary)
         }
     }
 }

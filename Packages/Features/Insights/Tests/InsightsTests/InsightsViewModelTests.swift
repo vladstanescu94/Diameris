@@ -32,7 +32,7 @@ struct InsightsViewModelTests {
 
         #expect(viewModel.bills.dated.map(\.name) == ["Insurance"])
         #expect(viewModel.bills.dated.first?.monthsUntilDue == 4)
-        #expect(viewModel.bills.paidFromPrimary.map(\.name) == ["Insurance"])
+        #expect(viewModel.bills.dated.first?.isPaidFromPrimary == true)
     }
 
     @Test func `A planned month moves the next contribution to the following month`() {

@@ -79,7 +79,6 @@ struct UpcomingBillsTests {
         ])
 
         #expect(result.dated.first?.fundingAccountName == "Vault")
-        #expect(result.paidFromPrimary.map(\.name) == ["Tax", "Gym", "Domain"], "Linked to primary or to a deleted account stays in primary")
-        #expect(result.paidFromPrimaryTotal == 1600)
+        #expect(result.all.filter(\.isPaidFromPrimary).map(\.name) == ["Tax", "Gym", "Domain"], "Linked to primary or to a deleted account stays in primary")
     }
 }

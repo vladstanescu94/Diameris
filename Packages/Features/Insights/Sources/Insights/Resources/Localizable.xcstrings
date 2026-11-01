@@ -384,17 +384,6 @@
         }
       }
     },
-    "Money for bills paid from Primary isn't building up anywhere: New Month resets Primary each month. Link them to a savings account in Expenses so it adds up until they're due." : {
-      "comment" : "Insights nudge when annual bills have no linked account",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Banii pentru facturile plătite din contul Principal nu se strâng nicăieri: „Lună nouă” resetează contul Principal în fiecare lună. Leagă-le de un cont de economii în Cheltuieli, ca banii să se adune până la scadență."
-          }
-        }
-      }
-    },
     "Month" : {
       "comment" : "Insights chart axis",
       "localizations" : {

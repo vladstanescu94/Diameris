@@ -24,10 +24,7 @@ public struct UpcomingBill: Identifiable, Equatable, Sendable {
     public var isPaidFromPrimary: Bool { fundingAccountName == nil }
 }
 
-/// The annual bills coming up, soonest first, and whether any are paid from primary.
-///
-/// An annual bill paid from primary has its monthly share counted in the plan, but New Month sets
-/// primary back to what the month's bills need, so that share never builds up anywhere.
+/// The annual bills coming up, soonest first.
 public struct UpcomingBills: Equatable, Sendable {
     /// Bills with a due month, soonest first (ties by name).
     public let dated: [UpcomingBill]
@@ -86,14 +83,4 @@ public struct UpcomingBills: Equatable, Sendable {
 
     /// Dated bills, then undated ones.
     public var all: [UpcomingBill] { dated + undated }
-
-    /// Annual bills whose money stays in primary, where it doesn't accumulate.
-    public var paidFromPrimary: [UpcomingBill] {
-        all.filter(\.isPaidFromPrimary)
-    }
-
-    /// Yearly total of `paidFromPrimary`.
-    public var paidFromPrimaryTotal: Decimal {
-        paidFromPrimary.reduce(0) { $0 + $1.amount }
-    }
 }

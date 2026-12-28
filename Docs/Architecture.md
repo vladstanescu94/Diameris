@@ -138,7 +138,7 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses, Insights ──► Dom
   any view loads data. It relinks orphaned expense links only when the answer is unambiguous,
   and is a no-op on later runs.
 - **Onboarding data safety:** `saveOnboarding` replaces the profile, income, expenses, accounts,
-  allocation and categories; monthly history and the payday settings are kept. Two safeguards protect
+  allocation and categories, and saves this month's record; earlier months and the payday settings are kept. Two safeguards protect
   existing data. At launch, `restoreOnboardingFlag` sets the flag back to true when a
   `UserProfile` is stored, so a lost or accidentally reset flag is undone by relaunching. In
   DEBUG, "Reset Onboarding Flag" sits behind a destructive confirmation dialog.

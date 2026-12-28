@@ -24,7 +24,7 @@ Everything in `PersistenceSchema.models`:
 | `profile` | name, currency, remaining-money destination, `createdAt`, `paydayWorkingDay`, `paydayReminderEnabled` |
 | `incomes` | id, name, amount, frequency, `isActive`, `createdAt` |
 | `accounts` | id, name, purpose, type, `isPrimary`, `isPrimarySavings`, emergency multiplier and cap, balance, `sortOrder`, `createdAt` |
-| `expenses` | id, name, amount, frequency, icon, `isEnabled`, `linkedAccountId`, `categoryId`, notes, `sortOrder`, `createdAt`, `dueMonth` |
+| `expenses` | id, name, amount, frequency, icon, `isEnabled`, `linkedAccountId`, `categoryId`, notes, `sortOrder`, `createdAt` (older files may also have `dueMonth`, which is ignored) |
 | `customCategories` | id, name, icon, colour, `sortOrder`, `createdAt` |
 | `savingsAllocation` | every field of `SavingsAllocation` |
 | `monthlyRecords` | every field, including `updatedAt`, `remainingDestination` (stored as `remainingDestinationRaw`) and the account snapshots |
@@ -71,7 +71,6 @@ Fields added after the first format, all decoded with `decodeIfPresent` (older f
 
 | Record field | Model property | Added |
 |---|---|---|
-| `Expense.dueMonth` | `Expense.dueMonth` | annual-expense due month |
 | `MonthlyRecord.updatedAt` | `MonthlyRecord.updatedAt` | New Month re-runs |
 | `MonthlyRecord.remainingDestination` | `MonthlyRecord.remainingDestinationRaw` | copied as the raw string, so a value from a newer build isn't dropped |
 | `Profile.paydayWorkingDay`, `Profile.paydayReminderEnabled` | `UserProfile.paydayWorkingDay`, `.paydayReminderEnabled` | [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md) |
@@ -173,7 +172,7 @@ text size: "Choose Backup Folder…" did nothing).
 
 | Suite | Covers |
 |---|---|
-| `DomainTests/DiamerisBackupTests` | JSON round trip (cents and every later field included), pretty/ISO output, older/minimal files (no payday, due month, update date or destination), newer files with unknown fields, unknown enum values, validation errors, non-backup files |
+| `DomainTests/DiamerisBackupTests` | JSON round trip (cents and every later field included), pretty/ISO output, older/minimal files (no payday, update date or destination), newer files with unknown fields, unknown enum values, validation errors, non-backup files |
 | `DomainTests/BackupScheduleTests` | Local-day file names, once-a-day rule, pruning only dated copies |
 | `PersistenceTests/ModelContextBackupTests` | Every stored property of every model is listed as backed up (schema guard); export → wipe → restore is identical with every property set to a non-default value; later fields survive the JSON path; restore over the same ids; links survive; `didSave` fires; failed restore (while deleting or before saving) and invalid backup leave the store untouched and nothing pending |
 | `PersistenceTests/BackupFilesTests` | Folder writes, 12-copy pruning, an undeletable old copy doesn't fail the backup, same-day replace, bookmark round trip, missing folder, iCloud placeholders; snapshots (no store, WAL copied, unchanged store skipped, `-shm` ignored, keep 5, live store untouched) |

@@ -29,6 +29,9 @@ MonthlyHistory.monthStart(of: date)            // the `month` a record is stored
 `record(for:)`, `latest(before:)` and `monthStart(of:)` take an optional `calendar:` (default
 `.current`); tests pass a fixed Europe/Bucharest calendar.
 
+Compare and show a record's month with `record.midMonth`. `month` is midnight on the 1st in Romania,
+which is still the previous month in London.
+
 **Getting it from storage** (app target or Persistence only):
 
 ```swift
@@ -109,8 +112,9 @@ decode reads as `[]` and is logged (`Logger.monthlyRecords`, category `MonthlyRe
 being silently dropped.
 
 Deleting data: `deleteAllData()` deletes all records. Re-running onboarding (`saveOnboarding`, e.g. after
-the DEBUG "Reset Onboarding Flag") keeps them: it replaces only the profile, income, expenses,
-accounts, allocation and categories.
+the DEBUG "Reset Onboarding Flag") keeps earlier months. It replaces the profile, income, expenses,
+accounts, allocation and categories, and saves this month's plan as a record with transfers pending,
+so New Month doesn't add the same transfers again.
 
 ---
 
@@ -142,7 +146,8 @@ destination. `DashboardViewModel.monthSummary(livePlan:now:calendar:)` and
 
 - **This month has a record** → income, expenses, savings, remaining money and destination come
   from the record; status `.planned(month:plannedAt:transfersExecuted:)`, shown as
-  "November planned · Nov 1" with a check, or "November planned · transfers pending".
+  "November planned · Nov 1" with a check, or "November planned · transfers pending" with
+  an "I've made the transfers" button (`markTransfersDone`), which leaves the balances alone.
 - **No record this month** → today's live `TransferCalculator` plan; status `.notPlanned`, shown as
   "Not planned yet this month".
 

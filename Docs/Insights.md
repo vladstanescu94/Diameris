@@ -32,7 +32,7 @@ the `MonthlyHistory` that `refreshAllData()` builds once and shares with the Das
 cleared and the tab shows "No insights yet".
 
 All maths is Domain and reuses existing rules: `TransferCalculator` for every plan,
-`AccountEntry.emergencyTarget` for the target, `ExpenseEntry.annualDueMonth` / `annualAmount` /
+`AccountEntry.emergencyTarget` for the target, `ExpenseEntry.annualAmount` /
 `totalMonthly` for expenses. Nothing reimplements allocation.
 
 ---
@@ -64,8 +64,7 @@ balance). Shown as "Full around March 2027 (in 4 months), adding 1,500 RON a mon
 
 Removed 2026-11-01 at the user's request: most annual expenses (gym, supplements…) aren't lump-sum
 bills, and Primary already accumulates their monthly share until they're paid, so a bill calendar
-added noise. `Expense.dueMonth` stays in the schema (stored data must keep opening) and is still
-editable and shown on Expenses rows.
+added noise. The leftover due month field was removed on 2026-12-28.
 
 ## 3. What-if sandbox
 

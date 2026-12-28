@@ -15,62 +15,35 @@ import Utilities
 
 @main
 struct DiamerisApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema(PersistenceSchema.models)
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        let container: ModelContainer
-        do {
-            container = try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-        DiamerisApp.repairStoredData(in: container.mainContext)
-        DiamerisApp.restoreOnboardingFlag(in: container.mainContext)
-        return container
-    }()
-
-    /// Runs at launch only, so the dev "Reset Onboarding Flag" still reaches onboarding in the
-    /// same session.
-    private static func restoreOnboardingFlag(in context: ModelContext) {
-        do {
-            if try context.restoreOnboardingFlag(in: .standard, forKey: AppStorageKeys.onboardingCompleted) {
-                Logger.persistence.notice("Restored the onboarding flag from the stored profile")
-            }
-        } catch {
-            Logger.persistence.error("Checking for a stored profile failed: \(error)")
-        }
-    }
-
-    /// Runs before any view loads data. Idempotent, so it runs on every launch.
-    private static func repairStoredData(in context: ModelContext) {
-        do {
-            switch try context.repairDanglingExpenseLinks() {
-            case .nothingToRepair:
-                break
-            case .relinked(let expenseCount):
-                Logger.persistence.notice("Relinked \(expenseCount) expenses to the Joint account")
-            case .ambiguous(let expenseCount, let danglingIdCount):
-                Logger.persistence.warning(
-                    "\(expenseCount) expenses link to \(danglingIdCount) missing accounts; left unchanged"
-                )
-            }
-        } catch {
-            Logger.persistence.error("Repairing expense links failed: \(error)")
-        }
-    }
+    @State private var storeLoader = StoreLoader()
+    @State private var autoBackup = AutoBackup()
+    @State private var paydayReminders = PaydayReminders()
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            switch storeLoader.state {
+            case .ready(let container):
+                RootView()
+                    .modelContainer(container)
+                    .environment(autoBackup)
+                    .environment(paydayReminders)
+            case .failed(let errorDescription):
+                StoreRecoveryView(
+                    errorDescription: errorDescription,
+                    backupFolderName: autoBackup.folderName,
+                    onRetry: storeLoader.retry
+                )
+            }
         }
-        .modelContainer(sharedModelContainer)
     }
 }
 
 private struct RootView: View {
     @AppStorage(AppStorageKeys.onboardingCompleted) private var onboardingCompleted = false
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(AutoBackup.self) private var autoBackup
+    @Environment(PaydayReminders.self) private var paydayReminders
     @State private var showMainTab = false
     @State private var saveFailed = false
 
@@ -101,6 +74,18 @@ private struct RootView: View {
             }
         }
         .saveFailedAlert(isPresented: $saveFailed)
+        .onChange(of: scenePhase) { _, phase in
+            guard onboardingCompleted else { return }
+            switch phase {
+            case .background:
+                Task { await autoBackup.backUpIfDue(from: modelContext) }
+            case .active:
+                // Keeps a year of reminders queued, and picks up a payday changed by an import.
+                Task { await paydayReminders.reschedule(from: modelContext) }
+            default:
+                break
+            }
+        }
     }
 
     private func completeOnboarding(with result: OnboardingResult) -> Bool {

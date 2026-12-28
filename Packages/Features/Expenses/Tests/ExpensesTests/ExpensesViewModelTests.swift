@@ -39,6 +39,40 @@ struct ExpensesViewModelTests {
         #expect(auto.enabledCount == 2)
     }
 
+    // MARK: - Expense Load
+
+    @Test func `Load measures every enabled expense against income, whatever the search shows`() {
+        let viewModel = makeViewModel()
+        viewModel.monthlyIncome = 560
+        viewModel.searchText = "Gas"
+        viewModel.selectedFrequencyView = .annual
+
+        #expect(viewModel.expenseLoad.monthlyExpenses == 500, "Gas 300 + Insurance 2400/12; disabled Gym left out")
+        #expect(viewModel.expenseLoad.level == .high)
+    }
+
+    @Test func `No recorded income means no load warning`() {
+        let viewModel = makeViewModel()
+
+        #expect(viewModel.expenseLoad.level == nil)
+        #expect(ExpenseLoadBanner.message(for: viewModel.expenseLoad, currencyCode: "RON") == nil)
+    }
+
+    @Test(arguments: [
+        (Decimal(1000), false),
+        (Decimal(700), true),
+        (Decimal(500), true),
+        (Decimal(400), true)
+    ])
+    func `The banner speaks only when expenses reach 70 percent of income`(income: Decimal, warns: Bool) {
+        let viewModel = makeViewModel()
+        viewModel.monthlyIncome = income
+
+        let message = ExpenseLoadBanner.message(for: viewModel.expenseLoad, currencyCode: "RON")
+
+        #expect((message != nil) == warns)
+    }
+
     // MARK: - CRUD via Callbacks
 
     @Test func `Adding an expense updates totals and persists it under the same ID`() async throws {

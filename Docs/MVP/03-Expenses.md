@@ -237,6 +237,28 @@ Based on the source script, these are typical expense patterns:
 └─────────────────────────────────────┘
 ```
 
+### Expense Load Warning
+
+The user asked for "a warning on the expenses tab when my expenses are too close to my income".
+Domain's `ExpenseLoad` divides the monthly equivalent of **enabled** expenses (annual / 12) by the
+monthly income. The levels are:
+
+| Level | Expenses ÷ income | Banner |
+|-------|-------------------|--------|
+| comfortable | < 70% (`ExpenseLoad.tightThreshold`) | none |
+| tight | ≥ 70% | caution: "Expenses use 74% of your income, leaving 2.600 RON a month for savings and spending." |
+| high | ≥ 85% (`highThreshold`), up to and including 100% | caution: "Expenses use 89% of your income. Only 1.100 RON a month is left for savings and spending." |
+| over | > 100% (`overThreshold`) | critical: "Expenses are 109% of your income, 900 RON a month more than you earn." |
+
+- No income recorded (0 or less) → `level == nil`, no banner.
+- The banner (`ExpenseLoadBanner` → SharedUI `WarningBanner`) sits under the total and can't be
+  dismissed. It ignores search and the Monthly/Annual toggle: it always measures every enabled
+  expense per month.
+- It is a tinted surface, not glass (glass is for controls). The message is `.primary` text; the
+  icon uses `DiamerisColors.warningForeground` / `negativeForeground` (adaptive, ≥ 4.5:1). It is a
+  single VoiceOver element that reads the message.
+- Income comes from `MainTabView.loadExpensesData()` (`incomes.first?.monthlyAmount`).
+
 ---
 
 ## Calculations

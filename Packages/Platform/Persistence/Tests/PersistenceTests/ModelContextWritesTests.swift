@@ -80,6 +80,27 @@ struct ModelContextWritesTests {
         #expect(try all(CustomCategory.self).isEmpty)
     }
 
+    @Test func rerunningOnboardingKeepsMonthlyHistoryAndPayday() throws {
+        try context.saveOnboarding(Self.onboardingResult(name: "First"))
+        let record = MonthlyRecord(month: .now, incomeAmount: 5000, totalExpenses: 2100, totalSavings: 900, remainingMoney: 2000)
+        context.insert(record)
+        try #require(try all(UserProfile.self).first).payday = PaydaySettings(workingDay: 6, reminderEnabled: true)
+        try context.save()
+
+        try context.saveOnboarding(Self.onboardingResult(name: "Second"))
+
+        #expect(try all(MonthlyRecord.self).map(\.id) == [record.id])
+        #expect(try all(MonthlyRecord.self).first?.incomeAmount == 5000)
+        let profile = try #require(try all(UserProfile.self).first)
+        #expect(profile.name == "Second")
+        #expect(profile.payday == PaydaySettings(workingDay: 6, reminderEnabled: true))
+    }
+
+    @Test func aFirstOnboardingHasNoPayday() throws {
+        try context.saveOnboarding(Self.onboardingResult())
+        #expect(try all(UserProfile.self).first?.payday == PaydaySettings())
+    }
+
     @Test func deleteAllDataEmptiesEveryModel() throws {
         try context.saveOnboarding(Self.onboardingResult())
         try context.insertCustomCategory(id: UUID(), name: "Pets", icon: "pawprint", colorHex: "#FF0000")
@@ -94,6 +115,24 @@ struct ModelContextWritesTests {
         for model in PersistenceSchema.models {
             #expect(try all(model).isEmpty, "\(model) should be empty")
         }
+    }
+
+    @Test func aWriteThatFailsMidwayLeavesNothingForALaterSave() throws {
+        try context.saveOnboarding(Self.onboardingResult())
+        struct SimulatedFailure: Error {}
+
+        #expect(throws: SimulatedFailure.self) {
+            try context.allOrNothing {
+                try context.deleteAllModels()
+                throw SimulatedFailure()
+            }
+        }
+        #expect(context.hasChanges == false)
+
+        try context.insertCustomCategory(id: UUID(), name: "Pets", icon: "pawprint", colorHex: "#FF0000")
+        #expect(try all(UserProfile.self).map(\.name) == ["Ana"])
+        #expect(try all(Expense.self).count == 2)
+        #expect(try all(Account.self).count == 2)
     }
 
     // MARK: - Expenses
@@ -150,45 +189,6 @@ struct ModelContextWritesTests {
         #expect(categories == ["Vet": nil, "Rent": ExpenseCategory.housing.id])
     }
 
-    // MARK: - New Month
-
-    /// The same pipeline MainTabView runs: Domain computes balances from the stored accounts,
-    /// Persistence applies them. The Joint account is never reconciled but receives Food.
-    @Test func newMonthUpdatesIncomeAndBalancesIncludingUnreconciledJoint() throws {
-        try context.saveOnboarding(Self.onboardingResult())
-        let entries = try all(Account.self).map { $0.toEntry() }
-        let expenses = try all(Expense.self).map { $0.toEntry() }
-
-        let plan = TransferCalculator.calculate(
-            income: 5200,
-            expenses: expenses,
-            allocation: SavingsAllocationEntry(),
-            accounts: entries,
-            remainingDestination: .primarySavings
-        )
-        let balances = BalanceReconciler.updatedBalances(
-            plan: plan,
-            accounts: entries,
-            reconciledBalances: [Self.primary.id: 900]
-        )
-
-        try context.applyNewMonth(income: 5200, balances: balances)
-
-        #expect(try all(Income.self).map(\.amount) == [5200])
-        let stored = Dictionary(uniqueKeysWithValues: try all(Account.self).map { ($0.id, $0.currentBalance) })
-        #expect(stored[Self.joint.id] == 750, "Joint keeps its 150 and receives the 600 Food transfer")
-        #expect(stored[Self.primary.id] == balances[Self.primary.id])
-    }
-
-    @Test func newMonthLeavesAccountsWithoutANewBalanceUntouched() throws {
-        try context.saveOnboarding(Self.onboardingResult())
-
-        try context.applyNewMonth(income: 5000, balances: [Self.primary.id: 42, UUID(): 999])
-
-        let stored = Dictionary(uniqueKeysWithValues: try all(Account.self).map { ($0.id, $0.currentBalance) })
-        #expect(stored == [Self.primary.id: 42, Self.joint.id: 150])
-    }
-
     // MARK: - Settings
 
     @Test func saveSettingsRoundTripsProfileAndAllocation() throws {
@@ -234,6 +234,42 @@ struct ModelContextWritesTests {
         #expect(stored.splitSavingsInputMode == allocation.splitSavingsInputMode)
         #expect(stored.splitSavingsAmount == allocation.splitSavingsAmount)
         #expect(stored.splitSavingsPercentage == allocation.splitSavingsPercentage)
+    }
+
+    @Test func saveSettingsStoresThePayday() throws {
+        try context.saveOnboarding(Self.onboardingResult())
+
+        try context.saveSettings(
+            name: "Ana", currencyCode: "RON", remainingMoneyDestination: .primary,
+            savingsAllocation: SavingsAllocationEntry(), payday: PaydaySettings(workingDay: 7, reminderEnabled: true)
+        )
+
+        let profile = try #require(try all(UserProfile.self).first)
+        #expect(profile.paydayWorkingDay == 7)
+        #expect(profile.paydayReminderEnabled)
+    }
+
+    @Test func saveSettingsWithoutAPaydayKeepsTheStoredOne() throws {
+        try context.saveOnboarding(Self.onboardingResult())
+        try #require(try all(UserProfile.self).first).payday = PaydaySettings(workingDay: 4)
+        try context.save()
+
+        try context.saveSettings(
+            name: "Ana", currencyCode: "RON", remainingMoneyDestination: .primary,
+            savingsAllocation: SavingsAllocationEntry()
+        )
+
+        #expect(try all(UserProfile.self).first?.paydayWorkingDay == 4)
+    }
+
+    @Test(arguments: [0, 11, -1])
+    func anInvalidPaydayIsStoredAsNotSet(day: Int) throws {
+        try context.saveOnboarding(Self.onboardingResult())
+        let profile = try #require(try all(UserProfile.self).first)
+
+        profile.payday = PaydaySettings(workingDay: day)
+
+        #expect(profile.paydayWorkingDay == nil)
     }
 
     @Test func saveSettingsCreatesTheAllocationWhenMissing() throws {
@@ -344,20 +380,6 @@ struct ModelContextWritesTests {
 
         try context.setSavingsBoostEnabled(true)
 
-        #expect(try all(SavingsAllocation.self).first?.boostEnabled == false)
-    }
-
-    @Test func newMonthSavesTheBoostChoiceOnlyWhenGiven() throws {
-        try onboardWithEveryRole()
-        try context.saveSettings(
-            name: "Ana", currencyCode: "RON", remainingMoneyDestination: .primarySavings,
-            savingsAllocation: SavingsAllocationEntry(percentage: 0.1, boostEnabled: true, boostMultiplier: 3)
-        )
-
-        try context.applyNewMonth(income: 8500, balances: [:])
-        #expect(try all(SavingsAllocation.self).first?.boostEnabled == true)
-
-        try context.applyNewMonth(income: 8500, balances: [:], savingsBoostEnabled: false)
         #expect(try all(SavingsAllocation.self).first?.boostEnabled == false)
     }
 

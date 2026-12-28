@@ -8,13 +8,22 @@ struct SettingsSavingsSection: View {
     @Binding var allocation: SavingsAllocationEntry
     let availableIncome: Decimal
     let currencyCode: String
-    let hasEmergencyAccount: Bool
-    let hasSavingsAccount: Bool
+    let accounts: [AccountEntry]
 
     private static let boostMultipliers: [Double] = [2, 3]
 
+    private var hasEmergencyAccount: Bool {
+        accounts.emergencyAccount != nil
+    }
+
+    private var hasSavingsAccount: Bool {
+        accounts.savingsDestination != nil
+    }
+
+    /// Only the shares shown here count: a stored amount for an account that no longer exists
+    /// is hidden, so it must not trigger the "exceeds available income" warning either.
     private var splitTotal: Decimal {
-        allocation.splitTotal(availableIncome: availableIncome)
+        allocation.splitTotal(availableIncome: availableIncome, accounts: accounts)
     }
 
     private var splitExceedsIncome: Bool {

@@ -213,6 +213,9 @@ public final class ExpensesViewModel {
 
     public var currency: Currency = .usd
 
+    /// Monthly income the expense load is measured against; 0 means none recorded (no warning).
+    public var monthlyIncome: Decimal = 0
+
     public var accounts: [ExpenseAccount] = []
 
     // MARK: - UI State
@@ -293,6 +296,11 @@ public final class ExpensesViewModel {
 
     public var displayTotal: Decimal {
         selectedFrequencyView == .monthly ? totalMonthlyExpenses : totalAnnualExpenses
+    }
+
+    /// All enabled expenses against income, whatever the search or frequency view shows.
+    public var expenseLoad: ExpenseLoad {
+        ExpenseLoad(monthlyExpenses: totalMonthlyExpenses, monthlyIncome: monthlyIncome)
     }
 
     /// Uncategorized comes last and also holds expenses whose category no longer exists.

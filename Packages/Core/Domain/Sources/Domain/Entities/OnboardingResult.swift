@@ -12,6 +12,9 @@ public struct OnboardingResult: Sendable {
     public let accounts: [AccountEntry]
     public let savingsAllocation: SavingsAllocationEntry
     public let remainingMoneyDestination: RemainingMoneyDestination
+    /// This month's plan, already applied to `accounts`. Saved so New Month doesn't add its
+    /// transfers again.
+    public let monthlyRecord: MonthlyPlanRecord?
 
     public init(
         name: String,
@@ -21,7 +24,8 @@ public struct OnboardingResult: Sendable {
         expenses: [ExpenseEntry],
         accounts: [AccountEntry],
         savingsAllocation: SavingsAllocationEntry,
-        remainingMoneyDestination: RemainingMoneyDestination
+        remainingMoneyDestination: RemainingMoneyDestination,
+        monthlyRecord: MonthlyPlanRecord? = nil
     ) {
         self.name = name
         self.currencyCode = currencyCode
@@ -31,5 +35,6 @@ public struct OnboardingResult: Sendable {
         self.accounts = accounts
         self.savingsAllocation = savingsAllocation
         self.remainingMoneyDestination = remainingMoneyDestination
+        self.monthlyRecord = monthlyRecord
     }
 }

@@ -116,7 +116,7 @@ repository protocols and no `DependencyContainer` yet, because no feature reads 
 storage directly.
 
 ```
-Diameris (app) ──► Onboarding, Dashboard, Expenses ──► Domain, DesignSystem, SharedUI, Utilities
+Diameris (app) ──► Onboarding, Dashboard, Expenses, Insights ──► Domain, DesignSystem, SharedUI, Utilities
       │
       └──────────► Persistence ──► Domain
 ```
@@ -128,22 +128,38 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses ──► Domain, Desig
   models to feature values, and writes through the operations in
   `Persistence/ModelContext+Writes.swift`: `saveOnboarding`, `insertExpense`, `updateExpense`,
   `deleteExpense`, `setExpenseEnabled`, `insertCustomCategory`, `deleteCustomCategory`,
-  `applyNewMonth`, `saveSettings`, `updateAccount` and `deleteAllData`. Each saves once, rolls
-  the context back if the save fails, and rethrows. Callers log the error with
-  `Logger.persistence`, and show `saveFailedAlert` where the user would otherwise lose input.
+  `saveSettings`, `updateAccount`, `deleteAllData` and `restore(from:)` (`ModelContext+Backup.swift`),
+  plus `applyNewMonth` in `ModelContext+NewMonth.swift` (which also upserts the month's
+  `MonthlyRecord`, see [Monthly-History.md](./Monthly-History.md)). Each saves once, rolls the
+  context back if the save fails, and rethrows. Callers log the error with `Logger.persistence`,
+  and show `saveFailedAlert` (or a sheet's own save-failed alert) where the user would otherwise
+  lose input.
 - **Startup repair:** `ModelContext.repairDanglingExpenseLinks()` runs once per launch, before
   any view loads data. It relinks orphaned expense links only when the answer is unambiguous,
   and is a no-op on later runs.
-- **Onboarding data safety:** `saveOnboarding` replaces all stored data. Two safeguards protect
+- **Onboarding data safety:** `saveOnboarding` replaces the profile, income, expenses, accounts,
+  allocation and categories, and saves this month's record; earlier months and the payday settings are kept. Two safeguards protect
   existing data. At launch, `restoreOnboardingFlag` sets the flag back to true when a
   `UserProfile` is stored, so a lost or accidentally reset flag is undone by relaunching. In
   DEBUG, "Reset Onboarding Flag" sits behind a destructive confirmation dialog.
+- **Insights input:** `MainTabView.loadInsightsData()` maps the stored models into a plain
+  `InsightsInput` (accounts, all expenses, allocation, destination, `MonthlyHistory`) for
+  `InsightsViewModel.load(_:)`. Insights never writes; see [Insights.md](./Insights.md).
 - **Dashboard input:** `StoredDashboardData` maps the stored models into the Dashboard's
-  `DashboardDataProvider`, which `DashboardViewModel.loadData(from:)` consumes.
+  `DashboardDataProvider`, which `DashboardViewModel.loadData(from:)` consumes. Monthly records
+  arrive as a Domain `MonthlyHistory`.
+- **Local notifications** live in the app target only: `PaydayReminders` (UserNotifications) is
+  created in `DiamerisApp`, is the notification-center delegate and sits in the environment. The
+  date math it schedules from is Domain's `PaydaySchedule`. See
+  [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md).
 - **`PersistenceSchema.models`** is the single list of `@Model` types. The app container, the
   tests and `deleteAllData()` all use it. Schema changes must be additive: new stored
   properties need a default, and entities and properties are never renamed or removed. The
-  launch path calls `fatalError` if the store can't be opened.
+  launch path (`StoreLoader`) snapshots the raw store first and shows a recovery screen instead
+  of crashing if the store can't be opened. See [Backup-and-Recovery.md](./Backup-and-Recovery.md).
+- **Backup format:** `DiamerisBackup` (Domain) is the JSON export of every model;
+  `ModelContext.makeBackup()` / `restore(from:)` map it, and a new stored property must be added
+  to both.
 - **Account and destination rules live in Domain** (`[AccountEntry].canAssign(_:toAccount:)`,
   `availableRemainingDestinations`, `resolvedRemainingDestination(_:)`,
   `SavingsAllocationEntry.withSafeBoost`). UIs use them to offer only valid choices, and
@@ -255,6 +271,7 @@ FeaturePackage/
 | Onboarding | ✅ | ✅ |
 | Dashboard | ✅ | ✅ |
 | Expenses | ✅ | ✅ |
+| Insights | — (`String(localized:bundle: .module)` / `Text(_:bundle:)`) | ✅ |
 | Main App | ✅ (bundle: .main) | ✅ |
 
 Every package with a catalog declares `defaultLocalization: "en"` in `Package.swift`. That turns on

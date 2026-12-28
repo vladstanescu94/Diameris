@@ -5,7 +5,8 @@ import Utilities
 
 /// Reads the stored settings and hands a snapshot to `SettingsForm`, which edits a local copy.
 /// Profile and savings edits are written on Save (Cancel discards them); account edits are
-/// saved by their own sheet.
+/// saved by their own sheet. Export, import and automatic backups are in `SettingsDataSection`,
+/// which needs an `AutoBackup` in the environment.
 struct SettingsSheet: View {
     @Query private var userProfiles: [UserProfile]
     @Query private var savingsAllocations: [SavingsAllocation]
@@ -15,7 +16,7 @@ struct SettingsSheet: View {
 
     var body: some View {
         let profile = userProfiles.first
-        let monthlyIncome = incomes.first?.amount ?? 0
+        let monthlyIncome = incomes.first?.monthlyAmount ?? 0
         let allocation = savingsAllocations.first?.toEntry() ?? SavingsAllocationEntry()
         let plan = TransferCalculator.calculate(
             income: monthlyIncome,
@@ -30,6 +31,7 @@ struct SettingsSheet: View {
             currency: profile.flatMap { Currency(rawValue: $0.currencyCode) } ?? .ron,
             remainingDestination: profile?.remainingMoneyDestination ?? .primarySavings,
             allocation: allocation,
+            payday: profile?.payday ?? PaydaySettings(),
             accounts: accounts,
             monthlyIncome: monthlyIncome,
             availableIncome: plan.availableIncome
@@ -40,4 +42,6 @@ struct SettingsSheet: View {
 #Preview {
     SettingsSheet()
         .modelContainer(for: PersistenceSchema.models, inMemory: true)
+        .environment(AutoBackup(defaults: UserDefaults(suiteName: "SettingsSheetPreview") ?? .standard))
+        .environment(PaydayReminders())
 }

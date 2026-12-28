@@ -10,6 +10,7 @@ import Utilities
 struct SettingsForm: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(PaydayReminders.self) private var paydayReminders
 
     let accounts: [Account]
     let monthlyIncome: Decimal
@@ -19,6 +20,7 @@ struct SettingsForm: View {
     @State private var currency: Currency
     @State private var remainingDestination: RemainingMoneyDestination
     @State private var allocation: SavingsAllocationEntry
+    @State private var payday: PaydaySettings
 
     @State private var editingAccount: Account?
     @State private var saveFailed = false
@@ -28,6 +30,7 @@ struct SettingsForm: View {
         currency: Currency,
         remainingDestination: RemainingMoneyDestination,
         allocation: SavingsAllocationEntry,
+        payday: PaydaySettings,
         accounts: [Account],
         monthlyIncome: Decimal,
         availableIncome: Decimal
@@ -37,6 +40,7 @@ struct SettingsForm: View {
         _currency = State(initialValue: currency)
         _remainingDestination = State(initialValue: accountEntries.resolvedRemainingDestination(remainingDestination))
         _allocation = State(initialValue: allocation)
+        _payday = State(initialValue: payday)
         self.accounts = accounts
         self.monthlyIncome = monthlyIncome
         self.availableIncome = availableIncome
@@ -69,12 +73,13 @@ struct SettingsForm: View {
                     Text("Profile".localized)
                 }
 
+                SettingsPaydaySection(payday: $payday)
+
                 SettingsSavingsSection(
                     allocation: $allocation,
                     availableIncome: availableIncome,
                     currencyCode: currency.rawValue,
-                    hasEmergencyAccount: accounts.contains { $0.accountType == .emergency },
-                    hasSavingsAccount: accounts.contains { $0.accountType == .savings || $0.isPrimarySavings }
+                    accounts: accountEntries
                 )
 
                 Section {
@@ -104,8 +109,11 @@ struct SettingsForm: View {
                 } footer: {
                     Text("Where leftover money goes after savings allocation.".localized)
                 }
+
+                SettingsDataSection()
             }
             .scrollIndicators(.hidden)
+            .settingsDataPresentations()
             .navigationTitle("Settings".localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -138,8 +146,10 @@ struct SettingsForm: View {
                 name: trimmedName,
                 currencyCode: currency.rawValue,
                 remainingMoneyDestination: remainingDestination,
-                savingsAllocation: allocation
+                savingsAllocation: allocation,
+                payday: payday
             )
+            Task { [paydayReminders, modelContext] in await paydayReminders.reschedule(from: modelContext) }
             dismiss()
         } catch {
             Logger.persistence.error("Saving settings failed: \(error)")

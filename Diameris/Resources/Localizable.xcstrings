@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A copy of your current data couldn't be saved first, so the backup wasn't imported. Your existing data was not changed." : {
+      "comment" : "Alert message when the safety copy made before an import can't be saved, so the import is cancelled",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nu s-a putut salva mai întâi o copie a datelor actuale, așa că copia de rezervă nu a fost importată. Datele existente nu au fost modificate."
+          }
+        }
+      }
+    },
     "Account Name" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -69,6 +80,56 @@
         }
       }
     },
+    "Automatic Backup" : {
+      "comment" : "Settings section header",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copii de rezervă automate"
+          }
+        }
+      }
+    },
+    "Back Up Now" : {
+      "comment" : "Button that writes a backup to the folder immediately",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fă o copie acum"
+          }
+        }
+      }
+    },
+    "Backup Too New" : {
+      "comment" : "Alert title when a backup comes from a newer app version",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copie de rezervă prea nouă"
+          }
+        }
+      }
+    },
+    "Backup from %@ (accounts: %lld, expenses: %lld). Everything currently on this device will be replaced. This can't be undone." : {
+      "comment" : "Confirmation message before importing; arguments are the backup date and counts",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Backup from %1$@ (accounts: %2$lld, expenses: %3$lld). Everything currently on this device will be replaced. This can't be undone."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copie de rezervă din %1$@ (conturi: %2$lld, cheltuieli: %3$lld). Tot ce se află acum pe acest dispozitiv va fi înlocuit. Acțiunea nu poate fi anulată."
+          }
+        }
+      }
+    },
     "Balance" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -130,6 +191,28 @@
         }
       }
     },
+    "Change Folder…" : {
+      "comment" : "Button that picks a different backup folder",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Schimbă dosarul…"
+          }
+        }
+      }
+    },
+    "Choose Backup Folder…" : {
+      "comment" : "Button that turns on automatic backups",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Alege un dosar pentru copiile de rezervă…"
+          }
+        }
+      }
+    },
     "Coming soon" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -143,6 +226,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "În curând"
+          }
+        }
+      }
+    },
+    "Couldn't Back Up" : {
+      "comment" : "Alert title when writing to the backup folder fails",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copia de rezervă nu a putut fi creată"
+          }
+        }
+      }
+    },
+    "Couldn't Export" : {
+      "comment" : "Alert title when exporting a backup fails",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Exportul nu a reușit"
+          }
+        }
+      }
+    },
+    "Couldn't Import" : {
+      "comment" : "Alert title when restoring a backup fails",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Importul nu a reușit"
+          }
+        }
+      }
+    },
+    "Couldn't Read the File" : {
+      "comment" : "Alert title when the chosen file can't be read",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fișierul nu a putut fi citit"
           }
         }
       }
@@ -209,6 +336,28 @@
         }
       }
     },
+    "Data" : {
+      "comment" : "Settings section header for backup and restore",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
+    "Data Recovery" : {
+      "comment" : "Title of the screen shown when the app can't open its data",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Recuperarea datelor"
+          }
+        }
+      }
+    },
     "Destination" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -222,6 +371,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Destinație"
+          }
+        }
+      }
+    },
+    "Diameris Can't Open Your Data" : {
+      "comment" : "Heading when the data store fails to open",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Diameris nu poate deschide datele tale"
+          }
+        }
+      }
+    },
+    "Diameris estimates payday as a working day of the month and uses it to estimate how much you can spend each day." : {
+      "comment" : "Payday footer when no payday is set",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Diameris estimează ziua de salariu ca o zi lucrătoare a lunii și o folosește pentru a estima cât poți cheltui în fiecare zi."
           }
         }
       }
@@ -294,6 +465,39 @@
         }
       }
     },
+    "Empty Backup" : {
+      "comment" : "Alert title when a backup has no data",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copie de rezervă goală"
+          }
+        }
+      }
+    },
+    "Estimate My Payday" : {
+      "comment" : "Settings toggle that turns the estimated payday on",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Estimarea zilei de salariu"
+          }
+        }
+      }
+    },
+    "Estimated Payday" : {
+      "comment" : "Title of the payday reminder notification",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu estimată"
+          }
+        }
+      }
+    },
     "Expenses" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -311,19 +515,46 @@
         }
       }
     },
-    "income" : {
-      "extractionState" : "stale",
+    "Export Backup" : {
+      "comment" : "Settings button that saves a backup file",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "income"
-          }
-        },
         "ro" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "venit"
+            "state" : "machine_translated",
+            "value" : "Exportă copia de rezervă"
+          }
+        }
+      }
+    },
+    "Export saves all your data as a file. Importing a backup replaces all data on this device." : {
+      "comment" : "Footer of the Data section in Settings",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Exportul salvează toate datele într-un fișier. Importul unei copii de rezervă înlocuiește toate datele de pe acest dispozitiv."
+          }
+        }
+      }
+    },
+    "Folder" : {
+      "comment" : "Label for the automatic backup folder",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dosar"
+          }
+        }
+      }
+    },
+    "Import Backup…" : {
+      "comment" : "Settings button that restores a backup file",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Importă o copie de rezervă…"
           }
         }
       }
@@ -362,19 +593,13 @@
         }
       }
     },
-    "max" : {
-      "extractionState" : "manual",
+    "Last Backup" : {
+      "comment" : "Label for when the last automatic backup ran",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "max"
-          }
-        },
         "ro" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "max"
+            "state" : "machine_translated",
+            "value" : "Ultima copie de rezervă"
           }
         }
       }
@@ -424,23 +649,6 @@
         }
       }
     },
-    "monthly income" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "monthly income"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "venit lunar"
-          }
-        }
-      }
-    },
     "Monthly Savings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -475,6 +683,17 @@
         }
       }
     },
+    "Never" : {
+      "comment" : "Shown when no automatic backup has run yet",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Niciuna"
+          }
+        }
+      }
+    },
     "New Month" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -492,6 +711,72 @@
         }
       }
     },
+    "Next estimated payday: %@. Weekends and Romanian public holidays are skipped, and pay can still come a day early or late." : {
+      "comment" : "Payday footer; the argument is a short date like Fri, 6 Nov",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Următoarea zi de salariu estimată: %@. Weekendurile și sărbătorile legale din România sunt sărite, iar salariul poate veni totuși cu o zi mai devreme sau mai târziu."
+          }
+        }
+      }
+    },
+    "Not a Diameris Backup" : {
+      "comment" : "Alert title when the chosen file isn't a backup",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nu este o copie de rezervă Diameris"
+          }
+        }
+      }
+    },
+    "Notifications Are Off" : {
+      "comment" : "Alert title when notification permission is denied",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notificările sunt dezactivate"
+          }
+        }
+      }
+    },
+    "Notifications for Diameris are turned off in the Settings app, so no reminder will appear." : {
+      "comment" : "Payday footer when the reminder is on but notifications are not allowed",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notificările pentru Diameris sunt dezactivate în aplicația Configurări, așa că nu va apărea niciun memento."
+          }
+        }
+      }
+    },
+    "Once a day, when you leave the app, Diameris saves a backup to this folder and keeps the last 12. Choose a folder in iCloud Drive to keep a copy off this device." : {
+      "comment" : "Footer explaining automatic backups",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "O dată pe zi, când ieși din aplicație, Diameris salvează o copie de rezervă în acest dosar și le păstrează pe ultimele 12. Alege un dosar din iCloud Drive pentru a păstra o copie și în afara acestui dispozitiv."
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Button that opens the app's notification settings",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deschide Configurări"
+          }
+        }
+      }
+    },
     "Other" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -505,6 +790,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altele"
+          }
+        }
+      }
+    },
+    "Payday" : {
+      "comment" : "Settings section header: the day of the month the salary arrives",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu"
+          }
+        }
+      }
+    },
+    "Payday is probably today. Plan this month's transfers when it lands." : {
+      "comment" : "Body of the payday reminder notification; the payday is only an estimate",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu este probabil astăzi. Planifică transferurile lunii când intră banii."
+          }
+        }
+      }
+    },
+    "Payday: 10th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 10-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 1st working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: prima zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 2nd working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 2-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 3rd working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 3-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 4th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 4-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 5th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 5-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 6th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 6-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 7th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 7-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 8th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 8-a zi lucrătoare a lunii"
+          }
+        }
+      }
+    },
+    "Payday: 9th working day of the month" : {
+      "comment" : "Settings stepper value",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ziua de salariu: a 9-a zi lucrătoare a lunii"
           }
         }
       }
@@ -656,6 +1073,39 @@
         }
       }
     },
+    "Remind Me on Payday" : {
+      "comment" : "Settings toggle for the payday notification",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Reamintire în ziua de salariu"
+          }
+        }
+      }
+    },
+    "Replace All Data" : {
+      "comment" : "Destructive button that imports a backup",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Înlocuiește toate datele"
+          }
+        }
+      }
+    },
+    "Replace All Data?" : {
+      "comment" : "Title of the confirmation before importing a backup",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Înlocuiești toate datele?"
+          }
+        }
+      }
+    },
     "Save" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -686,23 +1136,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Economii"
-          }
-        }
-      }
-    },
-    "Savings are calculated from income after expenses." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Savings are calculated from income after expenses."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Economiile se calculează din venitul rămas după cheltuieli."
           }
         }
       }
@@ -758,6 +1191,23 @@
         }
       }
     },
+    "Savings are calculated from income after expenses." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Savings are calculated from income after expenses."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Economiile se calculează din venitul rămas după cheltuieli."
+          }
+        }
+      }
+    },
     "Set maximum amount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -788,6 +1238,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setări"
+          }
+        }
+      }
+    },
+    "Share Data Files" : {
+      "comment" : "Button that shares the raw data store files",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Partajează fișierele de date"
           }
         }
       }
@@ -843,6 +1304,83 @@
         }
       }
     },
+    "Technical Details" : {
+      "comment" : "Expandable section with the raw error",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Detalii tehnice"
+          }
+        }
+      }
+    },
+    "The backup couldn't be imported. Your existing data was not changed." : {
+      "comment" : "Alert message when restoring a backup fails",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copia de rezervă nu a putut fi importată. Datele existente nu au fost modificate."
+          }
+        }
+      }
+    },
+    "The backup file couldn't be created. Please try again." : {
+      "comment" : "Alert message when exporting a backup fails",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fișierul copiei de rezervă nu a putut fi creat. Încearcă din nou."
+          }
+        }
+      }
+    },
+    "The backup folder can't be reached. Choose the folder again, or pick a different one." : {
+      "comment" : "Alert message when writing to the backup folder fails",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dosarul pentru copiile de rezervă nu poate fi accesat. Alege din nou dosarul sau selectează altul."
+          }
+        }
+      }
+    },
+    "The data files couldn't be prepared for sharing." : {
+      "comment" : "Shown when copying the store files for sharing fails",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fișierele de date nu au putut fi pregătite pentru partajare."
+          }
+        }
+      }
+    },
+    "The file couldn't be opened. If it's in iCloud Drive, make sure it has finished downloading. Nothing was changed." : {
+      "comment" : "Alert message when the chosen file can't be read",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fișierul nu a putut fi deschis. Dacă se află pe iCloud Drive, asigură-te că descărcarea s-a finalizat. Nu a fost modificat nimic."
+          }
+        }
+      }
+    },
+    "The folder can't be reached. Choose it again." : {
+      "comment" : "Warning when the backup folder is missing or inaccessible",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dosarul nu poate fi accesat. Alege-l din nou."
+          }
+        }
+      }
+    },
     "The fund target will be capped at this amount regardless of income multiplier." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -877,19 +1415,46 @@
         }
       }
     },
-    "Total exceeds available income. Amounts will be reduced proportionally." : {
-      "extractionState" : "manual",
+    "This backup doesn't contain any data to import. Nothing was changed." : {
+      "comment" : "Alert message when a backup has no data",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Total exceeds available income. Amounts will be reduced proportionally."
-          }
-        },
         "ro" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Totalul depășește venitul disponibil. Sumele vor fi reduse proporțional."
+            "state" : "machine_translated",
+            "value" : "Această copie de rezervă nu conține date de importat. Nu a fost modificat nimic."
+          }
+        }
+      }
+    },
+    "This backup was made by a newer version of Diameris. Update the app, then try again. Nothing was changed." : {
+      "comment" : "Alert message when a backup comes from a newer app version",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Această copie de rezervă a fost creată cu o versiune mai nouă de Diameris. Actualizează aplicația, apoi încearcă din nou. Nu a fost modificat nimic."
+          }
+        }
+      }
+    },
+    "This file isn't a Diameris backup, or it's damaged. Nothing was changed." : {
+      "comment" : "Alert message when the chosen file isn't a backup",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Acest fișier nu este o copie de rezervă Diameris sau este deteriorat. Nu a fost modificat nimic."
+          }
+        }
+      }
+    },
+    "To get a reminder on payday, allow notifications for Diameris in the Settings app." : {
+      "comment" : "Alert message when notification permission is denied",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pentru a primi un memento în ziua de salariu, permite notificările pentru Diameris în aplicația Configurări."
           }
         }
       }
@@ -907,6 +1472,45 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Total lunar"
+          }
+        }
+      }
+    },
+    "Total exceeds available income. Amounts will be reduced proportionally." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total exceeds available income. Amounts will be reduced proportionally."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalul depășește venitul disponibil. Sumele vor fi reduse proporțional."
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "comment" : "Button that retries opening the data store",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Încearcă din nou"
+          }
+        }
+      }
+    },
+    "Turn Off Automatic Backup" : {
+      "comment" : "Button that stops automatic backups",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dezactivează copiile de rezervă automate"
           }
         }
       }
@@ -945,6 +1549,28 @@
         }
       }
     },
+    "You'll get a reminder at %@ on the estimated payday, unless the month is already planned." : {
+      "comment" : "Payday footer when the reminder is on; the argument is a time of day",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vei primi un memento la %@ în ziua de salariu estimată, dacă luna nu este deja planificată."
+          }
+        }
+      }
+    },
+    "Your automatic backups are in the “%@” folder in the Files app." : {
+      "comment" : "Recovery screen hint; the argument is the backup folder's name",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Copiile de rezervă automate se află în dosarul „%@” din aplicația Fișiere."
+          }
+        }
+      }
+    },
     "Your changes couldn't be saved. Please try again." : {
       "comment" : "Alert message when saving data fails",
       "localizations" : {
@@ -952,6 +1578,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Modificările nu au putut fi salvate. Încearcă din nou."
+          }
+        }
+      }
+    },
+    "Your data is still on this device and nothing has been deleted. Try again first. If the problem continues, share the data files below so they can be recovered." : {
+      "comment" : "Explanation on the data recovery screen",
+      "localizations" : {
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Datele tale sunt încă pe acest dispozitiv și nu a fost șters nimic. Mai întâi, încearcă din nou. Dacă problema persistă, partajează fișierele de date de mai jos pentru a putea fi recuperate."
           }
         }
       }
@@ -969,6 +1606,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Numele tău"
+          }
+        }
+      }
+    },
+    "income" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "income"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "venit"
+          }
+        }
+      }
+    },
+    "max" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "max"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "max"
+          }
+        }
+      }
+    },
+    "monthly income" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "monthly income"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "venit lunar"
           }
         }
       }

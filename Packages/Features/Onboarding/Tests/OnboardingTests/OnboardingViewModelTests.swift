@@ -287,6 +287,28 @@ struct OnboardingViewModelTests {
             #expect(viewModel.primarySavingsAccount?.id == joint.id)
         }
 
+        @Test func `An unflagged savings account is the one the plan saves to`() throws {
+            let viewModel = makeViewModel()
+            let savings = AccountEntry.savings(name: "Broker", isPrimarySavings: false)
+            viewModel.accounts = [.primary(), savings]
+            viewModel.monthlyIncome = 5000
+
+            #expect(viewModel.primarySavingsAccount?.id == savings.id)
+            #expect(viewModel.hasPrimarySavingsAccount)
+            #expect(viewModel.transferPlan.savingsAllocation?.accountId == savings.id)
+        }
+
+        @Test func `An emergency account flagged primary savings is not offered as the savings account`() {
+            let viewModel = makeViewModel()
+            var emergency = AccountEntry.emergency()
+            emergency.isPrimarySavings = true
+            viewModel.accounts = [.primary(), emergency]
+
+            #expect(viewModel.emergencyAccount?.id == emergency.id)
+            #expect(viewModel.primarySavingsAccount == nil)
+            #expect(viewModel.hasPrimarySavingsAccount == false)
+        }
+
         @Test func `Leaving the emergency type clears its target settings`() throws {
             let viewModel = makeViewModel()
             viewModel.accounts.append(.emergency(multiplier: 6, hardCap: 50_000))

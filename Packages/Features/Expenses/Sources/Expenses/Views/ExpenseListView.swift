@@ -15,6 +15,9 @@ public struct ExpenseListView: View {
                 VStack(spacing: Spacing.md) {
                     summaryHeader
 
+                    ExpenseLoadBanner(load: viewModel.expenseLoad, currencyCode: viewModel.currency.rawValue)
+                        .animation(SpringPreset.smooth, value: viewModel.expenseLoad.level)
+
                     frequencyToggle
 
                     let groups = viewModel.expenseGroups
@@ -188,6 +191,7 @@ public struct ExpenseListView: View {
                 categoryId: ExpenseCategory.autoTransport.id
             )
         ]
+        vm.monthlyIncome = 600
         vm.expandedCategories = [ExpenseCategory.autoTransport.id]
         return vm
     }())

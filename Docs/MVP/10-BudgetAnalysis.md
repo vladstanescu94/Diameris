@@ -1,5 +1,11 @@
 # Budget Analysis
 
+> **Status (2026-11-01):** folded into the **Insights** tab as a deterministic subset — runway
+> and emergency-fund ETA, upcoming annual bills with set-aside amounts, a what-if sandbox
+> (salary, extra expense, savings rate, switching expenses off) and monthly history. Benchmarks,
+> health score and Foundation Models recommendations below are not built. See
+> [Insights.md](../Insights.md).
+
 ## Overview
 
 Budget Analysis provides intelligent insights and recommendations about the user's financial situation. It replicates the Python script's `analiza_optimizari()` function, offering benchmarks, health indicators, optimization suggestions, and scenario comparisons. Foundation Models enhance analysis with personalized recommendations when available, with deterministic fallbacks.

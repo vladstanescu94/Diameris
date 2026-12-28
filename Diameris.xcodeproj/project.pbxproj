@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CE229B77D0C7990987387155 /* Insights in Frameworks */ = {isa = PBXBuildFile; productRef = 40F6AA0575358D58F1BF85DC /* Insights */; };
+		D9F38368831AC0E4814D362D /* Insights in Frameworks */ = {isa = PBXBuildFile; productRef = 2F7CEB61CCC5154DA6FB114A /* Insights */; };
 		DE0EA2DF2EF9882C0037FB3A /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = DE0EA2DE2EF9882C0037FB3A /* DesignSystem */; };
 		DE0EA2E82EF98E7C0037FB3A /* Onboarding in Frameworks */ = {isa = PBXBuildFile; productRef = DE0EA2E72EF98E7C0037FB3A /* Onboarding */; };
 		DE6CCDBF2F018349005B3DFA /* Domain in Frameworks */ = {isa = PBXBuildFile; productRef = DE6CCDBE2F018349005B3DFA /* Domain */; };
@@ -63,6 +65,7 @@
 				DEFC41CA2EFFEBA2009AA81A /* SharedUI in Frameworks */,
 				DE6CCDCD2F028FE0005B3DFA /* Persistence in Frameworks */,
 				DE6CCDD02F0291BD005B3DFA /* Expenses in Frameworks */,
+				CE229B77D0C7990987387155 /* Insights in Frameworks */,
 				DEFC41CD2EFFEBAD009AA81A /* Utilities in Frameworks */,
 				DE0EA2DF2EF9882C0037FB3A /* DesignSystem in Frameworks */,
 				DE0EA2E82EF98E7C0037FB3A /* Onboarding in Frameworks */,
@@ -85,6 +88,7 @@
 				DEE6C4F42F8FA74E00FD6E9E /* SharedUI in Frameworks */,
 				DEE6C4FC2F8FA74E00FD6E9E /* Persistence in Frameworks */,
 				DEE6C4FE2F8FA74E00FD6E9E /* Expenses in Frameworks */,
+				D9F38368831AC0E4814D362D /* Insights in Frameworks */,
 				DEE6C4F62F8FA74E00FD6E9E /* Utilities in Frameworks */,
 				DEE6C4F02F8FA74E00FD6E9E /* DesignSystem in Frameworks */,
 				DEE6C4F22F8FA74E00FD6E9E /* Onboarding in Frameworks */,
@@ -142,6 +146,7 @@
 				DE6CCDC12F018354005B3DFA /* Dashboard */,
 				DE6CCDCC2F028FE0005B3DFA /* Persistence */,
 				DE6CCDCF2F0291BD005B3DFA /* Expenses */,
+				40F6AA0575358D58F1BF85DC /* Insights */,
 			);
 			productName = Diameris;
 			productReference = DE0EA2AA2EF963440037FB3A /* Diameris.app */;
@@ -195,6 +200,7 @@
 				DEE6C4F92F8FA74E00FD6E9E /* Dashboard */,
 				DEE6C4FB2F8FA74E00FD6E9E /* Persistence */,
 				DEE6C4FD2F8FA74E00FD6E9E /* Expenses */,
+				2F7CEB61CCC5154DA6FB114A /* Insights */,
 			);
 			productName = "Diameris QA";
 			productReference = DEE6C4BC2F8F9F6E00FD6E9E /* Diameris QA.app */;
@@ -241,6 +247,7 @@
 				DE6CCDC02F018354005B3DFA /* XCLocalSwiftPackageReference "Packages/Features/Dashboard" */,
 				DE6CCDCB2F028FE0005B3DFA /* XCLocalSwiftPackageReference "Packages/Platform/Persistence" */,
 				DE6CCDCE2F0291BD005B3DFA /* XCLocalSwiftPackageReference "Packages/Features/Expenses" */,
+				9F02CF1C5B89CF9FD4645846 /* XCLocalSwiftPackageReference "Packages/Features/Insights" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DE0EA2AB2EF963440037FB3A /* Products */;
@@ -656,6 +663,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		9F02CF1C5B89CF9FD4645846 /* XCLocalSwiftPackageReference "Packages/Features/Insights" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Features/Insights;
+		};
 		DE0EA2DD2EF9882C0037FB3A /* XCLocalSwiftPackageReference "Packages/Core/DesignSystem" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Core/DesignSystem;
@@ -691,6 +702,15 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		2F7CEB61CCC5154DA6FB114A /* Insights */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9F02CF1C5B89CF9FD4645846 /* XCLocalSwiftPackageReference "Packages/Features/Insights" */;
+			productName = Insights;
+		};
+		40F6AA0575358D58F1BF85DC /* Insights */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Insights;
+		};
 		DE0EA2DE2EF9882C0037FB3A /* DesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DesignSystem;

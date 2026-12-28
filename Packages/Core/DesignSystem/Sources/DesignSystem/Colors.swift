@@ -50,6 +50,20 @@ public extension DiamerisColors {
 
     /// Neutral/informational
     static let neutral = Color.secondary
+
+    /// Warning text and icons. Light #C2410C (Orange-700, 5.2:1 on white), dark #FB923C
+    /// (Orange-400, 9.3:1 on black). `warning` (system orange) is too light for text on white.
+    static let warningForeground = Color(
+        light: Color(hex: 0xC2410C),
+        dark: Color(hex: 0xFB923C)
+    )
+
+    /// Negative/critical text and icons. Light #B91C1C (Red-700, 6.5:1 on white), dark #F87171
+    /// (Red-400, 7.6:1 on black). `negative` (system red) is 3.6:1 on white, below AA for text.
+    static let negativeForeground = Color(
+        light: Color(hex: 0xB91C1C),
+        dark: Color(hex: 0xF87171)
+    )
 }
 
 // MARK: - Color Hex Initializer

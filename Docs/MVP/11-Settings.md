@@ -69,6 +69,24 @@ extension AppSettings {
 |---------|------|---------|-------------|
 | Name | String | "" | User's display name |
 
+### 1b. Payday (as built 2026-11-01)
+
+Second section of Settings (`Diameris/Features/Settings/SettingsPaydaySection.swift`), saved with
+the rest of the form on Save. Rules and formulas: [Payday-and-Safe-to-Spend.md](../Payday-and-Safe-to-Spend.md).
+
+The user has no fixed payday, so it is **estimated** as the Nth working day of the month (Monday–Friday
+minus Romanian public holidays), N = 1…10, default 5.
+
+| Row | Behaviour |
+|-----|-----------|
+| Estimate My Payday | Toggle. On starts at the 5th working day; off clears the payday and the reminder |
+| Payday: 5th working day of the month | Stepper, 1–10 (ordinal in the user's language: "5th", "a 5-a") |
+| Remind Me on Payday | Turning it on asks for notification permission the first time; if refused (now or earlier) the toggle turns back off and an alert offers Open Settings |
+| Footer | "Next estimated payday: Fri, November 6." plus the estimate caveat (weekends and holidays skipped, pay can come a day early or late); the reminder time (09:00, locale-formatted) and "unless the month is already planned" when the reminder is on, or that notifications are off in the Settings app |
+
+Saving stores `UserProfile.paydayWorkingDay` / `paydayReminderEnabled` and reschedules the next 12
+reminders (planned months skipped). The Dashboard's "set your payday" prompt opens this sheet.
+
 ### 2. Currency
 
 | Setting | Type | Default | Options |
@@ -90,6 +108,21 @@ extension AppSettings {
 | Categories | Link | Manage expense categories |
 | Export Data | Action | Export budget data |
 | Reset Data | Action | Delete all data and restart |
+
+**As built (2026-11-01):** the last two sections of Settings are **Data** and **Automatic Backup**
+(`Diameris/Features/Settings/SettingsDataSection.swift`). Details, file format and recovery steps
+are in [Backup-and-Recovery.md](../Backup-and-Recovery.md).
+
+| Row | Behaviour |
+|-----|-----------|
+| Export Backup | Saves `Diameris-Backup-YYYY-MM-DD.json` through the system file exporter |
+| Import Backup… | Picks a JSON file. If it's valid, confirms "Replace All Data?" and shows the backup's date and counts. Imports in one save, keeps a `Before-Import-….json` copy of the replaced data, and closes Settings. If the file is invalid, an alert explains why and nothing changes |
+| Choose Backup Folder… | Picks a folder (ideally in iCloud Drive) and backs up right away |
+| Folder / Last Backup | The chosen folder's name and a relative date ("2 hours ago", "Never") |
+| Back Up Now | Writes `latest` and today's dated copy |
+| Change Folder… / Turn Off Automatic Backup | Picks another folder, or forgets the folder (files already written stay) |
+
+Reset Data is still dev-only (Developer Tools).
 
 ### 5. About
 
@@ -335,6 +368,9 @@ When settings change, recalculate affected values:
 
 ### Export Format
 
+Original sketch below; the format as built is `DiamerisBackup`, see
+[Backup-and-Recovery.md](../Backup-and-Recovery.md#file-format).
+
 MVP export as JSON:
 
 ```swift
@@ -383,9 +419,9 @@ are saved from the account sheet. Income can't be edited here yet (follow-up).
 | Feature | Reason | Phase |
 |---------|--------|-------|
 | Appearance/theme | System default sufficient | Phase 2 |
-| Notifications | Requires notification system | Phase 2 |
+| ~~Notifications~~ | Built 2026-11-01 (local payday reminder only) | — |
 | iCloud sync | Complexity | Phase 2+ |
-| Data import | Export first | Phase 2 |
+| ~~Data import~~ | Built 2026-11-01 (JSON import) | — |
 | Biometric lock | Security feature | Phase 2 |
 | Widgets configuration | No widgets MVP | Phase 2 |
 

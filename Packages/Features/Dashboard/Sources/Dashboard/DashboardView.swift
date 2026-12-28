@@ -7,6 +7,7 @@ public struct DashboardView: View {
     var onSettingsTapped: (() -> Void)?
     var onDevToolsTapped: (() -> Void)?
     var onTurnOffSavingsBoost: (() -> Void)?
+    var onMarkTransfersDone: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -14,12 +15,14 @@ public struct DashboardView: View {
         viewModel: DashboardViewModel,
         onSettingsTapped: (() -> Void)? = nil,
         onDevToolsTapped: (() -> Void)? = nil,
-        onTurnOffSavingsBoost: (() -> Void)? = nil
+        onTurnOffSavingsBoost: (() -> Void)? = nil,
+        onMarkTransfersDone: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self.onSettingsTapped = onSettingsTapped
         self.onDevToolsTapped = onDevToolsTapped
         self.onTurnOffSavingsBoost = onTurnOffSavingsBoost
+        self.onMarkTransfersDone = onMarkTransfersDone
     }
 
     public var body: some View {
@@ -70,18 +73,29 @@ private extension DashboardView {
 
     @ViewBuilder
     var dashboardContent: some View {
-        // Computed once per body: every total below comes from Domain's TransferCalculator.
+        // Computed once per body. The summary is the month's saved plan when there is one; the
+        // expense breakdown always follows today's expenses.
         let plan = viewModel.transferPlan
+        let summary = viewModel.monthSummary(livePlan: plan)
 
         VStack(spacing: Spacing.md) {
+            SafeToSpendCard(
+                allowance: viewModel.spendingAllowance(livePlan: plan),
+                currency: viewModel.currency,
+                onSetPayday: onSettingsTapped,
+                onPlanMonth: viewModel.openNewMonthFlow
+            )
+
             SummaryCard(
-                income: plan.income,
-                expenses: plan.totalExpenses,
-                savings: plan.totalSavings,
-                remainingMoney: plan.remainingMoney,
-                remainingDestination: plan.remainingDestination,
-                shortfall: plan.shortfall,
-                currency: viewModel.currency
+                income: summary.income,
+                expenses: summary.expenses,
+                savings: summary.savings,
+                remainingMoney: summary.remainingMoney,
+                remainingDestination: summary.remainingDestination,
+                shortfall: summary.shortfall,
+                status: summary.status,
+                currency: viewModel.currency,
+                onMarkTransfersDone: summary.hasPendingTransfers ? onMarkTransfersDone : nil
             )
 
             if let onTurnOffSavingsBoost, viewModel.savingsAllocation.isBoostActive {

@@ -12,13 +12,24 @@ struct StoredDashboardData: DashboardDataProvider {
     let accounts: [DashboardAccount]
     let expenses: [DashboardExpense]
     let remainingMoneyDestination: RemainingMoneyDestination
+    let monthlyHistory: MonthlyHistory
+    let paydayWorkingDay: Int?
     private let allocation: SavingsAllocationEntry
 
-    init(profile: UserProfile, monthlyIncome: Decimal, accounts: [Account], expenses: [Expense], allocation: SavingsAllocation?) {
+    init(
+        profile: UserProfile,
+        monthlyIncome: Decimal,
+        accounts: [Account],
+        expenses: [Expense],
+        allocation: SavingsAllocation?,
+        monthlyHistory: MonthlyHistory
+    ) {
         userName = profile.name
+        self.monthlyHistory = monthlyHistory
         self.monthlyIncome = monthlyIncome
         currency = Currency(rawValue: profile.currencyCode) ?? .ron
         remainingMoneyDestination = profile.remainingMoneyDestination
+        paydayWorkingDay = profile.payday.workingDay
         self.allocation = allocation?.toEntry() ?? SavingsAllocationEntry()
         self.accounts = accounts.map { account in
             DashboardAccount(

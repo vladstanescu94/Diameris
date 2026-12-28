@@ -23,10 +23,16 @@ struct ColorTests {
         #expect(components(of: dark) == [0xE8, 0x79, 0xF9])
     }
 
-    /// Accents are used as text and icon tint, so the light values must meet WCAG AA (4.5:1)
-    /// on both white and the grouped background; dark values against black and elevated gray.
-    @Test(arguments: [DiamerisColors.accentPrimary, DiamerisColors.accentSecondary])
-    func `Accents meet AA text contrast in both appearances`(accent: Color) {
+    /// Accents and status foregrounds are used as text and icon tint, so the light values must
+    /// meet WCAG AA (4.5:1) on both white and the grouped background; dark values against black
+    /// and elevated gray.
+    @Test(arguments: [
+        DiamerisColors.accentPrimary,
+        DiamerisColors.accentSecondary,
+        DiamerisColors.warningForeground,
+        DiamerisColors.negativeForeground
+    ])
+    func `Text colors meet AA contrast in both appearances`(accent: Color) {
         let color = UIColor(accent)
         let light = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         let dark = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))

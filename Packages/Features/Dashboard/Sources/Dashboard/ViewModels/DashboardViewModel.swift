@@ -22,6 +22,15 @@ public protocol DashboardDataProvider: Sendable {
     var splitSavingsInputMode: SavingsInputMode { get }
     var splitSavingsAmount: Decimal { get }
     var splitSavingsPercentage: Double { get }
+    /// Months planned with New Month; the current month's record drives the summary.
+    var monthlyHistory: MonthlyHistory { get }
+    /// Day of the month the salary arrives (1–31); nil when not set.
+    var paydayWorkingDay: Int? { get }
+}
+
+extension DashboardDataProvider {
+    public var monthlyHistory: MonthlyHistory { MonthlyHistory() }
+    public var paydayWorkingDay: Int? { nil }
 }
 
 /// Calculations delegate to Domain's `AccountEntry`.
@@ -128,6 +137,8 @@ public final class DashboardViewModel {
     public var splitSavingsInputMode: SavingsInputMode = .fixedAmount
     public var splitSavingsAmount: Decimal = 0
     public var splitSavingsPercentage: Double = 0.15
+    public var monthlyHistory = MonthlyHistory()
+    public var paydayWorkingDay: Int?
 
     // MARK: - UI State
 
@@ -159,6 +170,8 @@ public final class DashboardViewModel {
         self.splitSavingsInputMode = provider.splitSavingsInputMode
         self.splitSavingsAmount = provider.splitSavingsAmount
         self.splitSavingsPercentage = provider.splitSavingsPercentage
+        self.monthlyHistory = provider.monthlyHistory
+        self.paydayWorkingDay = provider.paydayWorkingDay
         self.hasCompletedOnboarding = !userName.isEmpty && monthlyIncome > 0
     }
 
@@ -228,9 +241,10 @@ public final class DashboardViewModel {
         )
     }
 
-    // MARK: - Private Helpers
+    // MARK: - Helpers
 
-    private func makeAccountEntries(reconciledBalances: [UUID: Decimal] = [:]) -> [AccountEntry] {
+    /// Every account as Domain sees it, with reconciled balances in place of the ones on record.
+    func makeAccountEntries(reconciledBalances: [UUID: Decimal] = [:]) -> [AccountEntry] {
         accounts.map { account in
             var entry = account.toAccountEntry()
             if let reconciled = reconciledBalances[account.id] {
@@ -262,37 +276,17 @@ public final class DashboardViewModel {
     }
 }
 
-// MARK: - New Month Balance Calculation
-
-extension DashboardViewModel {
-    /// Balances after the New Month transfers are made; delegates to `Domain.BalanceReconciler`.
-    public func computeUpdatedBalances(from data: NewMonthCompletionData) -> [UUID: Decimal] {
-        BalanceReconciler.updatedBalances(
-            plan: data.transferPlan,
-            accounts: makeAccountEntries(),
-            reconciledBalances: data.reconciledBalances
-        )
-    }
-}
-
 // MARK: - New Month Completion Data
 
 public struct NewMonthCompletionData: Sendable {
-    public let income: Decimal
-    public let transferPlan: TransferPlan
-    public let reconciledBalances: [UUID: Decimal]
     /// The boost choice made in the flow; nil when the flow didn't offer one.
     public let savingsBoostEnabled: Bool?
+    /// What New Month saves: the income, each account's balance after the transfers, and the
+    /// month's plan for the history.
+    public let record: MonthlyPlanRecord
 
-    public init(
-        income: Decimal,
-        transferPlan: TransferPlan,
-        reconciledBalances: [UUID: Decimal],
-        savingsBoostEnabled: Bool? = nil
-    ) {
-        self.income = income
-        self.transferPlan = transferPlan
-        self.reconciledBalances = reconciledBalances
+    public init(savingsBoostEnabled: Bool? = nil, record: MonthlyPlanRecord) {
         self.savingsBoostEnabled = savingsBoostEnabled
+        self.record = record
     }
 }

@@ -65,7 +65,7 @@ public struct AddExpenseSheet: View {
                     }
                 }
 
-                if input.frequency == .annual && input.amount > 0 {
+                if input.frequency == .annual, input.amount > 0 {
                     Section {
                         LabeledContent(
                             "Monthly Equivalent".localized,

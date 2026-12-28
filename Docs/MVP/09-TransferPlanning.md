@@ -8,6 +8,44 @@ Transfer Planning generates a step-by-step list of transfers to make after recei
 
 ---
 
+## As Built: the New Month flow (2026-11-01)
+
+Transfer planning ships as the **New Month** sheet (tab bar accessory), not a Transfers tab. The
+sections after this one are the original pre-MVP spec; where they differ, this section is current.
+
+| Step | What happens |
+|---|---|
+| 1. Salary | The amount field is focused on open and starts empty. A quick action fills it: "Same as last month · 8.500 RON" (latest earlier month's record, else the income on record) or, on a re-run, "Same as this month's plan". Typed amounts are grouped like displayed ones ("8.500"). |
+| 2. Balances | Every non-primary account is reconciled. First run: seeded with the balances on record. Re-run: seeded with the **balances before** the saved plan's transfers, with "X after the saved plan" under each field. With only a primary account the step says there's nothing to update. |
+| 3. Transfers | A checklist built by Domain's `TransferChecklist`: one row per receiving account (savings + remaining money to the same account merge into one row with a "1.000 RON savings + 3.000 RON remaining" caption), zero amounts hidden, a full emergency fund shown as "Emergency fund full ✓" with no amount, and the primary row named after the account with what it keeps. Each row has a checkbox and a copy button. |
+| Save | "I've made the transfers" is always enabled. If any row is unticked, a dialog asks "I made them all" (saved as executed) or "Save, I'll make them later" (saved as pending). |
+
+**Re-run guard.** Opening New Month in a month that already has a record shows "You already
+planned November on November 1. Running it again replaces that plan." and starts step 2 from the
+record's `balanceBefore` values, so the first run's transfers are not added again. Saving replaces
+the month's record in place (`NewMonthStart` in Domain decides the seeds).
+
+**Copy amount.** Copies the bare number in the user's format with no grouping or currency
+("3000", "1234,56"), which banking apps accept as typed. Light haptic, the button briefly reads
+"Copied", and VoiceOver announces "Copied". Each checklist row is one VoiceOver element: a toggle
+whose value is Done / Not done, with a "Copy amount" custom action.
+
+**Saving.** `NewMonthSheet`'s `onComplete` returns whether the save worked. On failure the sheet
+stays open with everything entered and shows "Couldn't Save"; nothing is half-written (the save
+rolls back). On success the Dashboard's summary switches to the saved plan (see
+[Monthly-History.md](../Monthly-History.md)).
+
+| Piece | Where |
+|---|---|
+| Checklist rows, merging, full-fund note | `Domain/Entities/TransferChecklist.swift` |
+| Re-run seeds and income suggestion | `Domain/UseCases/NewMonthStart.swift` |
+| The record saved for the month | `Domain/Entities/MonthlyPlanRecord.swift` (`planned(...)`) |
+| Flow state, ticks, completion data | `Dashboard/ViewModels/NewMonthFlowModel.swift` |
+| Steps | `Dashboard/Views/SalaryEntryStep.swift`, `ReconcileAccountsStep.swift`, `TransferPlanStep.swift`, `NewMonthSheet.swift` |
+| Save | `Persistence/ModelContext+NewMonth.swift` (`applyNewMonth(_:savingsBoostEnabled:calendar:)`) |
+
+---
+
 ## User Stories
 
 | As a... | I want to... | So that... |
@@ -282,19 +320,11 @@ func calculateTransferPlan(
 
 ## Transfer Persistence
 
-### Monthly Reset
-
-Transfers are session-based (not persisted) by default. User can:
-- Mark transfers as complete (persisted for current month)
-- Reset at start of new month
-
-```swift
-struct MonthlyTransferStatus {
-    let month: Date  // First day of month
-    var completedTransferIDs: Set<UUID>
-    var allComplete: Bool
-}
-```
+As built, the per-transfer ticks live only in the New Month sheet. Saving the month stores one
+`MonthlyRecord` per calendar month with `transfersExecuted` (all ticked, or "I made them all") and
+each account's balance before, amount moved and balance after. See
+[Monthly-History.md](../Monthly-History.md). The `MonthlyTransferStatus` sketch from the original
+spec was not built.
 
 ---
 

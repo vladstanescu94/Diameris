@@ -7,6 +7,7 @@ public struct DashboardView: View {
     var onSettingsTapped: (() -> Void)?
     var onDevToolsTapped: (() -> Void)?
     var onTurnOffSavingsBoost: (() -> Void)?
+    var onMarkTransfersDone: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -14,12 +15,14 @@ public struct DashboardView: View {
         viewModel: DashboardViewModel,
         onSettingsTapped: (() -> Void)? = nil,
         onDevToolsTapped: (() -> Void)? = nil,
-        onTurnOffSavingsBoost: (() -> Void)? = nil
+        onTurnOffSavingsBoost: (() -> Void)? = nil,
+        onMarkTransfersDone: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self.onSettingsTapped = onSettingsTapped
         self.onDevToolsTapped = onDevToolsTapped
         self.onTurnOffSavingsBoost = onTurnOffSavingsBoost
+        self.onMarkTransfersDone = onMarkTransfersDone
     }
 
     public var body: some View {
@@ -91,7 +94,8 @@ private extension DashboardView {
                 remainingDestination: summary.remainingDestination,
                 shortfall: summary.shortfall,
                 status: summary.status,
-                currency: viewModel.currency
+                currency: viewModel.currency,
+                onMarkTransfersDone: summary.hasPendingTransfers ? onMarkTransfersDone : nil
             )
 
             if let onTurnOffSavingsBoost, viewModel.savingsAllocation.isBoostActive {

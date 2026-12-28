@@ -70,6 +70,7 @@ struct MonthSummaryTests {
             return
         }
         #expect(transfersExecuted == false)
+        #expect(summary.hasPendingTransfers)
     }
 }
 

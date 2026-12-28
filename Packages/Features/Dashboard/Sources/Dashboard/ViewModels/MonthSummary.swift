@@ -16,6 +16,10 @@ public struct MonthSummary: Equatable, Sendable {
     public let remainingDestination: RemainingMoneyDestination
     public let shortfall: Decimal
     public let status: Status
+
+    public var hasPendingTransfers: Bool {
+        if case .planned(_, _, transfersExecuted: false) = status { true } else { false }
+    }
 }
 
 extension DashboardViewModel {

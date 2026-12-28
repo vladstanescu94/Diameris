@@ -12,6 +12,8 @@ struct SummaryCard: View {
     let shortfall: Decimal
     let status: MonthSummary.Status
     let currency: Currency
+    /// Set only while the month's transfers are pending.
+    var onMarkTransfersDone: (() -> Void)?
 
     /// The last row names where the leftover money goes, not always personal spending.
     static func remainingLabel(for destination: RemainingMoneyDestination) -> String {
@@ -34,6 +36,12 @@ struct SummaryCard: View {
             .accessibilityAddTraits(.isHeader)
 
             MonthPlanStatusLine(status: status)
+
+            if let onMarkTransfersDone {
+                Button("I've made the transfers".localized, systemImage: "checkmark", action: onMarkTransfersDone)
+                    .font(.subheadline)
+                    .buttonStyle(.glass)
+            }
 
             Divider()
 

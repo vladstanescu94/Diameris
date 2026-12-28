@@ -43,6 +43,15 @@ public extension ModelContext {
         }
     }
 
+    /// Balances stay as they are: saving the month already applied its transfers.
+    func markTransfersDone(inMonthOf date: Date, calendar: Calendar = .current) throws {
+        try allOrNothing {
+            for record in try monthlyRecords(inMonthOf: date, calendar: calendar) {
+                record.transfersExecuted = true
+            }
+        }
+    }
+
     /// Every stored month, newest first.
     func monthlyHistory() throws -> MonthlyHistory {
         MonthlyHistory(try fetch(FetchDescriptor<MonthlyRecord>()).map { $0.toEntry() })
@@ -52,13 +61,17 @@ public extension ModelContext {
 // MARK: - Helpers
 
 extension ModelContext {
+    private func monthlyRecords(inMonthOf date: Date, calendar: Calendar) throws -> [MonthlyRecord] {
+        try fetch(FetchDescriptor<MonthlyRecord>(sortBy: [SortDescriptor(\.createdAt)]))
+            .filter { calendar.isDate($0.toEntry().midMonth, equalTo: date, toGranularity: .month) }
+    }
+
     func upsertMonthlyRecord(_ entry: MonthlyPlanRecord, calendar: Calendar = .current) throws {
         guard entry.income > 0 else { throw NewMonthError.missingIncome }
 
         var normalized = entry
         normalized.month = MonthlyHistory.monthStart(of: entry.month, calendar: calendar)
-        let sameMonth = try fetch(FetchDescriptor<MonthlyRecord>(sortBy: [SortDescriptor(\.createdAt)]))
-            .filter { calendar.isDate($0.toEntry().midMonth, equalTo: normalized.month, toGranularity: .month) }
+        let sameMonth = try monthlyRecords(inMonthOf: normalized.month, calendar: calendar)
 
         guard let existing = sameMonth.first else {
             insert(MonthlyRecord(from: normalized))

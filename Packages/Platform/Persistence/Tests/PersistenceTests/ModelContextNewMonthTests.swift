@@ -132,6 +132,22 @@ struct ModelContextNewMonthTests {
         #expect(history.record(for: Self.novemberLate, calendar: Self.calendar)?.income == 5000)
     }
 
+    // MARK: - Pending Transfers
+
+    @Test func markingTransfersDoneChangesOnlyThatMonthsStatus() throws {
+        try onboard()
+        for date in [Self.novemberFirst, Self.decemberFirst] {
+            let record = try plannedRecord(income: 5000, at: date, transfersExecuted: false)
+            try context.applyNewMonth(record, calendar: Self.calendar)
+        }
+        let balances = try storedBalances()
+
+        try context.markTransfersDone(inMonthOf: Self.decemberFirst, calendar: Self.calendar)
+
+        #expect(try context.monthlyHistory().records.map(\.transfersExecuted) == [true, false])
+        #expect(try storedBalances() == balances)
+    }
+
     // MARK: - Time Zones
 
     private static let london: Calendar = {

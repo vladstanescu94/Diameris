@@ -42,7 +42,8 @@ struct MainTabView: View {
                     viewModel: dashboardViewModel,
                     onSettingsTapped: { showSettings = true },
                     onDevToolsTapped: devToolsTappedHandler,
-                    onTurnOffSavingsBoost: turnOffSavingsBoost
+                    onTurnOffSavingsBoost: turnOffSavingsBoost,
+                    onMarkTransfersDone: markTransfersDone
                 )
             }
 
@@ -254,6 +255,19 @@ struct MainTabView: View {
             try modelContext.setSavingsBoostEnabled(false)
         } catch {
             Logger.persistence.error("Turning off savings boost failed: \(error)")
+            refreshAllData()
+        }
+    }
+
+    // MARK: - Pending Transfers
+
+    private func markTransfersDone() {
+        do {
+            try modelContext.markTransfersDone(inMonthOf: .now)
+            HapticManager.success()
+        } catch {
+            Logger.persistence.error("Marking transfers done failed: \(error)")
+            HapticManager.error()
             refreshAllData()
         }
     }

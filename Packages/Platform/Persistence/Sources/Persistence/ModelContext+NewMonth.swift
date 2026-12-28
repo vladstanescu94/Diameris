@@ -57,16 +57,8 @@ extension ModelContext {
 
         var normalized = entry
         normalized.month = MonthlyHistory.monthStart(of: entry.month, calendar: calendar)
-        guard let interval = calendar.dateInterval(of: .month, for: normalized.month) else {
-            insert(MonthlyRecord(from: normalized))
-            return
-        }
-        let start = interval.start
-        let end = interval.end
-        let sameMonth = try fetch(FetchDescriptor<MonthlyRecord>(
-            predicate: #Predicate { $0.month >= start && $0.month < end },
-            sortBy: [SortDescriptor(\.createdAt)]
-        ))
+        let sameMonth = try fetch(FetchDescriptor<MonthlyRecord>(sortBy: [SortDescriptor(\.createdAt)]))
+            .filter { calendar.isDate($0.toEntry().midMonth, equalTo: normalized.month, toGranularity: .month) }
 
         guard let existing = sameMonth.first else {
             insert(MonthlyRecord(from: normalized))

@@ -12,13 +12,13 @@ public struct MonthlyHistory: Equatable, Sendable {
 
     /// The record for the calendar month containing `date`.
     public func record(for date: Date, calendar: Calendar = .current) -> MonthlyPlanRecord? {
-        records.first { calendar.isDate($0.month, equalTo: date, toGranularity: .month) }
+        records.first { calendar.isDate($0.midMonth, equalTo: date, toGranularity: .month) }
     }
 
     /// The newest record from a month before the one containing `date`.
     public func latest(before date: Date, calendar: Calendar = .current) -> MonthlyPlanRecord? {
         let monthStart = Self.monthStart(of: date, calendar: calendar)
-        return records.first { $0.month < monthStart }
+        return records.first { $0.midMonth < monthStart }
     }
 
     /// The first instant of the month containing `date`; the `month` a record is stored under.

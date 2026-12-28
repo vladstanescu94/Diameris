@@ -45,7 +45,7 @@ struct MonthSummaryTests {
         #expect(summary.savings == 2000, "What was transferred; the live plan would say 0")
         #expect(summary.remainingMoney == 6000)
         #expect(summary.remainingDestination == .primarySavings, "The plan's destination, not today's setting")
-        #expect(summary.status == .planned(month: record.month, plannedAt: record.plannedAt, transfersExecuted: true))
+        #expect(summary.status == .planned(month: record.midMonth, plannedAt: record.plannedAt, transfersExecuted: true))
     }
 
     @Test func `Without a plan this month the live plan is shown and marked as not planned`() throws {

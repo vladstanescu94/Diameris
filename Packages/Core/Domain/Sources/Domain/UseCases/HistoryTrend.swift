@@ -22,7 +22,7 @@ public struct HistoryTrend: Equatable, Sendable {
         points = history.records.reversed().map { record in
             Point(
                 id: record.id,
-                month: record.month,
+                month: record.midMonth,
                 income: record.income,
                 expenses: record.totalExpenses,
                 savings: record.totalSavings,

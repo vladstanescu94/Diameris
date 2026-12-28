@@ -18,7 +18,7 @@ struct SalaryEntryStep: View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
                 if let existingPlan {
-                    RerunNotice(month: existingPlan.month, plannedAt: existingPlan.plannedAt)
+                    RerunNotice(month: existingPlan.midMonth, plannedAt: existingPlan.plannedAt)
                 }
 
                 SalaryHeader()

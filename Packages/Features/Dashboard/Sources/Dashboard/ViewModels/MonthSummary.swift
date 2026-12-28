@@ -30,7 +30,7 @@ extension DashboardViewModel {
             remainingDestination: plan.remainingDestination,
             shortfall: plan.shortfall,
             status: plan.record.map {
-                .planned(month: $0.month, plannedAt: $0.plannedAt, transfersExecuted: $0.transfersExecuted)
+                .planned(month: $0.midMonth, plannedAt: $0.plannedAt, transfersExecuted: $0.transfersExecuted)
             } ?? .notPlanned
         )
     }

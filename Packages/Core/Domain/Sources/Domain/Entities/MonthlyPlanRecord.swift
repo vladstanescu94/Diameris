@@ -49,6 +49,12 @@ public struct MonthlyPlanRecord: Identifiable, Equatable, Sendable {
         max(0, totalExpenses - income)
     }
 
+    /// A day well inside the month. `month` is midnight on the 1st in Romania, which is still the
+    /// month before in London, so compare and show this instead.
+    public var midMonth: Date {
+        month.addingTimeInterval(14 * 24 * 60 * 60)
+    }
+
     public func snapshot(for accountId: UUID) -> MonthlyAccountSnapshot? {
         accounts.first { $0.accountId == accountId }
     }

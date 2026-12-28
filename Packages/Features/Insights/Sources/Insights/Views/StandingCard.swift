@@ -118,7 +118,7 @@ private struct EmergencyFundSummary: View {
     private var message: String {
         switch outlook {
         case .noEmergencyAccount:
-            return String(localized: "You don't have an emergency fund account yet. Add one in Settings to build a safety net.", bundle: .module, comment: "Insights: no emergency account")
+            return String(localized: "You don't have an emergency fund account yet. In Settings, you can change any account except your primary one to the Emergency type.", bundle: .module, comment: "Insights: no emergency account")
         case .noTarget:
             return String(localized: "Your emergency fund has no target yet. Set one in Settings to see when it will be full.", bundle: .module, comment: "Insights: emergency account without a target multiplier")
         case .funded:

@@ -685,13 +685,13 @@
         }
       }
     },
-    "You don't have an emergency fund account yet. Add one in Settings to build a safety net." : {
+    "You don't have an emergency fund account yet. In Settings, you can change any account except your primary one to the Emergency type." : {
       "comment" : "Insights: no emergency account",
       "localizations" : {
         "ro" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Încă nu ai un cont pentru fondul de urgență. Adaugă unul în Setări ca să-ți construiești o plasă de siguranță."
+            "value" : "Încă nu ai un cont pentru fondul de urgență. În Setări poți schimba orice cont, în afară de cel principal, în tipul Urgență."
           }
         }
       }

@@ -132,6 +132,41 @@ struct ModelContextNewMonthTests {
         #expect(history.record(for: Self.novemberLate, calendar: Self.calendar)?.income == 5000)
     }
 
+    // MARK: - Time Zones
+
+    private static let london: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/London")!
+        return calendar
+    }()
+
+    @Test func aMonthPlannedInRomaniaIsTheSameMonthInLondon() throws {
+        try onboard()
+        try context.applyNewMonth(try plannedRecord(income: 5000, at: Self.novemberFirst), calendar: Self.calendar)
+        try context.applyNewMonth(try plannedRecord(income: 5000, at: Self.decemberFirst), calendar: Self.calendar)
+
+        let history = try context.monthlyHistory()
+        #expect(history.record(for: Self.decemberFirst, calendar: Self.london)?.plannedAt == Self.decemberFirst)
+        #expect(history.latest(before: Self.decemberFirst, calendar: Self.london)?.plannedAt == Self.novemberFirst)
+
+        var rerun = try #require(history.records.first)
+        rerun.month = MonthlyHistory.monthStart(of: Self.decemberFirst, calendar: Self.london)
+        try context.applyNewMonth(rerun, calendar: Self.london)
+        #expect(try context.all(MonthlyRecord.self).count == 2, "The re-run replaces December")
+    }
+
+    @Test func theExistingNovemberRecordReadsAsNovember() throws {
+        let month = try Date("2026-10-31T22:00:00Z", strategy: .iso8601)
+        context.insert(MonthlyRecord(month: month, incomeAmount: 5000, totalExpenses: 0, totalSavings: 0, remainingMoney: 5000))
+
+        let history = try context.monthlyHistory()
+
+        for calendar in [Self.calendar, Self.london] {
+            #expect(history.record(for: Self.novemberLate, calendar: calendar) != nil)
+            #expect(history.record(forMonthBefore: Self.decemberFirst, calendar: calendar) != nil)
+        }
+    }
+
     // MARK: - Failure
 
     @Test func aRejectedMonthRollsBackEveryChange() throws {

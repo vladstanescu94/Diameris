@@ -2,12 +2,14 @@ import SwiftUI
 import SwiftData
 import os
 import DesignSystem
+import Onboarding
 import Persistence
 import Utilities
 
 struct AccountEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @AppStorage(AppStorageKeys.usesPaydayDesign) private var usesPaydayDesign = AppStorageKeys.usesPaydayDesignDefault
 
     private let original: AccountEntry
     private let allAccounts: [AccountEntry]
@@ -88,10 +90,13 @@ struct AccountEditorSheet: View {
                     emergencyTargetSection
                 }
 
-                Section {
-                    AmountField("Current Balance".localized, amount: $currentBalance, currencyCode: currencyCode)
-                } header: {
-                    Text("Balance".localized)
+                // The payday design doesn't track what is left in an account meant to be spent.
+                if !(usesPaydayDesign && accountType.holdsSpending) {
+                    Section {
+                        AmountField("Current Balance".localized, amount: $currentBalance, currencyCode: currencyCode)
+                    } header: {
+                        Text("Balance".localized)
+                    }
                 }
             }
             .scrollIndicators(.hidden)

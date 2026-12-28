@@ -3,6 +3,33 @@ import DesignSystem
 import SharedUI
 import Utilities
 
+/// The emergency fund on the Dashboard; one line once it's full in the payday design.
+struct EmergencyFundSection: View {
+    let viewModel: DashboardViewModel
+
+    var body: some View {
+        if let account = viewModel.emergencyAccount,
+           let progress = viewModel.emergencyProgress,
+           let target = viewModel.emergencyTarget {
+            if viewModel.usesPaydayDesign, progress >= 1 {
+                EmergencyFundFullRow(
+                    balance: AmountFormatter.formatForDisplay(account.currentBalance, currency: viewModel.currency.rawValue)
+                )
+                .glassCard()
+            } else {
+                EmergencyProgressCard(
+                    currentBalance: account.currentBalance,
+                    target: target,
+                    progress: progress,
+                    multiplier: account.emergencyMultiplier ?? 3.0,
+                    emergencyHardCap: account.emergencyHardCap,
+                    currency: viewModel.currency
+                )
+            }
+        }
+    }
+}
+
 struct EmergencyProgressCard: View {
     let currentBalance: Decimal
     let target: Decimal

@@ -159,16 +159,6 @@ struct DashboardViewModelTests {
         #expect(vm.allocationMode == provider.allocationMode)
         #expect(vm.splitSavingsAmount == provider.splitSavingsAmount)
     }
-
-    @Test func `Loading data brings the payday, and a provider without one means not set`() {
-        let vm = DashboardViewModel()
-
-        vm.loadData(from: StubProvider(userName: "Vlad", monthlyIncome: 10000, paydayWorkingDay: 6))
-        #expect(vm.paydayWorkingDay == 6)
-
-        vm.loadData(from: StubProvider(userName: "Vlad", monthlyIncome: 10000))
-        #expect(vm.paydayWorkingDay == nil)
-    }
 }
 
 // MARK: - Fixtures
@@ -220,5 +210,4 @@ private struct StubProvider: DashboardDataProvider {
     var splitSavingsInputMode: SavingsInputMode = .percentage
     var splitSavingsAmount: Decimal = 400
     var splitSavingsPercentage: Double = 0.07
-    var paydayWorkingDay: Int?
 }

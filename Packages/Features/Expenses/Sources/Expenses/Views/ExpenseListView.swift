@@ -21,7 +21,9 @@ public struct ExpenseListView: View {
                     frequencyToggle
 
                     let groups = viewModel.expenseGroups
-                    if groups.isEmpty {
+                    if viewModel.searchHasNoMatch {
+                        ContentUnavailableView.search(text: viewModel.searchText)
+                    } else if groups.isEmpty {
                         emptyState
                     } else {
                         categoryList(groups)

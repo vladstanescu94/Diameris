@@ -9,6 +9,7 @@ struct TransferPlanStep: View {
     let transferPlan: TransferPlan
     let checklist: TransferChecklist
     let completedTransfers: Set<UUID>
+    var sentAmounts: [UUID: Decimal] = [:]
     var savingsBoost: Binding<Bool>?
     var savingsAllocation = SavingsAllocationEntry()
     let currency: Currency
@@ -25,8 +26,8 @@ struct TransferPlanStep: View {
 
                 TransferPlanSummary(
                     income: transferPlan.income,
-                    expenses: transferPlan.totalExpenses,
-                    availableIncome: transferPlan.availableIncome,
+                    expenses: transferPlan.bills,
+                    availableIncome: transferPlan.availableAfterBills,
                     currency: currency
                 )
 
@@ -38,6 +39,7 @@ struct TransferPlanStep: View {
                     items: checklist.items,
                     fullEmergencyFund: checklist.fullEmergencyFundName != nil,
                     completedTransfers: completedTransfers,
+                    sentAmounts: sentAmounts,
                     currency: currency,
                     onToggle: onToggleTransfer
                 )
@@ -137,10 +139,12 @@ private struct TransferPlanSummary: View {
 
 // MARK: - Checklist
 
-private struct TransferChecklistCard: View {
+struct TransferChecklistCard: View {
     let items: [TransferChecklist.Item]
     let fullEmergencyFund: Bool
     let completedTransfers: Set<UUID>
+    /// Already sent before this month was replanned, by account id.
+    var sentAmounts: [UUID: Decimal] = [:]
     let currency: Currency
     let onToggle: (UUID) -> Void
 
@@ -167,6 +171,7 @@ private struct TransferChecklistCard: View {
                 ForEach(items) { item in
                     TransferChecklistRow(
                         item: item,
+                        sentAmount: sentAmounts[item.id] ?? 0,
                         isDone: completedTransfers.contains(item.id),
                         currency: currency,
                         onToggle: { onToggle(item.id) }
@@ -184,6 +189,7 @@ private struct TransferChecklistCard: View {
 
 private struct TransferChecklistRow: View {
     let item: TransferChecklist.Item
+    let sentAmount: Decimal
     let isDone: Bool
     let currency: Currency
     let onToggle: () -> Void
@@ -192,7 +198,6 @@ private struct TransferChecklistRow: View {
     private static let copiedFeedbackDuration: Duration = .seconds(1.5)
 
     @State private var isCopied = false
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var iconWidth = ComponentSize.iconContainer
 
     var body: some View {
@@ -205,7 +210,7 @@ private struct TransferChecklistRow: View {
                         .contentTransition(.symbolEffect(.replace))
                         .frame(width: iconWidth)
 
-                    details
+                    TransferDetails(item: item, sentAmount: sentAmount, currency: currency)
                 }
                 .contentShape(.rect)
             }
@@ -216,7 +221,7 @@ private struct TransferChecklistRow: View {
                 .accessibilityIdentifier("copyAmount.\(item.accountName)")
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel)
+        .accessibilityLabel(item.spokenSummary(currency: currency, sentAmount: sentAmount))
         .accessibilityValue(isDone ? "Done".localized : "Not done".localized)
         .accessibilityAddTraits(.isToggle)
         .accessibilityAction(.default, onToggle)
@@ -228,7 +233,27 @@ private struct TransferChecklistRow: View {
         }
     }
 
-    private var details: some View {
+    // MARK: Copy
+
+    /// What is left to send, as a bare number in the user's format ("1234,56"), which banking
+    /// apps accept as typed.
+    private func copyAmount() {
+        UIPasteboard.general.string = AmountFormatter.formatForEditing(max(0, item.amount - sentAmount))
+        HapticManager.lightTap()
+        AccessibilityNotification.Announcement("Copied".localized).post()
+        withAnimation(SpringPreset.responsive) { isCopied = true }
+    }
+}
+
+/// An account, what the money sent to it is for, and the amount.
+struct TransferDetails: View {
+    let item: TransferChecklist.Item
+    var sentAmount: Decimal = 0
+    let currency: Currency
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
             : AnyLayout(HStackLayout(spacing: Spacing.sm))
@@ -239,81 +264,94 @@ private struct TransferChecklistRow: View {
                     Text(item.accountName)
                         .font(.subheadline)
                         .bold()
-                        .strikethrough(isDone, color: .secondary)
                 } icon: {
                     Image(systemName: item.accountType.icon)
                         .foregroundStyle(item.accountType.color)
                 }
                 .labelStyle(.titleAndIcon)
 
-                if let caption {
+                if let caption = item.caption(currency: currency) {
                     Text(caption)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+
+                if let sentText = item.sentText(sentAmount, currency: currency) {
+                    Text(sentText)
+                        .font(.caption)
+                        .bold()
+                        .foregroundStyle(DiamerisColors.accentSecondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(formatted(item.amount))
+            Text(AmountFormatter.formatForDisplay(item.amount, currency: currency.rawValue))
                 .font(.subheadline)
                 .bold()
                 .foregroundStyle(DiamerisColors.positive)
         }
     }
+}
 
-    // MARK: Text
+// MARK: - Transfer Wording
 
-    private func formatted(_ amount: Decimal) -> String {
-        AmountFormatter.formatForDisplay(amount, currency: currency.rawValue)
-    }
-
+extension TransferChecklist.Item {
     /// What the amount is made of: a breakdown when several kinds of money go to the account,
     /// otherwise the reason for the transfer.
-    private var caption: String? {
-        if item.isCombined {
+    func caption(currency: Currency) -> String? {
+        func formatted(_ amount: Decimal) -> String {
+            AmountFormatter.formatForDisplay(amount, currency: currency.rawValue)
+        }
+        if isCombined {
             var parts: [String] = []
-            if item.savingsAmount > 0 {
-                parts.append(String(localized: "\(formatted(item.savingsAmount)) savings", bundle: .module, comment: "Part of a transfer breakdown"))
+            if savingsAmount > 0 {
+                parts.append(String(localized: "\(formatted(savingsAmount)) savings", bundle: .module, comment: "Part of a transfer breakdown"))
             }
-            if item.expenseAmount > 0 {
-                parts.append(String(localized: "\(formatted(item.expenseAmount)) for \(expenseList)", bundle: .module, comment: "Part of a transfer breakdown; second argument lists expense names"))
+            if expenseAmount > 0 {
+                parts.append(String(localized: "\(formatted(expenseAmount)) for \(expenseList)", bundle: .module, comment: "Part of a transfer breakdown; second argument lists expense names"))
             }
-            if item.remainingAmount > 0 {
-                parts.append(String(localized: "\(formatted(item.remainingAmount)) remaining", bundle: .module, comment: "Part of a transfer breakdown: leftover money"))
+            if remainingAmount > 0 {
+                parts.append(String(localized: "\(formatted(remainingAmount)) remaining", bundle: .module, comment: "Part of a transfer breakdown: leftover money"))
             }
             return parts.joined(separator: " + ")
         }
-        if item.completesEmergencyFund {
+        if completesEmergencyFund {
             return "Completes fund to 100%!".localized
         }
-        if let before = item.progressBefore, let after = item.progressAfter {
+        if let before = progressBefore, let after = progressAfter {
             return "\(before.formatted(.percent.precision(.fractionLength(0)))) → \(after.formatted(.percent.precision(.fractionLength(0))))"
         }
-        if item.expenseAmount > 0 {
+        if expenseAmount > 0 {
             return String.localized("for \(expenseList)")
         }
-        if item.remainingAmount > 0 {
+        if remainingAmount > 0 {
             return "remaining money".localized
         }
         return nil
     }
 
     private var expenseList: String {
-        item.expenseNames.formatted(.list(type: .and))
+        expenseNames.formatted(.list(type: .and))
     }
 
-    private var accessibilityLabel: String {
-        [item.accountName, formatted(item.amount), caption].compactMap(\.self).joined(separator: ", ")
+    /// What was already sent before the month was replanned, and what is left to send.
+    func sentText(_ sentAmount: Decimal, currency: Currency) -> String? {
+        guard sentAmount > 0 else { return nil }
+        let sent = AmountFormatter.formatForDisplay(sentAmount, currency: currency.rawValue)
+        guard amount > sentAmount else {
+            return String(localized: "\(sent) already sent", bundle: .module, comment: "Under a transfer when redoing a month: the amount already sent to that account")
+        }
+        let left = AmountFormatter.formatForDisplay(amount - sentAmount, currency: currency.rawValue)
+        return String(localized: "\(sent) already sent, \(left) to go", bundle: .module, comment: "Under a transfer when redoing a month: the amount already sent and the amount still to send")
     }
 
-    // MARK: Copy
-
-    /// The bare number in the user's format ("1234,56"), which banking apps accept as typed.
-    private func copyAmount() {
-        UIPasteboard.general.string = AmountFormatter.formatForEditing(item.amount)
-        HapticManager.lightTap()
-        AccessibilityNotification.Announcement("Copied".localized).post()
-        withAnimation(SpringPreset.responsive) { isCopied = true }
+    func spokenSummary(currency: Currency, sentAmount: Decimal = 0) -> String {
+        [
+            accountName,
+            AmountFormatter.formatForDisplay(amount, currency: currency.rawValue),
+            caption(currency: currency),
+            sentText(sentAmount, currency: currency)
+        ].compactMap(\.self).joined(separator: ", ")
     }
 }
 
@@ -337,7 +375,9 @@ private struct CopyAmountButton: View {
     }
 }
 
-private struct EmergencyFundFullRow: View {
+struct EmergencyFundFullRow: View {
+    var balance: String?
+
     @ScaledMetric(relativeTo: .body) private var iconWidth = ComponentSize.iconContainer
 
     var body: some View {
@@ -355,6 +395,13 @@ private struct EmergencyFundFullRow: View {
             Image(systemName: "checkmark.seal.fill")
                 .foregroundStyle(DiamerisColors.positive)
                 .accessibilityHidden(true)
+
+            if let balance {
+                Spacer()
+                Text(balance)
+                    .font(.subheadline)
+                    .bold()
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -362,7 +409,7 @@ private struct EmergencyFundFullRow: View {
 
 // MARK: - Primary Account Row
 
-private struct PrimaryAccountRow: View {
+struct PrimaryAccountRow: View {
     let primary: TransferChecklist.Primary
     let currency: Currency
 

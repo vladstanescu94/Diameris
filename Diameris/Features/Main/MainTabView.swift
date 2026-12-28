@@ -8,10 +8,12 @@ import Persistence
 import Utilities
 import Expenses
 import Insights
+import Onboarding
 
 struct MainTabView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(PaydayReminders.self) private var paydayReminders
+    @AppStorage(AppStorageKeys.usesPaydayDesign) private var usesPaydayDesign = AppStorageKeys.usesPaydayDesignDefault
     @Query private var userProfiles: [UserProfile]
     @Query private var incomes: [Income]
     @Query(sort: \Account.sortOrder) private var accounts: [Account]
@@ -43,7 +45,8 @@ struct MainTabView: View {
                     onSettingsTapped: { showSettings = true },
                     onDevToolsTapped: devToolsTappedHandler,
                     onTurnOffSavingsBoost: turnOffSavingsBoost,
-                    onMarkTransfersDone: markTransfersDone
+                    onMarkTransfersDone: markTransfersDone,
+                    onPlanMonth: handleNewMonthCompletion
                 )
             }
 
@@ -56,7 +59,8 @@ struct MainTabView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .tabViewBottomAccessory {
+        // The payday dashboard plans the month itself.
+        .bottomAccessory(isEnabled: !usesPaydayDesign) {
             newMonthAccessoryButton
         }
         .sheet(isPresented: $dashboardViewModel.showNewMonthSheet) {
@@ -72,6 +76,9 @@ struct MainTabView: View {
             DevDebugView()
         }
         #endif
+        .onChange(of: usesPaydayDesign, initial: true) { _, isOn in
+            dashboardViewModel.usesPaydayDesign = isOn
+        }
         .onAppear {
             setupDataObserver()
             refreshAllData()
@@ -278,6 +285,7 @@ struct MainTabView: View {
         do {
             // DataObserver refreshes the dashboard after the save.
             try modelContext.applyNewMonth(data.record, savingsBoostEnabled: data.savingsBoostEnabled)
+            dashboardViewModel.salaryDraft = 0
             HapticManager.success()
             // The month is planned now, so its payday reminder (if still ahead) is dropped.
             Task { [paydayReminders, modelContext] in await paydayReminders.reschedule(from: modelContext) }
@@ -286,6 +294,18 @@ struct MainTabView: View {
             Logger.persistence.error("Saving new month failed: \(error)")
             HapticManager.error()
             return false
+        }
+    }
+}
+
+private extension View {
+    /// iOS 26.0 can't hide the accessory, so it stays there.
+    @ViewBuilder
+    func bottomAccessory(isEnabled: Bool, @ViewBuilder content: () -> some View) -> some View {
+        if #available(iOS 26.1, *) {
+            tabViewBottomAccessory(isEnabled: isEnabled, content: content)
+        } else {
+            tabViewBottomAccessory(content: content)
         }
     }
 }

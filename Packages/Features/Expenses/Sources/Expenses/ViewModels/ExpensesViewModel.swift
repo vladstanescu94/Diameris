@@ -298,9 +298,19 @@ public final class ExpensesViewModel {
         selectedFrequencyView == .monthly ? totalMonthlyExpenses : totalAnnualExpenses
     }
 
-    /// All enabled expenses against income, whatever the search or frequency view shows.
+    /// All enabled expenses against income, whatever the search or frequency view shows. Money
+    /// paid into a savings account isn't spent, so it doesn't count.
     public var expenseLoad: ExpenseLoad {
-        ExpenseLoad(monthlyExpenses: totalMonthlyExpenses, monthlyIncome: monthlyIncome)
+        ExpenseLoad(
+            expenses: expenses.map { $0.toExpenseEntry() },
+            monthlyIncome: monthlyIncome,
+            savingsAccountIds: Set(accounts.filter(\.accountType.holdsSavings).map(\.id))
+        )
+    }
+
+    /// A search that found nothing, as opposed to having no expenses at all.
+    public var searchHasNoMatch: Bool {
+        !expenses.isEmpty && filteredExpenses.isEmpty
     }
 
     /// Uncategorized comes last and also holds expenses whose category no longer exists.

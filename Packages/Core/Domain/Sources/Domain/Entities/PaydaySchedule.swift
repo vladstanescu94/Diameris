@@ -98,34 +98,6 @@ public struct PaydaySchedule: Sendable {
         return thisMonth >= today ? thisMonth : payday(inMonthOf: month(offset: 1, from: today))
     }
 
-    // MARK: - Pay cycle
-
-    public enum Status: Equatable, Sendable {
-        /// Money is expected on `Date` (start of day).
-        case upcoming(Date)
-        /// This month's estimated payday is today or past and the month isn't planned yet, so
-        /// the salary has probably arrived.
-        case mayHaveLanded(Date)
-    }
-
-    /// Once the month is planned the salary has arrived, so the next payday is next month's,
-    /// even if this month's estimate is still ahead (pay came early). Until then, this month's
-    /// estimate is the next one, or has probably landed if it's today or past.
-    public func status(on date: Date, monthIsPlanned: Bool) -> Status {
-        let today = calendar.startOfDay(for: date)
-        guard !monthIsPlanned else {
-            return .upcoming(payday(inMonthOf: month(offset: 1, from: today)))
-        }
-        let thisMonth = payday(inMonthOf: today)
-        return thisMonth > today ? .upcoming(thisMonth) : .mayHaveLanded(thisMonth)
-    }
-
-    /// Days from today up to (not including) `payday`, today counted. Never 0.
-    public func daysLeft(from date: Date, until payday: Date) -> Int {
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: payday).day ?? 1
-        return max(1, days)
-    }
-
     // MARK: - Reminders
 
     /// The next `count` estimated paydays at `hour`:00 that are still ahead of `date`, skipping

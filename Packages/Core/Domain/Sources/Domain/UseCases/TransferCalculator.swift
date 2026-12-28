@@ -66,6 +66,11 @@ public enum TransferCalculator {
         let total = remainsInPrimary + totalExpenseTransfers + totalAllocated + remainingMoney
         let isBalanced = abs(total - income) < 0.01 && totalExpenses <= income  // Allow small rounding error
 
+        let savingsAccountIds = Set(accounts.filter(\.accountType.holdsSavings).map(\.id))
+        let expensesPaidIntoSavings = accountExpenseTransfers
+            .filter { savingsAccountIds.contains($0.accountId) }
+            .reduce(0) { $0 + $1.amount }
+
         return TransferPlan(
             income: income,
             totalExpenses: totalExpenses,
@@ -74,6 +79,7 @@ public enum TransferCalculator {
             accountAllocations: accountAllocations,
             remainsInPrimary: remainsInPrimary,
             accountExpenseTransfers: accountExpenseTransfers,
+            expensesPaidIntoSavings: expensesPaidIntoSavings,
             remainingMoney: remainingMoney,
             remainingDestination: remainingDestination,
             isBalanced: isBalanced

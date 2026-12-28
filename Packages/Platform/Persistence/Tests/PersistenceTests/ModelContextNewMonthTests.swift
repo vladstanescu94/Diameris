@@ -179,7 +179,7 @@ struct ModelContextNewMonthTests {
 
         for calendar in [Self.calendar, Self.london] {
             #expect(history.record(for: Self.novemberLate, calendar: calendar) != nil)
-            #expect(history.record(forMonthBefore: Self.decemberFirst, calendar: calendar) != nil)
+            #expect(history.latest(before: Self.decemberFirst, calendar: calendar) != nil)
         }
     }
 

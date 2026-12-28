@@ -151,7 +151,7 @@ Diameris (app) ──► Onboarding, Dashboard, Expenses, Insights ──► Dom
 - **Local notifications** live in the app target only: `PaydayReminders` (UserNotifications) is
   created in `DiamerisApp`, is the notification-center delegate and sits in the environment. The
   date math it schedules from is Domain's `PaydaySchedule`. See
-  [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md).
+  [Payday.md](./Payday.md).
 - **`PersistenceSchema.models`** is the single list of `@Model` types. The app container, the
   tests and `deleteAllData()` all use it. Schema changes must be additive: new stored
   properties need a default, and entities and properties are never renamed or removed. The

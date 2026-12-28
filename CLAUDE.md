@@ -46,7 +46,8 @@ Before implementing features, **read the relevant API documentation**:
 | `Backup-and-Recovery.md` | Touching persistence, schema or Settings › Data — backup format and its versioning rule |
 | `Monthly-History.md` | New Month, Dashboard summary or anything reading `MonthlyRecord` |
 | `Insights.md` | Insights tab — sections, formulas, inputs |
-| `Payday-and-Safe-to-Spend.md` | Payday estimate, Romanian holidays, reminders, safe-to-spend card |
+| `Payday-Dashboard.md` | Dashboard or New Month work — the new design, its switch, how it differs from the earlier one |
+| `Payday.md` | Payday estimate, Romanian holidays, reminders |
 
 **Important:** This project targets iOS 26+ with Liquid Glass design. Always use the new APIs documented above rather than deprecated patterns.
 

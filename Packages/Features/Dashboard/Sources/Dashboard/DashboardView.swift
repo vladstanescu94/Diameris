@@ -8,6 +8,8 @@ public struct DashboardView: View {
     var onDevToolsTapped: (() -> Void)?
     var onTurnOffSavingsBoost: (() -> Void)?
     var onMarkTransfersDone: (() -> Void)?
+    /// Saves a month planned on the payday dashboard; returns false when the save failed.
+    var onPlanMonth: ((NewMonthCompletionData) -> Bool)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -16,13 +18,15 @@ public struct DashboardView: View {
         onSettingsTapped: (() -> Void)? = nil,
         onDevToolsTapped: (() -> Void)? = nil,
         onTurnOffSavingsBoost: (() -> Void)? = nil,
-        onMarkTransfersDone: (() -> Void)? = nil
+        onMarkTransfersDone: (() -> Void)? = nil,
+        onPlanMonth: ((NewMonthCompletionData) -> Bool)? = nil
     ) {
         self.viewModel = viewModel
         self.onSettingsTapped = onSettingsTapped
         self.onDevToolsTapped = onDevToolsTapped
         self.onTurnOffSavingsBoost = onTurnOffSavingsBoost
         self.onMarkTransfersDone = onMarkTransfersDone
+        self.onPlanMonth = onPlanMonth
     }
 
     public var body: some View {
@@ -31,6 +35,7 @@ public struct DashboardView: View {
                 dashboardBody
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(viewModel.currentMonthDisplay)
             .toolbar {
                 toolbarButtons
@@ -64,7 +69,19 @@ private extension DashboardView {
 private extension DashboardView {
     @ViewBuilder
     var dashboardBody: some View {
-        if viewModel.hasCompletedOnboarding {
+        if viewModel.hasCompletedOnboarding, viewModel.usesPaydayDesign {
+            VStack(spacing: Spacing.md) {
+                PaydayDashboard(
+                    viewModel: viewModel,
+                    onMarkTransfersDone: { onMarkTransfersDone?() },
+                    onPlanMonth: { onPlanMonth?($0) ?? false }
+                )
+                savingsBoostCard
+                EmergencyFundSection(viewModel: viewModel)
+            }
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.sm)
+        } else if viewModel.hasCompletedOnboarding {
             dashboardContent
         } else {
             emptyState
@@ -79,13 +96,6 @@ private extension DashboardView {
         let summary = viewModel.monthSummary(livePlan: plan)
 
         VStack(spacing: Spacing.md) {
-            SafeToSpendCard(
-                allowance: viewModel.spendingAllowance(livePlan: plan),
-                currency: viewModel.currency,
-                onSetPayday: onSettingsTapped,
-                onPlanMonth: viewModel.openNewMonthFlow
-            )
-
             SummaryCard(
                 income: summary.income,
                 expenses: summary.expenses,
@@ -95,32 +105,12 @@ private extension DashboardView {
                 shortfall: summary.shortfall,
                 status: summary.status,
                 currency: viewModel.currency,
-                onMarkTransfersDone: summary.hasPendingTransfers ? onMarkTransfersDone : nil
+                onMarkTransfersDone: summary.hasPendingTransfers ? onMarkTransfersDone : nil,
+                expensesChanged: summary.expensesChanged
             )
 
-            if let onTurnOffSavingsBoost, viewModel.savingsAllocation.isBoostActive {
-                SavingsBoostCard(allocation: viewModel.savingsAllocation) {
-                    // Optimistic; the store refresh that follows the save confirms it.
-                    withAnimation(reduceMotion ? nil : SpringPreset.responsive) {
-                        viewModel.savingsBoostEnabled = false
-                    }
-                    onTurnOffSavingsBoost()
-                }
-                .transition(.opacity.combined(with: .scale))
-            }
-
-            if let emergencyAccount = viewModel.emergencyAccount,
-               let progress = viewModel.emergencyProgress,
-               let target = viewModel.emergencyTarget {
-                EmergencyProgressCard(
-                    currentBalance: emergencyAccount.currentBalance,
-                    target: target,
-                    progress: progress,
-                    multiplier: emergencyAccount.emergencyMultiplier ?? 3.0,
-                    emergencyHardCap: emergencyAccount.emergencyHardCap,
-                    currency: viewModel.currency
-                )
-            }
+            savingsBoostCard
+            EmergencyFundSection(viewModel: viewModel)
 
             AccountBalancesSection(
                 accounts: viewModel.accounts,
@@ -135,6 +125,20 @@ private extension DashboardView {
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
+    }
+
+    @ViewBuilder
+    var savingsBoostCard: some View {
+        if let onTurnOffSavingsBoost, viewModel.savingsAllocation.isBoostActive {
+            SavingsBoostCard(allocation: viewModel.savingsAllocation) {
+                // Optimistic; the store refresh that follows the save confirms it.
+                withAnimation(reduceMotion ? nil : SpringPreset.responsive) {
+                    viewModel.savingsBoostEnabled = false
+                }
+                onTurnOffSavingsBoost()
+            }
+            .transition(.opacity.combined(with: .scale))
+        }
     }
 
     var emptyState: some View {

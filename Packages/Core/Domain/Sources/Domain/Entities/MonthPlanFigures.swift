@@ -7,6 +7,7 @@ import Foundation
 /// month's transfers (an emergency fund the transfer just filled would show 0 savings).
 public struct MonthPlanFigures: Equatable, Sendable {
     public let income: Decimal
+    /// Without the expenses paid into a savings account, which count as savings.
     public let totalExpenses: Decimal
     public let totalSavings: Decimal
     public let remainingMoney: Decimal
@@ -15,13 +16,11 @@ public struct MonthPlanFigures: Equatable, Sendable {
     /// The New Month record the figures come from; nil when they are the live plan.
     public let record: MonthlyPlanRecord?
 
-    public var isRecorded: Bool { record != nil }
-
     /// - Parameter liveDestination: Used for a record saved before destinations were stored.
     public init(record: MonthlyPlanRecord, liveDestination: RemainingMoneyDestination) {
         income = record.income
-        totalExpenses = record.totalExpenses
-        totalSavings = record.totalSavings
+        totalExpenses = record.bills
+        totalSavings = record.saved
         remainingMoney = record.remainingMoney
         remainingDestination = record.remainingDestination ?? liveDestination
         shortfall = record.shortfall
@@ -30,8 +29,8 @@ public struct MonthPlanFigures: Equatable, Sendable {
 
     public init(livePlan: TransferPlan) {
         income = livePlan.income
-        totalExpenses = livePlan.totalExpenses
-        totalSavings = livePlan.totalSavings
+        totalExpenses = livePlan.bills
+        totalSavings = livePlan.saved
         remainingMoney = livePlan.remainingMoney
         remainingDestination = livePlan.remainingDestination
         shortfall = livePlan.shortfall
@@ -48,12 +47,5 @@ extension MonthlyHistory {
         } else {
             MonthPlanFigures(livePlan: livePlan)
         }
-    }
-
-    /// The record for the calendar month before the one containing `date`.
-    public func record(forMonthBefore date: Date, calendar: Calendar = .current) -> MonthlyPlanRecord? {
-        let thisMonth = Self.monthStart(of: date, calendar: calendar)
-        guard let previousMonth = calendar.date(byAdding: .month, value: -1, to: thisMonth) else { return nil }
-        return record(for: previousMonth, calendar: calendar)
     }
 }

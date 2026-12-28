@@ -14,6 +14,7 @@ struct SummaryCard: View {
     let currency: Currency
     /// Set only while the month's transfers are pending.
     var onMarkTransfersDone: (() -> Void)?
+    var expensesChanged = false
 
     /// The last row names where the leftover money goes, not always personal spending.
     static func remainingLabel(for destination: RemainingMoneyDestination) -> String {
@@ -41,6 +42,10 @@ struct SummaryCard: View {
                 Button("I've made the transfers".localized, systemImage: "checkmark", action: onMarkTransfersDone)
                     .font(.subheadline)
                     .buttonStyle(.glass)
+            }
+
+            if expensesChanged, case .planned(let month, _, _) = status {
+                ExpensesChangedHint(month: month)
             }
 
             Divider()
@@ -127,6 +132,29 @@ private struct MonthPlanStatusLine: View {
         case .planned(_, _, true): AnyShapeStyle(DiamerisColors.positive)
         case .planned, .notPlanned: AnyShapeStyle(.secondary)
         }
+    }
+}
+
+// MARK: - Expenses Changed
+
+/// The month's transfers were worked out from other expenses than today's.
+struct ExpensesChangedHint: View {
+    let month: Date
+
+    var body: some View {
+        Label {
+            Text(String(
+                localized: "Expenses changed since you planned \(month.formatted(.dateTime.month(.wide)))",
+                bundle: .module,
+                comment: "Dashboard hint; the argument is a month name"
+            ))
+        } icon: {
+            Image(systemName: "exclamationmark.arrow.triangle.2.circlepath")
+                .foregroundStyle(DiamerisColors.accentSecondary)
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .combine)
     }
 }
 

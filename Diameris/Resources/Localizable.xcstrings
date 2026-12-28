@@ -386,13 +386,20 @@
         }
       }
     },
-    "Diameris estimates payday as a working day of the month and uses it to estimate how much you can spend each day." : {
+    "Diameris estimates payday as a working day of the month and can remind you when it comes." : {
       "comment" : "Payday footer when no payday is set",
+      "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diameris estimates payday as a working day of the month and can remind you when it comes."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Diameris estimează ziua de salariu ca o zi lucrătoare a lunii și o folosește pentru a estima cât poți cheltui în fiecare zi."
+            "value" : "Diameris estimează ziua de salariu ca o zi lucrătoare a lunii și îți poate aminti când vine."
           }
         }
       }
@@ -690,6 +697,24 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Niciuna"
+          }
+        }
+      }
+    },
+    "New Dashboard" : {
+      "comment" : "Settings toggle for the new design",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Dashboard"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Panoul nou"
           }
         }
       }
@@ -1249,6 +1274,24 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Partajează fișierele de date"
+          }
+        }
+      }
+    },
+    "Switches right away. Your data stays the same, so you can go back anytime." : {
+      "comment" : "Footer under the new dashboard toggle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches right away. Your data stays the same, so you can go back anytime."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Se schimbă imediat. Datele rămân aceleași, deci poți reveni oricând."
           }
         }
       }

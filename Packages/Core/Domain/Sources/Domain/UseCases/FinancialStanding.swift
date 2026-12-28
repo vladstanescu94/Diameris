@@ -28,7 +28,7 @@ public struct FinancialStanding: Equatable, Sendable {
             remainingDestination: remainingDestination
         )
         cushion = accounts
-            .filter { Self.cushionTypes.contains($0.accountType) }
+            .filter { $0.accountType.holdsSavings }
             .reduce(0) { $0 + max(0, $1.currentBalance) }
         monthlyExpenses = expenses.totalMonthly
         runwayMonths = monthlyExpenses > 0
@@ -38,6 +38,4 @@ public struct FinancialStanding: Equatable, Sendable {
         emergencyBalance = accounts.emergencyAccount?.currentBalance
         emergencyProgress = accounts.emergencyAccount?.emergencyProgress(monthlyIncome: income)
     }
-
-    static let cushionTypes: Set<AccountType> = [.emergency, .savings]
 }

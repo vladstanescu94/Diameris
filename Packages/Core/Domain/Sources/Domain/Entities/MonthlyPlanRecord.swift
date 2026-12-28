@@ -70,6 +70,41 @@ public struct MonthlyPlanRecord: Identifiable, Equatable, Sendable {
     }
 }
 
+// MARK: - Savings
+
+extension MonthlyPlanRecord {
+    /// Everything put aside, including expenses paid into a savings account (see `TransferPlan.saved`).
+    public var saved: Decimal { totalSavings + expensesPaidIntoSavings }
+
+    /// Expenses without the money put aside.
+    public var bills: Decimal { totalExpenses - expensesPaidIntoSavings }
+
+    /// Worked out from the transfers, so months saved before this distinction count too.
+    private var expensesPaidIntoSavings: Decimal {
+        guard let remainingDestination else { return 0 }
+        let movedToSavings = accounts
+            .filter(\.accountType.holdsSavings)
+            .reduce(0) { $0 + $1.transferAmount }
+        let leftover = remainingDestination == .primarySavings ? remainingMoney : 0
+        return max(0, movedToSavings - totalSavings - leftover)
+    }
+}
+
+// MARK: - Redoing a Month
+
+extension MonthlyPlanRecord {
+    /// What was already sent to an account; 0 while the month's transfers are pending.
+    public func amountSent(to accountId: UUID) -> Decimal {
+        guard transfersExecuted else { return 0 }
+        return max(0, snapshot(for: accountId)?.transferAmount ?? 0)
+    }
+
+    /// Whether the expenses add up to something else than when the month was planned.
+    public func expensesChanged(since livePlan: TransferPlan) -> Bool {
+        totalExpenses != livePlan.totalExpenses
+    }
+}
+
 // MARK: - Account Snapshot
 
 /// One account in a month's plan.

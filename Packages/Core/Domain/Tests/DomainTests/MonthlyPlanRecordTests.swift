@@ -68,15 +68,6 @@ struct MonthlyPlanRecordTests {
         #expect(history.latest(before: try date("2026-09-15"), calendar: calendar) == nil)
     }
 
-    @Test func `History finds the record of the month before a date`() throws {
-        let calendar = Calendar.bucharest
-        let september = try record(month: "2026-09-01", income: 8000)
-        let history = MonthlyHistory([september])
-
-        #expect(history.record(forMonthBefore: try date("2026-10-31"), calendar: calendar) == september)
-        #expect(history.record(forMonthBefore: .testNow, calendar: calendar) == nil, "September is two months before")
-    }
-
     // MARK: - Recorded vs live plan
 
     @Test func `A month's recorded plan wins over the live plan`() throws {
@@ -95,7 +86,7 @@ struct MonthlyPlanRecordTests {
 
         let live = history.plan(for: try date("2026-12-03"), livePlan: livePlan, calendar: .bucharest)
         #expect(live == MonthPlanFigures(livePlan: livePlan))
-        #expect(live.isRecorded == false)
+        #expect(live.record == nil)
         #expect(live.remainingMoney == 5_000)
         #expect(live.remainingDestination == .personal)
     }

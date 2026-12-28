@@ -66,7 +66,7 @@ struct SettingsPaydaySection: View {
     private var footer: String {
         guard let schedule = payday.schedule else {
             return String(
-                localized: "Diameris estimates payday as a working day of the month and uses it to estimate how much you can spend each day.",
+                localized: "Diameris estimates payday as a working day of the month and can remind you when it comes.",
                 comment: "Payday footer when no payday is set"
             )
         }

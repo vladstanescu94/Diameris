@@ -19,6 +19,42 @@
         }
       }
     },
+    "%@ already sent" : {
+      "comment" : "Under a transfer when redoing a month: the amount already sent to that account",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ already sent"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@ deja trimiși"
+          }
+        }
+      }
+    },
+    "%@ already sent, %@ to go" : {
+      "comment" : "Under a transfer when redoing a month: the amount already sent and the amount still to send",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ already sent, %2$@ to go"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@ deja trimiși, mai sunt %2$@"
+          }
+        }
+      }
+    },
     "%@ for %@" : {
       "comment" : "Part of a transfer breakdown: amount, then a list of expense names, e.g. 300 RON for Food",
       "extractionState" : "manual",
@@ -55,13 +91,38 @@
         }
       }
     },
-    "%@ free this month" : {
-      "comment" : "Dashboard: estimated money left for spending this month",
+    "%@ is done" : {
+      "comment" : "Dashboard title once every transfer is made; the argument is a month name",
+      "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is done"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "%@ disponibili luna aceasta"
+            "value" : "Luna %@ e gata"
+          }
+        }
+      }
+    },
+    "%@ is planned" : {
+      "comment" : "Dashboard title while the transfers still have to be made; the argument is a month name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is planned"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Luna %@ e planificată"
           }
         }
       }
@@ -138,53 +199,6 @@
         }
       }
     },
-    "%lld days left" : {
-      "comment" : "VoiceOver: days left until the estimated payday, today included",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "%lld day left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "%lld days left"
-                }
-              }
-            }
-          }
-        },
-        "ro" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "%lld zile rămase"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "%lld zi rămasă"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "%lld de zile rămase"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld of %lld done" : {
       "comment" : "Transfer checklist progress, e.g. 1 of 3 done",
       "extractionState" : "manual",
@@ -220,28 +234,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "+%@"
-          }
-        }
-      }
-    },
-    "About %@ a day until payday" : {
-      "comment" : "VoiceOver: estimated amount that can be spent per day until payday",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Aproximativ %@ pe zi până la salariu"
-          }
-        }
-      }
-    },
-    "About %@ free this month" : {
-      "comment" : "VoiceOver: estimated money for spending this month",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Aproximativ %@ disponibili luna aceasta"
           }
         }
       }
@@ -338,6 +330,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anulează"
+          }
+        }
+      }
+    },
+    "Change any that were wrong." : {
+      "comment" : "Payday design, under the savings heading when the month is planned again",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change any that were wrong."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Schimbă-le pe cele greșite."
+          }
+        }
+      }
+    },
+    "Change these if you took money out." : {
+      "comment" : "New Month: under the savings balances header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change these if you took money out."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Modifică sumele dacă ai scos bani."
           }
         }
       }
@@ -574,17 +602,6 @@
         }
       }
     },
-    "Estimated payday: %@" : {
-      "comment" : "Dashboard: the estimated payday; a short date like Fri, 6 Nov",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Ziua de salariu estimată: %@"
-          }
-        }
-      }
-    },
     "Expense Breakdown" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -615,6 +632,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cheltuieli"
+          }
+        }
+      }
+    },
+    "Expenses changed since you planned %@" : {
+      "comment" : "Dashboard hint; the argument is a month name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses changed since you planned %@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Cheltuielile s-au schimbat de când ai planificat luna %@"
           }
         }
       }
@@ -826,17 +861,6 @@
         }
       }
     },
-    "Nothing left to spend this month" : {
-      "comment" : "Dashboard: no money left after expenses and savings",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Nu mai ai nimic de cheltuit luna aceasta"
-          }
-        }
-      }
-    },
     "OK" : {
       "comment" : "Dismisses the save-failed alert",
       "extractionState" : "manual",
@@ -869,39 +893,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Ai configurat doar contul principal, așa că nu e nimic de actualizat aici."
-          }
-        }
-      }
-    },
-    "Opens New Month" : {
-      "comment" : "VoiceOver hint for the plan-this-month prompt on the Dashboard",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Deschide Lună nouă"
-          }
-        }
-      }
-    },
-    "Opens Settings" : {
-      "comment" : "VoiceOver hint for the set-payday prompt on the Dashboard",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Deschide Setările"
-          }
-        }
-      }
-    },
-    "Payday may have landed: plan this month" : {
-      "comment" : "Dashboard prompt that opens New Month once the estimated payday has passed",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Probabil a venit salariul: planifică luna"
           }
         }
       }
@@ -940,6 +931,24 @@
         }
       }
     },
+    "Plan %@" : {
+      "comment" : "Button that saves the month's plan; the argument is a month name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan %@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Planifică luna %@"
+          }
+        }
+      }
+    },
     "Primary" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -970,6 +979,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procesează salariul lunii"
+          }
+        }
+      }
+    },
+    "Redo %@" : {
+      "comment" : "Button that plans the month again; the argument is a month name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo %@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Refă luna %@"
           }
         }
       }
@@ -1109,13 +1136,20 @@
         }
       }
     },
-    "Set your payday to see how much you can spend each day" : {
-      "comment" : "Dashboard prompt that opens Settings",
+    "Sent" : {
+      "comment" : "Dashboard: list of transfers already made",
+      "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Setează ziua de salariu ca să vezi cât poți cheltui în fiecare zi"
+            "value" : "Trimise"
           }
         }
       }
@@ -1254,6 +1288,42 @@
         }
       }
     },
+    "This is a preview. Nothing is saved until you plan the month." : {
+      "comment" : "Payday dashboard, above the button that saves the month",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a preview. Nothing is saved until you plan the month."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aceasta e doar o previzualizare. Nimic nu se salvează până nu planifici luna."
+          }
+        }
+      }
+    },
+    "To send" : {
+      "comment" : "Dashboard: list of transfers still to make",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To send"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "De trimis"
+          }
+        }
+      }
+    },
     "Transfer to %@" : {
       "localizations" : {
         "en" : {
@@ -1298,6 +1368,24 @@
         }
       }
     },
+    "Update savings balances" : {
+      "comment" : "Button that opens New Month to correct the savings balances",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update savings balances"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Actualizează economiile"
+          }
+        }
+      }
+    },
     "Update your account balances" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1333,6 +1421,42 @@
         }
       }
     },
+    "Your savings before the transfers" : {
+      "comment" : "Payday design, New Month heading when the month is planned again",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your savings before the transfers"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Economiile tale înainte de transferuri"
+          }
+        }
+      }
+    },
+    "Your savings right now" : {
+      "comment" : "New Month: header above the emergency and savings balances",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your savings right now"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Economiile tale acum"
+          }
+        }
+      }
+    },
     "Your Transfer Plan" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1346,28 +1470,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planul tău de transfer"
-          }
-        }
-      }
-    },
-    "Your daily estimate starts on payday" : {
-      "comment" : "Dashboard: before this month's payday, with no plan for last month, there is no per-day spending estimate yet",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Estimarea zilnică începe de ziua de salariu"
-          }
-        }
-      }
-    },
-    "Your leftover money goes to savings" : {
-      "comment" : "Dashboard: no spending money because the remaining money is saved",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Banii rămași merg la economii"
           }
         }
       }
@@ -1452,75 +1554,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "a fost %@ luna trecută"
-          }
-        }
-      }
-    },
-    "≈ %@ free this month" : {
-      "comment" : "Dashboard: estimated money for spending this month, when no payday is set",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "≈ %@ disponibili luna aceasta"
-          }
-        }
-      }
-    },
-    "≈ %@/day until payday" : {
-      "comment" : "Dashboard: estimated amount that can be spent per day until payday",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "≈ %@/zi până la salariu"
-          }
-        }
-      }
-    },
-    "≈ %lld days left" : {
-      "comment" : "Dashboard: estimated days left until payday, today included",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "≈ %lld day left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "≈ %lld days left"
-                }
-              }
-            }
-          }
-        },
-        "ro" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "≈ %lld zile rămase"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "≈ %lld zi rămasă"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "machine_translated",
-                  "value" : "≈ %lld de zile rămase"
-                }
-              }
-            }
           }
         }
       }

@@ -16,6 +16,8 @@ public struct MonthSummary: Equatable, Sendable {
     public let remainingDestination: RemainingMoneyDestination
     public let shortfall: Decimal
     public let status: Status
+    /// The expenses changed after this month was planned, so its transfers may be out of date.
+    public let expensesChanged: Bool
 
     public var hasPendingTransfers: Bool {
         if case .planned(_, _, transfersExecuted: false) = status { true } else { false }
@@ -25,7 +27,8 @@ public struct MonthSummary: Equatable, Sendable {
 extension DashboardViewModel {
     /// - Parameter livePlan: `transferPlan`, when the caller already computed it.
     public func monthSummary(livePlan: TransferPlan? = nil, now: Date = .now, calendar: Calendar = .current) -> MonthSummary {
-        let plan = monthlyHistory.plan(for: now, livePlan: livePlan ?? transferPlan, calendar: calendar)
+        let livePlan = livePlan ?? transferPlan
+        let plan = monthlyHistory.plan(for: now, livePlan: livePlan, calendar: calendar)
         return MonthSummary(
             income: plan.income,
             expenses: plan.totalExpenses,
@@ -35,7 +38,8 @@ extension DashboardViewModel {
             shortfall: plan.shortfall,
             status: plan.record.map {
                 .planned(month: $0.midMonth, plannedAt: $0.plannedAt, transfersExecuted: $0.transfersExecuted)
-            } ?? .notPlanned
+            } ?? .notPlanned,
+            expensesChanged: plan.record?.expensesChanged(since: livePlan) ?? false
         )
     }
 }

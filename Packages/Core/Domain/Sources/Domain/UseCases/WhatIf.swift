@@ -34,7 +34,7 @@ public struct WhatIfScenario: Equatable, Sendable {
 public struct WhatIfOutcome: Equatable, Sendable {
     public let income: Decimal
     public let totalExpenses: Decimal
-    /// Allocated to the emergency and savings accounts this month.
+    /// Put aside in the emergency and savings accounts this month.
     public let monthlySavings: Decimal
     public let remainingMoney: Decimal
     public let shortfall: Decimal
@@ -84,8 +84,8 @@ public struct WhatIfBaseline: Sendable {
         let firstPlan = plan(for: scenario)
         return WhatIfOutcome(
             income: firstPlan.income,
-            totalExpenses: firstPlan.totalExpenses,
-            monthlySavings: firstPlan.totalSavings,
+            totalExpenses: firstPlan.bills,
+            monthlySavings: firstPlan.saved,
             remainingMoney: firstPlan.remainingMoney,
             shortfall: firstPlan.shortfall,
             savedOverProjection: projectedSavings(for: scenario),
@@ -144,7 +144,7 @@ private extension WhatIfBaseline {
         var total: Decimal = 0
         for _ in 0..<Self.projectionMonths {
             let plan = plan(for: scenario, accounts: projected)
-            total += plan.totalSavings
+            total += plan.saved
             for allocation in plan.accountAllocations {
                 if let index = projected.firstIndex(where: { $0.id == allocation.accountId }) {
                     projected[index].currentBalance += allocation.amount

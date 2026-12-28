@@ -2,7 +2,8 @@ import Foundation
 import Observation
 import Domain
 
-/// State for the three-step New Month flow (salary → reconcile → transfer plan).
+/// State for New Month: three steps (salary → reconcile → transfer plan), or the same on one page
+/// in the payday design.
 ///
 /// Seeded from the dashboard at creation so every step has its values before any `onAppear`
 /// runs. A second run in the same month starts from the balances the saved plan started from
@@ -35,7 +36,7 @@ final class NewMonthFlowModel {
 
     /// The amount of each transfer the user ticked in step 3, by account id. A tick counts only
     /// while the amount is unchanged: a different amount is a transfer not made yet.
-    private(set) var tickedAmounts: [UUID: Decimal] = [:]
+    private(set) var tickedAmounts: [UUID: Decimal]
 
     @ObservationIgnored private let dashboard: DashboardViewModel
     @ObservationIgnored private let clock: () -> Date
@@ -56,7 +57,22 @@ final class NewMonthFlowModel {
             calendar: calendar
         )
         self.start = start
-        self.balances = start.balances
+        var balances = start.balances
+        if dashboard.usesPaydayDesign {
+            // Their balances aren't asked for, so they hold just this month's money.
+            for account in dashboard.accounts where !account.isPrimary && account.accountType.holdsSpending {
+                balances[account.id] = 0
+            }
+            self.income = dashboard.salaryDraft
+        }
+        self.balances = balances
+        // What was already sent stays ticked while its amount is the same.
+        self.tickedAmounts = Dictionary(
+            uniqueKeysWithValues: dashboard.accounts.compactMap { account in
+                let sent = start.existingPlan?.amountSent(to: account.id) ?? 0
+                return sent > 0 ? (account.id, sent) : nil
+            }
+        )
         self.offersSavingsBoost = dashboard.savingsAllocation.isBoostActive
         self.savingsBoostEnabled = dashboard.savingsAllocation.isBoostActive
     }
@@ -73,6 +89,11 @@ final class NewMonthFlowModel {
     /// excluded because the plan sets it.
     var reconcilableAccounts: [DashboardAccount] {
         dashboard.accounts.filter { !$0.isPrimary }
+    }
+
+    /// The accounts whose balance matters to the plan or the savings total.
+    var savingsAccounts: [DashboardAccount] {
+        dashboard.accounts.filter(\.accountType.holdsSavings)
     }
 
     /// Reconciled balance for an account; falls back to where the flow started.
@@ -145,6 +166,15 @@ final class NewMonthFlowModel {
     /// Ignores ticks left on items a later edit removed from the plan or changed the amount of.
     func allTransfersTicked(in checklist: TransferChecklist) -> Bool {
         checklist.items.allSatisfy(isTicked)
+    }
+
+    // MARK: - Redoing a Month
+
+    /// Transfers of the plan being replaced that were already made, by account id.
+    var sentAmounts: [UUID: Decimal] {
+        Dictionary(
+            uniqueKeysWithValues: dashboard.accounts.map { ($0.id, start.existingPlan?.amountSent(to: $0.id) ?? 0) }
+        ).filter { $0.value > 0 }
     }
 
     // MARK: - Completion

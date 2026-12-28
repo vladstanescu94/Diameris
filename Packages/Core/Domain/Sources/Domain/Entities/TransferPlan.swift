@@ -19,6 +19,9 @@ public struct TransferPlan: Equatable, Sendable {
     /// Expense transfers to non-primary accounts
     public let accountExpenseTransfers: [AccountExpenseTransfer]
 
+    /// The part of `accountExpenseTransfers` that goes to savings and emergency accounts.
+    public let expensesPaidIntoSavings: Decimal
+
     public let remainingMoney: Decimal
 
     public let remainingDestination: RemainingMoneyDestination
@@ -36,6 +39,7 @@ public struct TransferPlan: Equatable, Sendable {
         accountAllocations: [AccountAllocation],
         remainsInPrimary: Decimal,
         accountExpenseTransfers: [AccountExpenseTransfer],
+        expensesPaidIntoSavings: Decimal = 0,
         remainingMoney: Decimal,
         remainingDestination: RemainingMoneyDestination,
         isBalanced: Bool
@@ -47,6 +51,7 @@ public struct TransferPlan: Equatable, Sendable {
         self.accountAllocations = accountAllocations
         self.remainsInPrimary = remainsInPrimary
         self.accountExpenseTransfers = accountExpenseTransfers
+        self.expensesPaidIntoSavings = expensesPaidIntoSavings
         self.remainingMoney = remainingMoney
         self.remainingDestination = remainingDestination
         self.isBalanced = isBalanced
@@ -128,6 +133,16 @@ extension TransferPlan {
 // MARK: - Convenience Properties
 
 extension TransferPlan {
+    /// Everything put aside this month, including expenses paid into a savings account. For
+    /// display; the plan itself is computed from `totalSavings` and `totalExpenses`.
+    public var saved: Decimal { totalSavings + expensesPaidIntoSavings }
+
+    /// Expenses without the money put aside.
+    public var bills: Decimal { totalExpenses - expensesPaidIntoSavings }
+
+    /// What `bills` leaves of the income.
+    public var availableAfterBills: Decimal { max(0, income - bills) }
+
     public var hasAccountAllocations: Bool {
         !accountAllocations.isEmpty && accountAllocations.contains { $0.amount > 0 }
     }

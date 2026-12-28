@@ -250,6 +250,7 @@ monthly income. The levels are:
 | high | ≥ 85% (`highThreshold`), up to and including 100% | caution: "Expenses use 89% of your income. Only 1.100 RON a month is left for savings and spending." |
 | over | > 100% (`overThreshold`) | critical: "Expenses are 109% of your income, 900 RON a month more than you earn." |
 
+- Expenses paid into a savings account (e.g. an advance fund) are left out: that money is saved.
 - No income recorded (0 or less) → `level == nil`, no banner.
 - The banner (`ExpenseLoadBanner` → SharedUI `WarningBanner`) sits under the total and can't be
   dismissed. It ignores search and the Monthly/Annual toggle: it always measures every enabled
@@ -330,7 +331,7 @@ names count as missing); `ExpenseInput.isValid` and the Add/Edit sheet's footer 
 Other behaviour worth knowing: delete asks for confirmation from both the edit sheet and the context
 menu; expenses whose category was deleted are grouped under the single *Uncategorized* card (and
 deleting a category clears it from its expenses); search trims whitespace and ignores diacritics
-(ș/ş, ț/ţ); totals come from Domain's `totalMonthly` / `totalAnnual` over enabled expenses.
+(ș/ş, ț/ţ) and says "No Results" when nothing matches; totals come from Domain's `totalMonthly` / `totalAnnual` over enabled expenses.
 
 ---
 

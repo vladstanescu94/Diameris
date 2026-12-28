@@ -5,6 +5,7 @@ import Domain
 
 public struct NewMonthSheet: View {
     let currency: Currency
+    private let usesPaydayDesign: Bool
     /// Saves the month; returns false when the save failed, which keeps the sheet open.
     let onComplete: (NewMonthCompletionData) -> Bool
 
@@ -16,6 +17,7 @@ public struct NewMonthSheet: View {
 
     public init(viewModel: DashboardViewModel, onComplete: @escaping (NewMonthCompletionData) -> Bool) {
         self.currency = viewModel.currency
+        self.usesPaydayDesign = viewModel.usesPaydayDesign
         self.onComplete = onComplete
         self._flow = State(initialValue: NewMonthFlowModel(dashboard: viewModel))
     }
@@ -56,7 +58,10 @@ public struct NewMonthSheet: View {
             titleVisibility: .visible
         ) {
             Button("I made them all".localized) { save(transfersExecuted: true) }
-            Button("Save, I'll make them later".localized) { save(transfersExecuted: false) }
+            // Saving as pending would forget what was already sent.
+            if flow.sentAmounts.isEmpty {
+                Button("Save, I'll make them later".localized) { save(transfersExecuted: false) }
+            }
             Button("Cancel".localized, role: .cancel) {}
         } message: {
             Text("Did you make every transfer in your banking app?".localized)
@@ -69,7 +74,8 @@ public struct NewMonthSheet: View {
     }
 
     private var stepTitle: String {
-        String(
+        guard !usesPaydayDesign else { return "New Month".localized }
+        return String(
             localized: "Step \(flow.step.rawValue) of \(NewMonthFlowModel.Step.allCases.count)",
             bundle: .module
         )
@@ -81,6 +87,21 @@ public struct NewMonthSheet: View {
 private extension NewMonthSheet {
     @ViewBuilder
     var content: some View {
+        if usesPaydayDesign {
+            PaydayMonthPage(
+                flow: flow,
+                currency: currency,
+                isSaving: isSaving,
+                onToggleTransfer: toggleTransfer,
+                onConfirm: confirm
+            )
+        } else {
+            steps
+        }
+    }
+
+    @ViewBuilder
+    var steps: some View {
         switch flow.step {
         case .salaryEntry:
             SalaryEntryStep(
@@ -106,6 +127,7 @@ private extension NewMonthSheet {
                 transferPlan: flow.plan,
                 checklist: checklist,
                 completedTransfers: flow.completedTransfers(in: checklist),
+                sentAmounts: flow.sentAmounts,
                 savingsBoost: flow.offersSavingsBoost ? $flow.savingsBoostEnabled : nil,
                 savingsAllocation: flow.savingsAllocation,
                 currency: currency,

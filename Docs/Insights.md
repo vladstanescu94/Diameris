@@ -101,6 +101,8 @@ income, expenses, savings, remaining, transfersExecuted).
   expenses took. One y-axis (RON, compact labels), legend at the bottom, `chartXSelection` scrubbing
   shows the month's numbers above the chart. VoiceOver gets an `AXChartDescriptor` (three series
   over the months; audio graph).
+- Expenses paid into a savings account count as saved, not spent (`bills` / `saved`); Runway still
+  counts them as expenses.
 - **List**, newest first: month, income · saved, "Transfers done" ✓ / "Transfers pending".
 
 ---

@@ -69,10 +69,15 @@ extension AppSettings {
 |---------|------|---------|-------------|
 | Name | String | "" | User's display name |
 
+### 1a. New Dashboard (as built 2026-12-28)
+
+First row of Settings: a switch between the new dashboard (default) and the earlier one. Applies
+immediately, not on Save. See [Payday-Dashboard.md](../Payday-Dashboard.md).
+
 ### 1b. Payday (as built 2026-11-01)
 
 Second section of Settings (`Diameris/Features/Settings/SettingsPaydaySection.swift`), saved with
-the rest of the form on Save. Rules and formulas: [Payday-and-Safe-to-Spend.md](../Payday-and-Safe-to-Spend.md).
+the rest of the form on Save. Rules and formulas: [Payday.md](../Payday.md).
 
 The user has no fixed payday, so it is **estimated** as the Nth working day of the month (Monday–Friday
 minus Romanian public holidays), N = 1…10, default 5.

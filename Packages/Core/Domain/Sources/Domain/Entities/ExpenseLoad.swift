@@ -4,7 +4,7 @@ import Foundation
 /// income" warning (03-Expenses.md › Expense Load Warning).
 ///
 /// Expenses are the monthly equivalent of the **enabled** ones (an annual 1 200 counts as 100), the
-/// same total the Expenses tab and the transfer plan use.
+/// without the ones paid into a savings or emergency account: that money is saved, not spent.
 public struct ExpenseLoad: Equatable, Sendable {
     public enum Level: Comparable, Sendable {
         /// Below `tightThreshold`: no warning.
@@ -37,8 +37,11 @@ public struct ExpenseLoad: Equatable, Sendable {
         self.monthlyIncome = monthlyIncome
     }
 
-    public init(expenses: some Sequence<ExpenseEntry>, monthlyIncome: Decimal) {
-        self.init(monthlyExpenses: expenses.totalMonthly, monthlyIncome: monthlyIncome)
+    public init(expenses: some Sequence<ExpenseEntry>, monthlyIncome: Decimal, savingsAccountIds: Set<UUID> = []) {
+        let bills = expenses.filter { expense in
+            !(expense.linkedAccountId.map(savingsAccountIds.contains) ?? false)
+        }
+        self.init(monthlyExpenses: bills.totalMonthly, monthlyIncome: monthlyIncome)
     }
 
     /// Nil when there is no income to compare against (none recorded yet), so no warning is shown.

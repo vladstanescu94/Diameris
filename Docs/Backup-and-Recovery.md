@@ -73,7 +73,7 @@ Fields added after the first format, all decoded with `decodeIfPresent` (older f
 |---|---|---|
 | `MonthlyRecord.updatedAt` | `MonthlyRecord.updatedAt` | New Month re-runs |
 | `MonthlyRecord.remainingDestination` | `MonthlyRecord.remainingDestinationRaw` | copied as the raw string, so a value from a newer build isn't dropped |
-| `Profile.paydayWorkingDay`, `Profile.paydayReminderEnabled` | `UserProfile.paydayWorkingDay`, `.paydayReminderEnabled` | [Payday-and-Safe-to-Spend.md](./Payday-and-Safe-to-Spend.md) |
+| `Profile.paydayWorkingDay`, `Profile.paydayReminderEnabled` | `UserProfile.paydayWorkingDay`, `.paydayReminderEnabled` | [Payday.md](./Payday.md) |
 
 After an import, Settings reschedules the payday reminders from the restored profile.
 

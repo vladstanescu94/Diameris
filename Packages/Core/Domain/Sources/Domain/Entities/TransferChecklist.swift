@@ -88,7 +88,7 @@ public struct TransferChecklist: Equatable, Sendable {
             }
         }
 
-        items = order.compactMap { builders[$0]?.item }
+        items = order.compactMap { builders[$0]?.item }.inTransferOrder
 
         let primaryAccount = accounts.first { $0.isPrimary }
         primary = Primary(
@@ -106,12 +106,48 @@ public struct TransferChecklist: Equatable, Sendable {
         }
     }
 
+    /// The transfers of a saved month. What each amount was made of isn't saved, only the total.
+    public init(record: MonthlyPlanRecord) {
+        items = record.accounts
+            .filter { $0.accountType != .primary && $0.transferAmount > 0 }
+            .map {
+                var builder = ItemBuilder(id: $0.accountId, accountName: $0.accountName, accountType: $0.accountType)
+                builder.recordedAmount = $0.transferAmount
+                return builder.item
+            }
+            .inTransferOrder
+        let snapshot = record.accounts.first { $0.accountType == .primary }
+        primary = Primary(
+            accountName: snapshot?.accountName ?? AccountType.primary.displayName,
+            expenseAmount: snapshot?.balanceAfter ?? 0,
+            remainingAmount: 0
+        )
+        fullEmergencyFundName = nil
+    }
+
     public var totalTransferred: Decimal {
         items.reduce(0) { $0 + $1.amount }
     }
 
     public func amount(to accountId: UUID) -> Decimal {
         items.first { $0.id == accountId }?.amount ?? 0
+    }
+}
+
+// MARK: - Order
+
+private extension [TransferChecklist.Item] {
+    /// Savings first and personal last, so a month reads the same before and after it is saved.
+    var inTransferOrder: Self {
+        func rank(_ type: AccountType) -> Int {
+            switch type {
+            case .emergency: 0
+            case .savings: 1
+            case .primary, .joint, .other: 2
+            case .personal: 3
+            }
+        }
+        return sorted { rank($0.accountType) < rank($1.accountType) }
     }
 }
 
@@ -128,13 +164,15 @@ private struct ItemBuilder {
     var progressBefore: Double?
     var progressAfter: Double?
     var completesEmergencyFund = false
+    /// A saved month's total, when its parts aren't known.
+    var recordedAmount: Decimal = 0
 
     var item: TransferChecklist.Item {
         TransferChecklist.Item(
             id: id,
             accountName: accountName,
             accountType: accountType,
-            amount: savingsAmount + expenseAmount + remainingAmount,
+            amount: savingsAmount + expenseAmount + remainingAmount + recordedAmount,
             savingsAmount: savingsAmount,
             expenseAmount: expenseAmount,
             expenseNames: expenseNames,

@@ -60,6 +60,16 @@ public enum AccountType: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
+    /// Money moved here is put aside, not spent.
+    public var holdsSavings: Bool {
+        self == .emergency || self == .savings
+    }
+
+    /// Money moved here is meant to be spent, so what is left in it doesn't matter to the plan.
+    public var holdsSpending: Bool {
+        self == .primary || self == .personal || self == .joint
+    }
+
     /// Whether only one account of this type is allowed.
     public var isUnique: Bool {
         switch self {

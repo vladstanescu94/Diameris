@@ -73,6 +73,31 @@ struct ExpensesViewModelTests {
         #expect((message != nil) == warns)
     }
 
+    @Test func `An expense paid into savings doesn't count toward the warning`() {
+        let savings = UUID()
+        let viewModel = ExpensesViewModel()
+        viewModel.monthlyIncome = 10_000
+        viewModel.accounts = [ExpenseAccount(id: savings, name: "Savings", accountType: .savings, isPrimary: false)]
+        viewModel.expenses = [
+            ExpenseDisplayItem(name: "Rent", amount: 4000, icon: "house"),
+            ExpenseDisplayItem(name: "Avans", amount: 5000, icon: "banknote", linkedAccountId: savings)
+        ]
+
+        #expect(viewModel.expenseLoad.level == .comfortable)
+        #expect(viewModel.totalMonthlyExpenses == 9000, "The tab's total still lists it")
+    }
+
+    @Test func `A search without a match isn't an empty list`() {
+        let viewModel = makeViewModel()
+        #expect(viewModel.searchHasNoMatch == false)
+
+        viewModel.searchText = "zzz"
+        #expect(viewModel.searchHasNoMatch)
+
+        viewModel.expenses = []
+        #expect(viewModel.searchHasNoMatch == false, "Nothing to search in: invite to add the first one")
+    }
+
     // MARK: - CRUD via Callbacks
 
     @Test func `Adding an expense updates totals and persists it under the same ID`() async throws {

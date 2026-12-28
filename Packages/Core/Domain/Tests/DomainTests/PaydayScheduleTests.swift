@@ -69,35 +69,6 @@ struct PaydayScheduleTests {
         #expect(try schedule.isWorkingDay(date("2026-11-30")) == false, "Sfântul Andrei")
     }
 
-    // MARK: - Pay cycle
-
-    @Test func `Before this month's payday, it's the next one`() throws {
-        let schedule = try schedule()
-        let now = try time("2026-11-03", 15, 30)
-
-        #expect(try schedule.status(on: now, monthIsPlanned: false) == .upcoming(date("2026-11-06")))
-        #expect(try schedule.daysLeft(from: now, until: date("2026-11-06")) == 3, "3rd, 4th and 5th")
-    }
-
-    @Test(arguments: ["2026-11-06", "2026-11-20"])
-    func `On or after the estimated payday of an unplanned month, pay may have landed`(day: String) throws {
-        let status = try schedule().status(on: time(day, 12), monthIsPlanned: false)
-        #expect(try status == .mayHaveLanded(date("2026-11-06")))
-    }
-
-    @Test(arguments: ["2026-11-03", "2026-11-20"])
-    func `Once the month is planned, the next payday is next month's, even if pay came early`(day: String) throws {
-        let status = try schedule().status(on: time(day, 12), monthIsPlanned: true)
-        #expect(try status == .upcoming(date("2026-12-08")))
-    }
-
-    @Test func `Days left never drop to zero and count calendar days across a DST change`() throws {
-        let schedule = try schedule()
-        // Bucharest leaves summer time on 25 October 2026.
-        #expect(try schedule.daysLeft(from: time("2026-10-20", 12), until: date("2026-11-06")) == 17)
-        #expect(try schedule.daysLeft(from: time("2026-11-06", 12), until: date("2026-11-06")) == 1)
-    }
-
     @Test func `The next payday is today's on payday, then next month's`() throws {
         let schedule = try schedule()
         #expect(try schedule.nextPayday(onOrAfter: time("2026-11-06", 18)) == date("2026-11-06"))

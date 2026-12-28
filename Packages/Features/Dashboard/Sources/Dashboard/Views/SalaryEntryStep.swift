@@ -116,7 +116,7 @@ struct RerunNotice: View {
 
 // MARK: - Suggestion
 
-private struct IncomeSuggestionButton: View {
+struct IncomeSuggestionButton: View {
     let suggestion: NewMonthStart.IncomeSuggestion
     let currency: Currency
     let isApplied: Bool

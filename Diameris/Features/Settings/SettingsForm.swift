@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import os
 import DesignSystem
+import Onboarding
 import Persistence
 import Utilities
 
@@ -11,6 +12,7 @@ struct SettingsForm: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(PaydayReminders.self) private var paydayReminders
+    @AppStorage(AppStorageKeys.usesPaydayDesign) private var usesPaydayDesign = AppStorageKeys.usesPaydayDesignDefault
 
     let accounts: [Account]
     let monthlyIncome: Decimal
@@ -57,6 +59,13 @@ struct SettingsForm: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Toggle("New Dashboard".localized, isOn: $usesPaydayDesign)
+                        .tint(DiamerisColors.accentPrimary)
+                } footer: {
+                    Text("Switches right away. Your data stays the same, so you can go back anytime.".localized)
+                }
+
                 Section {
                     LabeledContent("Name".localized) {
                         TextField("Name".localized, text: $name, prompt: Text("Your name".localized))

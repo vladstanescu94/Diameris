@@ -24,8 +24,8 @@ public struct HistoryTrend: Equatable, Sendable {
                 id: record.id,
                 month: record.midMonth,
                 income: record.income,
-                expenses: record.totalExpenses,
-                savings: record.totalSavings,
+                expenses: record.bills,
+                savings: record.saved,
                 remainingMoney: record.remainingMoney,
                 transfersExecuted: record.transfersExecuted
             )

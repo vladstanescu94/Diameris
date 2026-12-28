@@ -101,17 +101,9 @@ public struct ExpenseItemRow: View {
                 .frame(width: iconSize, height: iconSize)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(expense.name)
-                    .font(.body)
-                    .foregroundStyle(contentStyle)
-
-                if let dueMonth = expense.annualDueMonth.flatMap({ MonthNames.inSentence($0) }) {
-                    Text(String(localized: "Due in \(dueMonth)", bundle: .module, comment: "Under an annual expense's name: the month it is paid, e.g. Due in March"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
+            Text(expense.name)
+                .font(.body)
+                .foregroundStyle(contentStyle)
 
             Spacer()
 
@@ -155,8 +147,7 @@ public struct ExpenseItemRow: View {
                 frequency: .annual,
                 icon: "shield.fill",
                 categoryId: ExpenseCategory.autoTransport.id,
-                isEnabled: false,
-                dueMonth: 3
+                isEnabled: false
             ),
             displayFrequency: .monthly,
             currency: "USD",

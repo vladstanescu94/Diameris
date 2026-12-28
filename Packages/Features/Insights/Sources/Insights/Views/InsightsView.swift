@@ -99,8 +99,8 @@ private struct WhatIfCard: View {
         expenses: [
             ExpenseEntry(name: "Rent", amount: 4000, icon: "house"),
             ExpenseEntry(name: "Groceries", amount: 2000, icon: "cart"),
-            ExpenseEntry(name: "Car insurance", amount: 1800, frequency: .annual, icon: "car", linkedAccountId: savings.id, dueMonth: 3),
-            ExpenseEntry(name: "Property tax", amount: 600, frequency: .annual, icon: "building.columns", dueMonth: 5),
+            ExpenseEntry(name: "Car insurance", amount: 1800, frequency: .annual, icon: "car", linkedAccountId: savings.id),
+            ExpenseEntry(name: "Property tax", amount: 600, frequency: .annual, icon: "building.columns"),
         ],
         allocation: SavingsAllocationEntry(),
         remainingDestination: .personal,

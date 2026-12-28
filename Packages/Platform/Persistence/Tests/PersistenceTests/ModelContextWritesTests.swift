@@ -154,21 +154,6 @@ struct ModelContextWritesTests {
         #expect(stored[gym.id] == gym)
     }
 
-    @Test func dueMonthIsStoredUpdatedAndCleared() throws {
-        let insurance = ExpenseEntry(name: "RCA", amount: 1200, frequency: .annual, icon: "car.fill", dueMonth: 3)
-        try context.insertExpense(insurance)
-        #expect(try all(Expense.self).first?.toEntry().dueMonth == 3)
-
-        var edited = insurance
-        edited.dueMonth = 11
-        try context.updateExpense(edited)
-        #expect(try all(Expense.self).first?.dueMonth == 11)
-
-        edited.dueMonth = nil
-        try context.updateExpense(edited)
-        #expect(try all(Expense.self).first?.dueMonth == nil)
-    }
-
     @Test func updatingAMissingExpenseThrowsNotFound() throws {
         let missing = ExpenseEntry(name: "Ghost", amount: 1, icon: "questionmark")
         #expect(throws: PersistenceError.notFound(missing.id)) {

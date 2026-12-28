@@ -15,8 +15,7 @@ struct ModelMappingTests {
             categoryId: ExpenseCategory.autoTransport.id,
             linkedAccountId: UUID(),
             isEnabled: false,
-            notes: "Annual payment",
-            dueMonth: 3
+            notes: "Annual payment"
         )
 
         #expect(Expense(from: entry).toEntry() == entry)

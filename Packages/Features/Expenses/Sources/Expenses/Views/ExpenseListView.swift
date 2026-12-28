@@ -188,8 +188,7 @@ public struct ExpenseListView: View {
                 amount: 2400,
                 frequency: .annual,
                 icon: "shield.fill",
-                categoryId: ExpenseCategory.autoTransport.id,
-                dueMonth: 3
+                categoryId: ExpenseCategory.autoTransport.id
             )
         ]
         vm.monthlyIncome = 600

@@ -174,8 +174,7 @@ struct MainTabView: View {
                 categoryId: expense.categoryId,
                 linkedAccountId: expense.linkedAccountId,
                 isEnabled: expense.isEnabled,
-                notes: expense.notes,
-                dueMonth: expense.dueMonth
+                notes: expense.notes
             )
         }
 
@@ -302,8 +301,7 @@ private extension ExpenseInput {
             categoryId: categoryId,
             linkedAccountId: linkedAccountId,
             isEnabled: isEnabled,
-            notes: notes,
-            dueMonth: dueMonth
+            notes: notes
         )
     }
 }

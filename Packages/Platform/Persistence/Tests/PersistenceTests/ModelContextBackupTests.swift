@@ -42,8 +42,7 @@ struct ModelContextBackupTests {
         context.insert(pets)
         context.insert(Expense(
             name: "Vet", amount: 1_200.33, icon: "cross.case.fill", frequency: .annual,
-            linkedAccountId: joint.id, categoryId: pets.id, notes: "Twice a year", isEnabled: false, sortOrder: 4,
-            dueMonth: 9
+            linkedAccountId: joint.id, categoryId: pets.id, notes: "Twice a year", isEnabled: false, sortOrder: 4
         ))
         context.insert(Expense(name: "Rent", amount: 1_500, icon: "house.fill"))
         context.insert(SavingsAllocation(
@@ -77,7 +76,7 @@ struct ModelContextBackupTests {
         "Income": ["id", "name", "amount", "frequencyRaw", "isActive", "createdAt"],
         "Expense": [
             "id", "name", "amount", "frequencyRaw", "icon", "isEnabled", "linkedAccountId", "categoryId", "notes",
-            "createdAt", "sortOrder", "dueMonth"
+            "createdAt", "sortOrder"
         ],
         "Account": [
             "id", "name", "purpose", "isPrimary", "sortOrder", "accountTypeRaw", "isPrimarySavings",
@@ -125,7 +124,6 @@ struct ModelContextBackupTests {
         let profile = try #require(try context.all(UserProfile.self).first)
         #expect(profile.paydayWorkingDay == 7)
         #expect(profile.paydayReminderEnabled)
-        #expect(try context.all(Expense.self).first { $0.name == "Vet" }?.dueMonth == 9)
         let record = try #require(try context.all(MonthlyRecord.self).first)
         #expect(record.updatedAt != nil)
         #expect(record.toEntry().remainingDestination == .personal)

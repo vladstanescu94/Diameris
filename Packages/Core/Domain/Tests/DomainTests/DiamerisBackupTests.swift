@@ -28,8 +28,7 @@ struct DiamerisBackupTests {
         expenses: [
             .init(
                 id: UUID(), name: "Insurance", amount: 1_200.33, frequency: "annual", icon: "car.fill",
-                isEnabled: false, linkedAccountId: joint, categoryId: pets, notes: "Due in March", sortOrder: 3,
-                dueMonth: 3
+                isEnabled: false, linkedAccountId: joint, categoryId: pets, notes: "Due in March", sortOrder: 3
             )
         ],
         customCategories: [.init(id: pets, name: "Pets", icon: "pawprint.fill", colorHex: "#FF9500", sortOrder: 101)],
@@ -86,7 +85,6 @@ struct DiamerisBackupTests {
         #expect(expense.frequency == "monthly")
         #expect(expense.isEnabled)
         #expect(expense.linkedAccountId == nil)
-        #expect(expense.dueMonth == nil)
         #expect(backup.profile?.paydayWorkingDay == nil)
         #expect(backup.profile?.paydayReminderEnabled == false)
         let allocation = try #require(backup.savingsAllocation).toEntry()
@@ -124,7 +122,6 @@ struct DiamerisBackupTests {
         #expect(backup.profile?.name == "Ana")
         #expect(backup.profile?.paydayWorkingDay == 3)
         #expect(backup.expenses.map(\.frequency) == ["annual"])
-        #expect(backup.expenses.map(\.dueMonth) == [5])
     }
 
     @Test func `Unknown enum raw values fall back instead of failing the import`() throws {

@@ -12,7 +12,7 @@ enum Fixture {
     static let food = ExpenseEntry(name: "Food", amount: 1000, icon: "cart")
     static let gym = ExpenseEntry(name: "Gym", amount: 200, icon: "dumbbell", isEnabled: false)
     static let insurance = ExpenseEntry(
-        name: "Insurance", amount: 1200, frequency: .annual, icon: "car", dueMonth: 3
+        name: "Insurance", amount: 1200, frequency: .annual, icon: "car"
     )
 
     static func input(

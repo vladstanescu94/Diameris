@@ -357,28 +357,6 @@
         }
       }
     },
-    "Due Month" : {
-      "comment" : "Picker label: the month an annual expense is paid in",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Luna plății"
-          }
-        }
-      }
-    },
-    "Due in %@" : {
-      "comment" : "Under an annual expense's name: the month it is paid, e.g. Due in March",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Se plătește în %@"
-          }
-        }
-      }
-    },
     "Edit" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -646,17 +624,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niciunul"
-          }
-        }
-      }
-    },
-    "Not Set" : {
-      "comment" : "Due month picker option: the month is unknown",
-      "localizations" : {
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Nestabilită"
           }
         }
       }

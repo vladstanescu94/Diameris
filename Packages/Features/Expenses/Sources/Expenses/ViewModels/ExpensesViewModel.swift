@@ -27,8 +27,6 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
     public var linkedAccountId: UUID?
     public var isEnabled: Bool
     public var notes: String?
-    /// 1–12; only meaningful for annual expenses (see `ExpenseEntry.dueMonth`).
-    public var dueMonth: Int?
 
     public init(
         id: UUID = UUID(),
@@ -39,8 +37,7 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
         categoryId: UUID? = nil,
         linkedAccountId: UUID? = nil,
         isEnabled: Bool = true,
-        notes: String? = nil,
-        dueMonth: Int? = nil
+        notes: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -51,7 +48,6 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
         self.linkedAccountId = linkedAccountId
         self.isEnabled = isEnabled
         self.notes = notes
-        self.dueMonth = dueMonth
     }
 
     public init(id: UUID, input: ExpenseInput) {
@@ -64,8 +60,7 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
             categoryId: input.categoryId,
             linkedAccountId: input.linkedAccountId,
             isEnabled: input.isEnabled,
-            notes: input.notes,
-            dueMonth: input.dueMonth
+            notes: input.notes
         )
     }
 
@@ -79,7 +74,6 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
         self.linkedAccountId = entry.linkedAccountId
         self.isEnabled = entry.isEnabled
         self.notes = entry.notes
-        self.dueMonth = entry.dueMonth
     }
 
     public func toExpenseEntry() -> ExpenseEntry {
@@ -92,18 +86,12 @@ public struct ExpenseDisplayItem: Identifiable, Equatable, Sendable {
             categoryId: categoryId,
             linkedAccountId: linkedAccountId,
             isEnabled: isEnabled,
-            notes: notes,
-            dueMonth: dueMonth
+            notes: notes
         )
     }
 
     public var monthlyAmount: Decimal {
         toExpenseEntry().monthlyAmount
-    }
-
-    /// The due month to show; nil for monthly expenses or when unknown.
-    public var annualDueMonth: Int? {
-        toExpenseEntry().annualDueMonth
     }
 
     public var annualAmount: Decimal {
@@ -125,8 +113,6 @@ public struct ExpenseInput: Sendable {
     public var linkedAccountId: UUID?
     public var isEnabled: Bool
     public var notes: String?
-    /// 1–12; only meaningful for annual expenses (see `ExpenseEntry.dueMonth`).
-    public var dueMonth: Int?
 
     public init(
         id: UUID? = nil,
@@ -137,8 +123,7 @@ public struct ExpenseInput: Sendable {
         categoryId: UUID? = nil,
         linkedAccountId: UUID? = nil,
         isEnabled: Bool = true,
-        notes: String? = nil,
-        dueMonth: Int? = nil
+        notes: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -149,7 +134,6 @@ public struct ExpenseInput: Sendable {
         self.linkedAccountId = linkedAccountId
         self.isEnabled = isEnabled
         self.notes = notes
-        self.dueMonth = dueMonth
     }
 
     public init(from item: ExpenseDisplayItem) {
@@ -162,7 +146,6 @@ public struct ExpenseInput: Sendable {
         self.linkedAccountId = item.linkedAccountId
         self.isEnabled = item.isEnabled
         self.notes = item.notes
-        self.dueMonth = item.dueMonth
     }
 
     public var validationError: ExpenseEntry.ValidationError? {

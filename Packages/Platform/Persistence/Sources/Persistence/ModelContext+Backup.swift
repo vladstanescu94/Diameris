@@ -47,7 +47,7 @@ public extension ModelContext {
                     DiamerisBackup.Expense(
                         id: $0.id, name: $0.name, amount: $0.amount, frequency: $0.frequencyRaw, icon: $0.icon,
                         isEnabled: $0.isEnabled, linkedAccountId: $0.linkedAccountId, categoryId: $0.categoryId,
-                        notes: $0.notes, sortOrder: $0.sortOrder, createdAt: $0.createdAt, dueMonth: $0.dueMonth
+                        notes: $0.notes, sortOrder: $0.sortOrder, createdAt: $0.createdAt
                     )
                 },
             customCategories: try fetch(FetchDescriptor<CustomCategory>())
@@ -147,8 +147,7 @@ public extension ModelContext {
                 categoryId: expense.categoryId,
                 notes: expense.notes,
                 isEnabled: expense.isEnabled,
-                sortOrder: expense.sortOrder,
-                dueMonth: expense.dueMonth
+                sortOrder: expense.sortOrder
             )
             model.frequencyRaw = expense.frequency
             model.createdAt = expense.createdAt ?? backup.exportedAt

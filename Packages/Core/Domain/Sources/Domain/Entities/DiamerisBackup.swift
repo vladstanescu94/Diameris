@@ -200,8 +200,6 @@ extension DiamerisBackup {
         public var notes: String?
         public var sortOrder: Int
         public var createdAt: Date?
-        /// 1–12 for annual expenses; nil when unknown.
-        public var dueMonth: Int?
 
         public init(
             id: UUID,
@@ -214,8 +212,7 @@ extension DiamerisBackup {
             categoryId: UUID? = nil,
             notes: String? = nil,
             sortOrder: Int = 0,
-            createdAt: Date? = nil,
-            dueMonth: Int? = nil
+            createdAt: Date? = nil
         ) {
             self.id = id
             self.name = name
@@ -228,7 +225,6 @@ extension DiamerisBackup {
             self.notes = notes
             self.sortOrder = sortOrder
             self.createdAt = createdAt
-            self.dueMonth = dueMonth
         }
 
         public init(from decoder: any Decoder) throws {
@@ -244,7 +240,6 @@ extension DiamerisBackup {
             notes = try container.decodeIfPresent(String.self, forKey: .notes)
             sortOrder = try container.decode(Int.self, forKey: .sortOrder, default: 0)
             createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
-            dueMonth = try container.decodeIfPresent(Int.self, forKey: .dueMonth)
         }
     }
 

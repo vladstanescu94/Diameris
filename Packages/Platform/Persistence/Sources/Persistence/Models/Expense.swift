@@ -16,8 +16,6 @@ public final class Expense {
     public var notes: String?
     public var createdAt: Date
     public var sortOrder: Int
-    /// 1–12 for annual expenses; nil when unknown. Optional, so existing stores migrate as nil.
-    public var dueMonth: Int?
 
     public init(
         id: UUID = UUID(),
@@ -29,8 +27,7 @@ public final class Expense {
         categoryId: UUID? = nil,
         notes: String? = nil,
         isEnabled: Bool = true,
-        sortOrder: Int = 0,
-        dueMonth: Int? = nil
+        sortOrder: Int = 0
     ) {
         self.id = id
         self.name = name
@@ -43,7 +40,6 @@ public final class Expense {
         self.notes = notes
         self.createdAt = Date()
         self.sortOrder = sortOrder
-        self.dueMonth = ExpenseEntry.sanitizedDueMonth(dueMonth)
     }
 
     /// Keeps the entry's id.
@@ -58,8 +54,7 @@ public final class Expense {
             categoryId: entry.categoryId,
             notes: entry.notes,
             isEnabled: entry.isEnabled,
-            sortOrder: sortOrder,
-            dueMonth: entry.dueMonth
+            sortOrder: sortOrder
         )
     }
 
@@ -80,8 +75,7 @@ public final class Expense {
             categoryId: categoryId,
             linkedAccountId: linkedAccountId,
             isEnabled: isEnabled,
-            notes: notes,
-            dueMonth: dueMonth
+            notes: notes
         )
     }
 

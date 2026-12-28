@@ -18,7 +18,9 @@ let package = Package(
         .package(path: "../../Core/DesignSystem"),
         .package(path: "../../Core/SharedUI"),
         .package(path: "../../Core/Utilities"),
-        .package(path: "../../Core/Domain")
+        .package(path: "../../Core/Domain"),
+        // Tests only: they save the onboarding result the way the app does.
+        .package(path: "../../Platform/Persistence")
     ],
     targets: [
         .target(
@@ -33,7 +35,7 @@ let package = Package(
         ),
         .testTarget(
             name: "OnboardingTests",
-            dependencies: ["Onboarding"]
+            dependencies: ["Onboarding", "Persistence"]
         )
     ]
 )

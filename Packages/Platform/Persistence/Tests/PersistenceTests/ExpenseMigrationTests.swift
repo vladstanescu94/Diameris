@@ -3,12 +3,11 @@ import SwiftData
 import Testing
 @testable import Persistence
 
-/// The user's real store predates `Expense.dueMonth`. It must open with the current schema and
-/// keep every expense, with the new field read as unknown.
+/// Stores exist with an `Expense.dueMonth` column. They must open and keep the rest of each expense.
 @MainActor
 struct ExpenseMigrationTests {
 
-    /// `Expense` exactly as stored before `dueMonth` existed. Same class name, so same entity.
+    /// `Expense` as stored with a due month. Same class name, so same entity.
     @Model
     final class Expense {
         @Attribute(.unique) var id: UUID
@@ -22,6 +21,7 @@ struct ExpenseMigrationTests {
         var notes: String?
         var createdAt: Date
         var sortOrder: Int
+        var dueMonth: Int?
 
         init(id: UUID, name: String, amount: Decimal) {
             self.id = id
@@ -32,10 +32,13 @@ struct ExpenseMigrationTests {
             self.isEnabled = true
             self.createdAt = Date()
             self.sortOrder = 0
+            self.linkedAccountId = id
+            self.notes = "Yearly"
+            self.dueMonth = 3
         }
     }
 
-    @Test func aStoreWrittenBeforeDueMonthOpensWithEveryExpense() throws {
+    @Test func aStoreWithDueMonthsKeepsEveryExpense() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -61,7 +64,10 @@ struct ExpenseMigrationTests {
         #expect(expenses.count == 1)
         #expect(migrated.id == id)
         #expect(migrated.name == "RCA")
+        #expect(migrated.amount == 1200)
         #expect(migrated.frequency == .annual)
-        #expect(migrated.dueMonth == nil)
+        #expect(migrated.linkedAccountId == id)
+        #expect(migrated.notes == "Yearly")
+        #expect(migrated.isEnabled)
     }
 }

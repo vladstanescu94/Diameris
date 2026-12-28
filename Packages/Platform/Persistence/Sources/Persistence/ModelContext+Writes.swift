@@ -30,7 +30,7 @@ public extension ModelContext {
 
     /// Replaces the profile, income, expenses, accounts, allocation and categories with the
     /// onboarding result, so a re-run never leaves two profiles or duplicate accounts behind.
-    /// Monthly history is kept, and so is the payday, which onboarding doesn't ask for.
+    /// Earlier months are kept, and so is the payday, which onboarding doesn't ask for.
     func saveOnboarding(_ result: OnboardingResult) throws {
         try allOrNothing {
             let payday = try first(UserProfile.self)?.payday ?? PaydaySettings()
@@ -53,6 +53,9 @@ public extension ModelContext {
                 insert(Account(from: entry, sortOrder: index))
             }
             insert(SavingsAllocation(from: result.savingsAllocation))
+            if let record = result.monthlyRecord {
+                try upsertMonthlyRecord(record)
+            }
         }
     }
 

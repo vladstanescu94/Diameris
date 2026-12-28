@@ -340,14 +340,18 @@ public final class OnboardingViewModel {
         hasCompleted = false
     }
 
-    /// Balances assume the user made this month's transfers, computed by the same
-    /// `BalanceReconciler` New Month uses.
+    /// Balances assume the user makes this month's transfers, as in New Month. Onboarding never
+    /// asks whether they were made, so they are saved as pending.
     public func makeResult() -> OnboardingResult {
-        let balances = BalanceReconciler.updatedBalances(
+        let record = MonthlyPlanRecord.planned(
+            month: MonthlyHistory.monthStart(of: .now),
             plan: transferPlan,
             accounts: accounts,
-            reconciledBalances: [:]
+            reconciledBalances: [:],
+            transfersExecuted: TransferChecklist(plan: transferPlan, accounts: accounts).items.isEmpty,
+            plannedAt: .now
         )
+        let balances = record.balancesAfter
         let finalAccounts = accounts.map { account in
             var account = account
             account.currentBalance = balances[account.id] ?? account.currentBalance
@@ -362,7 +366,8 @@ public final class OnboardingViewModel {
             expenses: expenses.filter { $0.amount > 0 },
             accounts: finalAccounts,
             savingsAllocation: savingsAllocation,
-            remainingMoneyDestination: remainingMoneyDestination
+            remainingMoneyDestination: remainingMoneyDestination,
+            monthlyRecord: monthlyIncome > 0 ? record : nil
         )
     }
 }

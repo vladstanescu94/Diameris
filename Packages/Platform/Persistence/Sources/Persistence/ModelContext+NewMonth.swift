@@ -52,7 +52,7 @@ public extension ModelContext {
 // MARK: - Helpers
 
 extension ModelContext {
-    fileprivate func upsertMonthlyRecord(_ entry: MonthlyPlanRecord, calendar: Calendar) throws {
+    func upsertMonthlyRecord(_ entry: MonthlyPlanRecord, calendar: Calendar = .current) throws {
         guard entry.income > 0 else { throw NewMonthError.missingIncome }
 
         var normalized = entry
